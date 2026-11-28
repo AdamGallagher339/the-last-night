@@ -48,6 +48,32 @@ describe('RoleReveal', () => {
   });
 });
 
+describe('MyRoleButton casebook', () => {
+  const entries = [
+    { night: 1, targetId: 'bob', targetName: 'Bob', kind: 'verdict' as const, text: 'MAFIA' },
+    { night: 2, targetId: 'cy', targetName: 'Cy', kind: 'verdict' as const, text: 'NOT MAFIA' },
+  ];
+  it('Detective sees every past result behind My role; hidden until tapped', () => {
+    render(<MyRoleButton role={getRole('detective')} casebook={entries} />);
+    expect(screen.queryByTestId('casebook')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /my role/i }));
+    const rows = screen.getAllByTestId('casebook-entry').map((r) => r.textContent);
+    expect(rows[0]).toContain('Night 1');
+    expect(rows[0]).toContain('MAFIA');
+    expect(rows[1]).toContain('Night 2');
+    expect(rows[1]).toContain('Cy');
+  });
+  it('shows an empty state, and other roles get no casebook', () => {
+    const { unmount } = render(<MyRoleButton role={getRole('detective')} casebook={[]} />);
+    fireEvent.click(screen.getByRole('button', { name: /my role/i }));
+    expect(screen.getByTestId('casebook-empty')).toBeTruthy();
+    unmount();
+    render(<MyRoleButton role={getRole('doctor')} />);
+    fireEvent.click(screen.getByRole('button', { name: /my role/i }));
+    expect(screen.queryByTestId('casebook')).toBeNull();
+  });
+});
+
 describe('MyRoleButton', () => {
   it('hides the role by default, reveals on tap, hides on tap and after a timeout', () => {
     render(<MyRoleButton role={getRole('doctor')} />);

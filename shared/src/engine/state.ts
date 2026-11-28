@@ -47,6 +47,11 @@ export interface DetectiveResult {
   text: string;
 }
 
+/** One past investigation, kept for the whole game in the Detective's private view only. */
+export interface CasebookEntry extends DetectiveResult {
+  night: number;
+}
+
 export interface NightState {
   /** mafia player id → chosen victim. */
   picks: Record<string, string>;
@@ -85,6 +90,8 @@ export interface GameState {
   /** Epoch ms the pause began (null when running). `endsAt` is left as it was and shifted on resume. */
   pausedAt: number | null;
   players: GamePlayer[];
+  /** Every Detective result so far (secret; never in the public view). */
+  casebook: CasebookEntry[];
   night: NightState;
   morning: MorningOutcome | null;
   /** voter → target for the round in progress. */
@@ -134,6 +141,7 @@ export function createGame({ players, difficulty, now, rng, roles }: CreateGameI
     paused: false,
     pausedAt: null,
     players: players.map((p) => ({ id: p.id, name: p.name, role: assigned[p.id]!, alive: true, connected: true })),
+    casebook: [],
     night: emptyNight(),
     morning: null,
     ballots: {},

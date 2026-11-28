@@ -6,6 +6,7 @@ import {
   findPlayer,
   isMafia,
   livingPlayers,
+  type CasebookEntry,
   type ChatMessage,
   type DetectiveResult,
   type GameState,
@@ -91,6 +92,8 @@ export interface DoctorPrivate {
   canAct: boolean;
 }
 export interface DetectivePrivate {
+  /** Every past result, oldest first, for the whole game. */
+  casebook: CasebookEntry[];
   result: DetectiveResult | null;
   options: string[];
   canAct: boolean;
@@ -128,6 +131,9 @@ export function privateView(s: GameState, playerId: string): GamePrivateView {
     detective: null,
     vote: null,
   };
+  if (getRole(me.role).nightAction === 'investigate') {
+    view.detective = { casebook: s.casebook, result: null, options: [], canAct: false };
+  }
   if (!me.alive || s.phase === 'gameOver') return view;
 
   const role = getRole(me.role);
@@ -150,6 +156,7 @@ export function privateView(s: GameState, playerId: string): GamePrivateView {
   } else if (role.nightAction === 'investigate') {
     const canAct = s.phase === 'detective' && !night.investigation;
     view.detective = {
+      casebook: s.casebook,
       result: night.investigation,
       options: canAct ? livingPlayers(s).filter((p) => p.id !== me.id).map((p) => p.id) : [],
       canAct,

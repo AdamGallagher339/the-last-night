@@ -83,7 +83,7 @@ describe('DoctorPanel', () => {
 describe('DetectivePanel', () => {
   it('selects, then investigates on confirm', () => {
     const actions = fakeActions();
-    render(<DetectivePanel detective={{ result: null, options: ['bob', 'cy'], canAct: true }} players={players()} endsAt={endsAt} actions={actions} />);
+    render(<DetectivePanel detective={{ casebook: [], result: null, options: ['bob', 'cy'], canAct: true }} players={players()} endsAt={endsAt} actions={actions} />);
     expect((screen.getByTestId('investigate') as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByTestId('option-bob'));
     fireEvent.click(screen.getByTestId('investigate'));
@@ -92,7 +92,7 @@ describe('DetectivePanel', () => {
   it('shows the result on a noir card', () => {
     render(
       <DetectivePanel
-        detective={{ result: { targetId: 'bob', targetName: 'Bob', kind: 'clue', text: 'Bob was seen near the docks.' }, options: [], canAct: false }}
+        detective={{ casebook: [], result: { targetId: 'bob', targetName: 'Bob', kind: 'clue', text: 'Bob was seen near the docks.' }, options: [], canAct: false }}
         players={players()}
         endsAt={endsAt}
         actions={fakeActions()}
@@ -114,7 +114,7 @@ describe('night privacy', () => {
     };
     const civilian = html(priv('civilian'));
     const doctor = html(priv('doctor', { doctor: { protectingId: null, options: [], canAct: false } }));
-    const detective = html(priv('detective', { detective: { result: null, options: [], canAct: false } }));
+    const detective = html(priv('detective', { detective: { casebook: [], result: null, options: [], canAct: false } }));
     expect(civilian).toContain('sleep-screen');
     expect(doctor).toBe(civilian);
     expect(detective).toBe(civilian);

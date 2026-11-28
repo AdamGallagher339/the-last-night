@@ -57,7 +57,7 @@ export function PlayerGame({ pub, priv, actions, error, dismissError, notice = n
         </button>
       )}
       {pub && priv ? <Screen screen={screen} pub={pub} priv={priv} actions={actions} /> : <Waiting />}
-      {showRoleButton && <MyRoleButton role={priv.role} />}
+      {showRoleButton && <MyRoleButton role={priv.role} casebook={priv.detective?.casebook} />}
     </div>
     </PausedClock.Provider>
   );

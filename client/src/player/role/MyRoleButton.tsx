@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
-import type { RoleDefinition } from '@tln/shared';
+import type { CasebookEntry, RoleDefinition } from '@tln/shared';
+import { Casebook } from './Casebook';
 import { RoleCard } from './RoleCard';
 
 /** How long a peek at the role stays up if the player forgets to hide it. */
 const AUTO_HIDE_MS = 8000;
 
 /** Available all game. The role is not in the DOM until tapped; it hides on tap or after a short timeout. */
-export function MyRoleButton({ role }: { role: RoleDefinition }) {
+/** `casebook` is passed for the Detective only; it shows under the role card and is just as hidden until tapped. */
+export function MyRoleButton({ role, casebook }: { role: RoleDefinition; casebook?: CasebookEntry[] }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) return;
@@ -24,8 +26,9 @@ export function MyRoleButton({ role }: { role: RoleDefinition }) {
         My role
       </button>
       {open && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-noir/95 p-4" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-40 flex flex-col items-center justify-start gap-4 overflow-y-auto bg-noir/95 p-4" onClick={() => setOpen(false)}>
           <RoleCard role={role} onHide={() => setOpen(false)} />
+          {casebook && <Casebook entries={casebook} />}
         </div>
       )}
     </>
