@@ -6,8 +6,10 @@ import { createHostKey } from './hostKey';
 import { loadConfig } from './config';
 import { systemClock } from './game/clock';
 import { scaledClock } from './game/fastClock';
+import { installProcessGuards } from './safe';
 import { attachTransport } from './transport';
 
+installProcessGuards();
 const config = loadConfig();
 const clientDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../client/dist');
 

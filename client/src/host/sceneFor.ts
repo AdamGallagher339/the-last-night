@@ -13,7 +13,8 @@ export type SceneId =
   | 'voting'
   | 'elimination'
   | 'townVictory'
-  | 'mafiaVictory';
+  | 'mafiaVictory'
+  | 'storyEnds';
 
 /** `step` is the beat inside a scene (intro line, nightfall text, cinematic vs headline, results vs live vote). */
 export interface SceneState {
@@ -66,7 +67,7 @@ export function sceneFor(view: GamePublicView, now: number): SceneState {
     case 'gameOver':
       if (view.winner === 'town') return { id: 'townVictory', step: 0 };
       if (view.winner === 'mafia') return { id: 'mafiaVictory', step: 0 };
-      return { id: 'sleeping', step: 0 };
+      return { id: 'storyEnds', step: 0 }; // ended by the host: nobody won
     case 'resolution':
     case 'lobby':
       return { id: 'sleeping', step: 0 };

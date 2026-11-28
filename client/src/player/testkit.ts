@@ -12,6 +12,7 @@ export const pub = (over: Partial<GamePublicView> = {}): GamePublicView => ({
   phase: 'intro',
   endsAt: Date.now() + 30_000,
   paused: false,
+  pausedAt: null,
   nightNumber: 1,
   difficulty: 'normal',
   players: players(),

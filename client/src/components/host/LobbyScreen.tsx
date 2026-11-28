@@ -42,7 +42,8 @@ export function LobbyScreen({ view, connection, error, canStart, needed, onDiffi
           <h1 className="font-display text-[3.8vw] leading-none">THE LAST NIGHT</h1>
           <p className="mt-[0.5vw] text-[1.8vw] italic tracking-widest text-gold">Blackwood, 1927</p>
         </div>
-        <ConnectionStatus state={connection} className="text-[1.5vw]" />
+        {/* The host tray (sound + admin icons) is pinned top-right; keep the status clear of it. */}
+        <ConnectionStatus state={connection} className="mr-[18vw] text-[1.5vw]" />
       </header>
 
       {!view ? (

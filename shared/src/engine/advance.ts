@@ -111,6 +111,7 @@ function apply(s: GameState, id: string, a: GameAction, now: number): EngineFail
 export function submitAction(state: GameState, playerId: string, action: GameAction, now: number): ActionResult {
   const me = findPlayer(state, playerId);
   if (!me) return fail('no-such-player', 'You are not in this game.');
+  if (state.paused) return fail('paused', 'The story is paused.');
   if (!me.alive) return fail('dead', 'The dead cannot act.');
   const s = clone(state);
   const err = apply(s, playerId, action, now);

@@ -4,7 +4,7 @@ import { countdownCue, cuesFor } from './cues';
 
 describe('cuesFor', () => {
   it('has a bed for every scene', () => {
-    const ids: SceneId[] = ['intro', 'nightfall', 'sleeping', 'mafia', 'doctor', 'detective', 'sunrise', 'murder', 'discussion', 'voting', 'elimination', 'townVictory', 'mafiaVictory'];
+    const ids: SceneId[] = ['intro', 'nightfall', 'sleeping', 'mafia', 'doctor', 'detective', 'sunrise', 'murder', 'discussion', 'voting', 'elimination', 'townVictory', 'mafiaVictory', 'storyEnds'];
     for (const id of ids) expect(cuesFor({ id, step: 0 }).bed, id).not.toBeNull();
   });
 
@@ -29,6 +29,7 @@ describe('cuesFor', () => {
     expect(cuesFor({ id: 'sunrise', step: 0 }).bed).toBe('morning');
     expect(cuesFor({ id: 'townVictory', step: 0 }).bed).toBe('victory');
     expect(cuesFor({ id: 'mafiaVictory', step: 0 }).bed).toBe('defeat');
+    expect(cuesFor({ id: 'storyEnds', step: 0 }).bed).toBe('ambience'); // neutral: nobody won
   });
 
   it('is pure: the same scene gives the same cues', () => {

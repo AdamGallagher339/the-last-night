@@ -16,7 +16,8 @@ export type EngineErrorCode =
   | 'bad-target'
   | 'bad-request'
   | 'already-acted'
-  | 'rate-limited';
+  | 'rate-limited'
+  | 'paused';
 
 export interface EngineFail {
   ok: false;

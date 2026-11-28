@@ -53,11 +53,16 @@ export function mafiaConfirm(s: GameState, me: GamePlayer): Err {
   if (bad) return bad;
   if (!s.night.picks[me.id]) return fail('bad-request', 'Pick a victim first.');
   if (!s.night.confirmed.includes(me.id)) s.night.confirmed.push(me.id);
-  // Lock only on unanimity among LIVING mafia; anything else leaves the kill open until the timer ends.
-  const living = livingMafia(s);
-  const first = s.night.picks[living[0]!.id];
-  if (living.every((m) => s.night.confirmed.includes(m.id) && s.night.picks[m.id] === first)) s.night.lockedTarget = first ?? null;
+  updateLock(s);
   return undefined;
+}
+
+/** Lock only on unanimity among LIVING mafia; anything else leaves the kill open until the timer ends. */
+export function updateLock(s: GameState): void {
+  const living = livingMafia(s);
+  if (!living.length) return;
+  const first = s.night.picks[living[0]!.id];
+  if (first && living.every((m) => s.night.confirmed.includes(m.id) && s.night.picks[m.id] === first)) s.night.lockedTarget = first;
 }
 
 export function doctorProtect(s: GameState, me: GamePlayer, a: Action<'doctor:protect'>): Err {

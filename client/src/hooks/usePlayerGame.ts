@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { EVENTS, type ErrorPayload, type GamePrivateView, type GamePublicView } from '@tln/shared';
+import { useNotice } from './useNotice';
 import type { AppSocket } from './useSocket';
 
 /** Everything a phone can do during a game. Each maps to exactly one socket event; the server validates it. */
@@ -23,6 +24,7 @@ export function usePlayerGame(socket: AppSocket | null) {
   const [pub, setPub] = useState<GamePublicView | null>(null);
   const [priv, setPriv] = useState<GamePrivateView | null>(null);
   const [error, setError] = useState<ErrorPayload | null>(null);
+  const notice = useNotice(socket);
 
   useEffect(() => {
     if (!socket) return;
@@ -32,6 +34,11 @@ export function usePlayerGame(socket: AppSocket | null) {
       setError(null);
     };
     const onError = (e: ErrorPayload) => {
+      if (e.code === 'bad-token') {
+        // The server no longer knows us (restart or removal): drop the stale game so a fresh join starts clean.
+        setPub(null);
+        setPriv(null);
+      }
       if (!LOBBY_ERRORS.has(e.code)) setError(e);
     };
     socket.on(EVENTS.gamePublic, setPub);
@@ -59,5 +66,5 @@ export function usePlayerGame(socket: AppSocket | null) {
   );
   const dismissError = useCallback(() => setError(null), []);
 
-  return { pub, priv, error, dismissError, actions };
+  return { pub, priv, error, dismissError, actions, notice };
 }

@@ -16,6 +16,15 @@ export const EVENTS = {
   hostStartGame: 'host:startGame',
   hostRemovePlayer: 'host:removePlayer',
   hostReturnToLobby: 'host:returnToLobby',
+  hostPause: 'host:pause',
+  hostResume: 'host:resume',
+  hostRestartPhase: 'host:restartPhase',
+  hostSkipCinematic: 'host:skipCinematic',
+  hostAdvancePhase: 'host:advancePhase',
+  hostCancelAction: 'host:cancelAction',
+  hostEndGame: 'host:endGame',
+  hostRestartGame: 'host:restartGame',
+  gameNotice: 'game:notice',
   gamePublic: 'game:public',
   gamePrivate: 'game:private',
   gameClosed: 'game:closed',
@@ -54,7 +63,8 @@ export type ErrorCode =
   | 'bad-target'
   | 'already-acted'
   | 'rate-limited'
-  | 'no-game';
+  | 'no-game'
+  | 'paused';
 
 export interface ErrorPayload {
   code: ErrorCode;
@@ -78,6 +88,8 @@ export interface ServerToClient {
   'game:private': (view: GamePrivateView) => void;
   /** The game was closed (host returned to the lobby); clients show the lobby again. */
   'game:closed': () => void;
+  /** A one-line public announcement (a player left). Public text only; never roles or night actions. */
+  'game:notice': (payload: { text: string }) => void;
 }
 
 export interface ClientToServer {
@@ -87,6 +99,14 @@ export interface ClientToServer {
   'host:startGame': () => void;
   'host:removePlayer': (payload: { playerId: string }) => void;
   'host:returnToLobby': () => void;
+  'host:pause': () => void;
+  'host:resume': () => void;
+  'host:restartPhase': () => void;
+  'host:skipCinematic': () => void;
+  'host:advancePhase': () => void;
+  'host:cancelAction': () => void;
+  'host:endGame': () => void;
+  'host:restartGame': () => void;
   'mafia:chat': (payload: { text: string }) => void;
   'mafia:pick': (payload: { targetId: string }) => void;
   'mafia:confirm': () => void;

@@ -24,7 +24,7 @@ export function Join() {
     return (
       <>
         <ReconnectBanner status={socket.status} />
-        <PlayerGame pub={game.pub} priv={game.priv} actions={game.actions} error={game.error} dismissError={game.dismissError} />
+        <PlayerGame pub={game.pub} priv={game.priv} actions={game.actions} error={game.error} dismissError={game.dismissError} notice={game.notice} />
       </>
     );
   }
@@ -46,12 +46,19 @@ export function Join() {
       ) : lobby.resuming ? (
         <Loading testId="resuming" text="Finding your seat…" className="min-h-[8rem]" />
       ) : (
-        <JoinForm
+        <>
+          {lobby.restarted && (
+            <p role="alert" className="panel max-w-sm p-4 text-ph-md italic text-blood" data-testid="restarted">
+              The game was restarted — please join again.
+            </p>
+          )}
+          <JoinForm
           initialCode={code}
           serverError={formError}
           disabled={socket.status !== 'connected'}
           onJoin={lobby.join}
-        />
+          />
+        </>
       )}
 
       <ConnectionStatus state={socket} className="items-center text-ph-md" />

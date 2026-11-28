@@ -3,6 +3,7 @@ import { Server, type Namespace } from 'socket.io';
 import { createHostKey, keysMatch } from './hostKey';
 import { createGameWiring } from './game/handlers';
 import type { Clock } from './game/clock';
+import { guardSocket } from './safe';
 import { attachLobby } from './lobby/handlers';
 import { RoomManager } from './room/RoomManager';
 import { EVENTS, NAMESPACES, type ClientToServer, type DevicesCount, type Rng, type ServerToClient } from '@tln/shared';
@@ -29,6 +30,8 @@ export function attachTransport(http: HttpServer, options: TransportOptions = {}
   const io = new Server<ClientToServer, ServerToClient>(http);
   const host: Namespace = io.of(NAMESPACES.host);
   const player: Namespace = io.of(NAMESPACES.player);
+
+  for (const ns of [host, player]) ns.use((socket, next) => (guardSocket(socket), next()));
 
   const hostKey = options.hostKey ?? createHostKey({});
   host.use((socket, next) => {

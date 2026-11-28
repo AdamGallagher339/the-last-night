@@ -31,6 +31,8 @@ export function broadcastLobby(host: NS, player: NS, room: Room) {
 export interface LobbyHooks {
   onPlayerAttached?(room: Room, playerId: string, socket: PlayerSocket): void;
   onPlayerDetached?(room: Room, playerId: string): void;
+  /** Mid-game removal of a (disconnected) player; the game layer decides and returns the verdict. */
+  removeDuringGame?(room: Room, playerId: string): { ok: true } | { ok: false; code: ErrorCode; message: string };
 }
 
 /**
@@ -64,7 +66,10 @@ export function attachLobby(host: NS, player: NS, manager: RoomManager, hooks: L
       const playerId = parsePlayerId(payload);
       if (!playerId) return void socket.emit(EVENTS.error, { code: 'bad-request', message: 'Invalid player.' });
       act((room) => {
-        if (room.status !== 'lobby') return { ok: false, code: 'wrong-phase', message: 'Players can only be removed in the lobby.' };
+        if (room.status !== 'lobby') {
+          if (!hooks.removeDuringGame) return { ok: false, code: 'wrong-phase', message: 'Players can only be removed in the lobby.' };
+          return hooks.removeDuringGame(room, playerId);
+        }
         const removed = room.remove(playerId);
         if (!removed) return { ok: false, code: 'no-such-player', message: 'That player is not in the room.' };
         const target = removed.socketId ? player.sockets.get(removed.socketId) : undefined;

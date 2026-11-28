@@ -306,7 +306,7 @@ describe('disconnect, resume and duplicates', () => {
     again.socket.emit('lobby:resume', { token: a.joined.token });
     await nextError(again, 'bad-token');
   });
-  it('lets the host remove a player only before the game starts, and rejects unknown ids', async () => {
+  it('lets the host remove any player in the lobby, but mid-game only disconnected ones, and rejects unknown ids', async () => {
     const { host, code } = await openHost();
     host.socket.emit('host:removePlayer', { playerId: 'nobody' });
     await nextError(host, 'no-such-player');
@@ -315,6 +315,6 @@ describe('disconnect, resume and duplicates', () => {
     host.socket.emit('host:startGame');
     await host.next<LobbyPublicView>('lobby:view', (v) => v.locked);
     host.socket.emit('host:removePlayer', { playerId: id });
-    await nextError(host, 'wrong-phase');
+    await nextError(host, 'forbidden'); // mid-game (Stage 7): only a disconnected player can be removed
   });
 });

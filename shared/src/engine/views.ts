@@ -33,6 +33,8 @@ export interface GamePublicView {
   /** Epoch ms; render countdowns from this. Null at gameOver. */
   endsAt: number | null;
   paused: boolean;
+  /** Epoch ms the pause began; clients freeze their clock here so countdowns and beats stop. */
+  pausedAt: number | null;
   nightNumber: number;
   difficulty: Difficulty;
   players: PublicPlayer[];
@@ -47,12 +49,17 @@ export interface GamePublicView {
   summary: GameSummary | null;
 }
 
+/** The clock a client should draw from: frozen at the pause moment while paused, so countdowns and beats stop. */
+export const viewClock = (view: Pick<GamePublicView, 'paused' | 'pausedAt'>, now: number): number =>
+  view.paused && view.pausedAt !== null ? view.pausedAt : now;
+
 export function publicView(s: GameState): GamePublicView {
   const over = s.phase === 'gameOver';
   return {
     phase: s.phase,
     endsAt: s.endsAt,
     paused: s.paused,
+    pausedAt: s.pausedAt,
     nightNumber: s.nightNumber,
     difficulty: s.difficulty,
     players: s.players.map((p) => ({ id: p.id, name: p.name, alive: p.alive, connected: p.connected })),

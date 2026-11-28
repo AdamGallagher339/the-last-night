@@ -12,7 +12,7 @@ import { isRecord } from '../lobby/validate';
 import type { Room } from '../room/Room';
 import type { RoomManager } from '../room/RoomManager';
 import { systemClock, type Clock } from './clock';
-import { GameService } from './GameService';
+import { GameService, type AdminOutcome } from './GameService';
 
 type NS = Namespace<ClientToServer, ServerToClient>;
 type PlayerSocket = Socket<ClientToServer, ServerToClient>;
@@ -43,6 +43,10 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
       publishPublic: (view: Parameters<ServerToClient['game:public']>[0]) => {
         host.emit(EVENTS.gamePublic, view);
         player.to(channel(room)).emit(EVENTS.gamePublic, view);
+      },
+      publishNotice: (text: string) => {
+        host.emit(EVENTS.gameNotice, { text });
+        player.to(channel(room)).emit(EVENTS.gameNotice, { text });
       },
       publishPrivate: (playerId: string, view: Parameters<ServerToClient['game:private']>[0]) => {
         const socketId = room.players.get(playerId)?.socketId;
@@ -115,18 +119,38 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
     const game = active && games.get(active.code);
     if (game) socket.emit(EVENTS.gamePublic, game.publicView());
 
-    socket.on(EVENTS.hostReturnToLobby, () => {
+    /** Back to the lobby with the same players. `onlyWhenOver` is the gentle path; restartGame works from any phase. */
+    const closeGame = (onlyWhenOver: boolean) => {
       const room = manager.active();
       const current = room && games.get(room.code);
       if (!room || !current) return sendError(socket, 'no-game', 'There is no game to leave.');
-      if (!current.isOver) return sendError(socket, 'wrong-phase', 'The game is still in progress.');
+      if (onlyWhenOver && !current.isOver) return sendError(socket, 'wrong-phase', 'The game is still in progress.');
       current.dispose();
       games.delete(room.code);
       room.reopen();
       host.emit(EVENTS.gameClosed);
       player.to(channel(room)).emit(EVENTS.gameClosed);
       broadcastLobby(host, player, room);
-    });
+    };
+    socket.on(EVENTS.hostReturnToLobby, () => closeGame(true));
+    socket.on(EVENTS.hostRestartGame, () => closeGame(false));
+
+    /** Admin events: host namespace only (host-key auth), no payload; the engine validates phase and state. */
+    const admin = (event: keyof ClientToServer, run: (game: GameService) => AdminOutcome) =>
+      (socket as Socket).on(event as string, () => {
+        const room = manager.active();
+        const current = room && games.get(room.code);
+        if (!current) return sendError(socket, 'no-game', 'There is no game in progress.');
+        const result = run(current);
+        if (!result.ok) sendError(socket, result.code, result.message);
+      });
+    admin(EVENTS.hostPause, (g) => g.pause());
+    admin(EVENTS.hostResume, (g) => g.resume());
+    admin(EVENTS.hostRestartPhase, (g) => g.restartPhase());
+    admin(EVENTS.hostSkipCinematic, (g) => g.skipCinematic());
+    admin(EVENTS.hostAdvancePhase, (g) => g.advancePhase());
+    admin(EVENTS.hostCancelAction, (g) => g.cancelAction());
+    admin(EVENTS.hostEndGame, (g) => g.endGame());
   });
 
   /** Lobby hooks: keep the public connection flags right and restore a returning player's private view. */
@@ -140,6 +164,13 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
     },
     onPlayerDetached(room, playerId) {
       games.get(room.code)?.setConnected(playerId, false);
+    },
+    removeDuringGame(room, playerId) {
+      const game = games.get(room.code);
+      if (!game) return { ok: false, code: 'wrong-phase', message: 'Players can only be removed in the lobby.' };
+      const result = game.removePlayer(playerId);
+      if (result.ok) room.remove(playerId); // forget the session too: the token no longer resumes
+      return result;
     },
   };
 

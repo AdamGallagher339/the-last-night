@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import QRCode from 'qrcode';
-import express, { type Express } from 'express';
+import express, { type ErrorRequestHandler, type Express } from 'express';
 import type { ServerInfo } from '@tln/shared';
 import { isLoopback } from './hostKey';
 
@@ -29,14 +29,18 @@ export function createApp({ publicHost, port, clientDir, hostKey }: AppOptions):
     res.set('Cache-Control', 'no-store').json({ hostKey });
   });
   // QR codes are rendered server-side (qrcode, MIT) so the client bundle stays small and works offline.
-  app.get('/api/qr', async (req, res) => {
+  app.get('/api/qr', async (req, res, next) => {
     const text = req.query.text;
     if (typeof text !== 'string' || text.length === 0 || text.length > 500) {
-      res.status(400).json({ error: 'text query parameter required (1–500 characters)' });
+      res.status(400).json({ error: 'text query parameter required (1-500 characters)' });
       return;
     }
-    const svg = await QRCode.toString(text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
-    res.type('image/svg+xml').send(svg);
+    try {
+      const svg = await QRCode.toString(text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
+      res.type('image/svg+xml').send(svg);
+    } catch (error) {
+      next(error);
+    }
   });
   app.use('/api', (_req, res) => res.status(404).json({ error: 'not found' }));
 
@@ -49,5 +53,13 @@ export function createApp({ publicHost, port, clientDir, hostKey }: AppOptions):
     }
     res.sendFile(index);
   });
+  // Last: anything a route throws or passes to next(err) ends here as a generic 500 (details go to the log only).
+  const onError: ErrorRequestHandler = (error, _req, res, next) => {
+    console.error('[http] request failed:', error);
+    if (res.headersSent) return next(error);
+    const bad = error?.status === 400 || error?.statusCode === 400;
+    res.status(bad ? 400 : 500).json({ error: bad ? 'Bad request.' : 'Something went wrong.' });
+  };
+  app.use(onError);
   return app;
 }

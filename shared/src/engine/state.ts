@@ -80,8 +80,10 @@ export interface GameState {
   phase: Phase;
   /** Epoch ms when the phase ends; null at gameOver. */
   endsAt: number | null;
-  /** Reserved for Stage 7 (pause). Nothing in the engine reads it yet. */
+  /** Host pause. While paused there is no timer and player actions are rejected. */
   paused: boolean;
+  /** Epoch ms the pause began (null when running). `endsAt` is left as it was and shifted on resume. */
+  pausedAt: number | null;
   players: GamePlayer[];
   night: NightState;
   morning: MorningOutcome | null;
@@ -130,6 +132,7 @@ export function createGame({ players, difficulty, now, rng, roles }: CreateGameI
     phase: 'intro',
     endsAt: null,
     paused: false,
+    pausedAt: null,
     players: players.map((p) => ({ id: p.id, name: p.name, role: assigned[p.id]!, alive: true, connected: true })),
     night: emptyNight(),
     morning: null,
