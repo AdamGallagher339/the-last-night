@@ -38,7 +38,7 @@ How each requirement was checked, and what could **not** be checked here. "Phone
 | Join after start refused | `qa-resilience` (the late phone never gets a seat); lobby locking in `server/src/lobby/lobby.test.ts` | pass |
 | Host pause/resume freezes phones, restart game returns players to the lobby | `qa-resilience`; `e2e/admin.spec.ts`; `GameService.admin.test.ts` | pass |
 | TV never receives secrets | `privacyAudit.test.ts` (full game incl. admin actions, casebook added); every `qa-*` spec checks TV text for role words; `player-game.spec.ts` | pass |
-| TV at 1280x720, 1920x1080, 3840x2160: nothing scrolls, text readable, nothing overlaps | `e2e/qa-tv.spec.ts` (asserts no page scroll, saves 24+ JPEGs in `docs/testing/tv/` that were looked at: lobby, intro, nightfall, Mafia turn, morning, discussion, vote results, elimination) | pass after one fix |
+| TV at 1280x720, 1920x1080, 3840x2160: nothing scrolls, text readable, nothing overlaps | `e2e/qa-tv.spec.ts` (asserts no page scroll, saves 30 JPEGs in `docs/testing/tv/`: lobby, intro, nightfall, Mafia turn, morning, discussion, vote results, elimination, ending, final summary; the 3840x2160 Mafia turn, 1280x720 lobby and vote results and the 4K summary were looked at) | pass after one fix |
 | Start path from a fresh clone | `git clone` into a temp folder → `npm ci` → `npm run build` → server → `/host` returned HTTP 200 and the URLs were printed; `start.bat` run from the fresh clone on port 3998 did the same; with Node removed from `PATH` it prints the download link and pauses | pass |
 
 ## Bugs found and fixed in this stage
@@ -46,6 +46,7 @@ How each requirement was checked, and what could **not** be checked here. "Phone
 - **Detective result was visible only during its phase** (manager review) → casebook added (decision #72).
 - **`Math.random` role shuffle** → crypto RNG (decision #73).
 - **TV, Mafia turn at 3840x2160:** the countdown overlapped the middle silhouette's head. Found by looking at the screenshot; headline and countdown lifted (`NightTurn.tsx`, decision #75).
+- **TV final summary:** the previous victory scene's text ghosted through the translucent backdrop behind the role list; backdrop made opaque (`Summary.tsx`) and re-checked in a 4K screenshot.
 - Test-only races found by WebKit (clicks racing the host's phase advance) were fixed in the QA helpers, not in the app; no app bug was found by the WebKit project.
 
 ## Not testable here (stated plainly)

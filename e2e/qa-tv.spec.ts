@@ -47,16 +47,16 @@ for (const size of SIZES) {
       await shot('6-discussion');
       await goTo(qa, 'voting');
       const voters = qa.members.filter((m) => m.id !== ofRole(qa, 'civilian')[0]!.id);
-      const target = voters[0]!;
+      const target = ofRole(qa, 'mafia')[0]!; // voting out the Mafia ends the game, so the ending and summary are captured every time
       const votes: Record<string, string> = {};
-      for (const v of voters) votes[v.name] = v.name === target.name ? voters[1]!.name : target.name;
+      for (const v of voters) votes[v.name] = v.name === target.name ? voters.find((o) => o !== v)!.name : target.name;
       await castVotes(qa, votes);
       await expect.poll(qa.phase).toBe('elimination');
       await shot('7-vote-results');
       await tv.waitForTimeout(5000);
       await shot('8-elimination');
-      await goTo(qa, 'gameOver').catch(() => undefined);
-      if (qa.phase() === 'gameOver') {
+      await goTo(qa, 'gameOver');
+      {
         await shot('9-ending');
         await tv.waitForTimeout(9500); // the summary appears after the victory scene
         await shot('10-summary');
