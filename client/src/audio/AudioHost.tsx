@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { viewClock, type GamePublicView } from '@tln/shared';
 import { onSceneEnter } from '../host/sceneEvents';
+import { narrationFor } from '../host/narration/narrationFor';
+import { Narrator } from '../host/narration/Narrator';
 import { useNow } from '../host/useNow';
 import { AudioControls } from './AudioControls';
 import { countdownCue, cuesFor } from './cues';
@@ -26,25 +28,39 @@ function CountdownTicks({ engine, view }: { engine: AudioEngine; view: GamePubli
  */
 export function AudioHost({ view }: { view: GamePublicView | null }) {
   const [engine] = useState(() => new AudioEngine());
+  const [narrator] = useState(() => new Narrator(engine));
+  const viewRef = useRef(view);
+  viewRef.current = view;
 
   useEffect(() => {
-    const off = onSceneEnter((scene) => engine.play(cuesFor(scene)));
+    const off = onSceneEnter((scene) => {
+      engine.play(cuesFor(scene));
+      // The voice reads exactly the lines the TV shows, from the public view only.
+      if (viewRef.current) narrator.speak(narrationFor(scene, viewRef.current));
+    });
     return () => {
       off();
+      narrator.stop();
       engine.dispose();
     };
-  }, [engine]);
+  }, [engine, narrator]);
+
+  const paused = view?.paused ?? false;
+  useEffect(() => narrator.setPaused(paused), [narrator, paused]);
 
   // Back in the lobby (no game view): nothing should keep playing.
   const inGame = view !== null;
   useEffect(() => {
-    if (!inGame) engine.stopAll();
-  }, [engine, inGame]);
+    if (!inGame) {
+      engine.stopAll();
+      narrator.stop();
+    }
+  }, [engine, narrator, inGame]);
 
   return (
     <>
       {view && (view.phase === 'voting' || view.phase === 'runoff') && <CountdownTicks engine={engine} view={view} />}
-      <AudioControls engine={engine} />
+      <AudioControls engine={engine} narrator={narrator} />
     </>
   );
 }

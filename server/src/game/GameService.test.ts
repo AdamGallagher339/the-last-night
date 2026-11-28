@@ -30,16 +30,16 @@ describe('GameService', () => {
   it('advances phases on the fake clock and sets endsAt each time', () => {
     const { clock, svc } = setup();
     const seen = [svc.phase];
-    for (const secs of [16, 6, 30, 30, 30]) {
+    for (const secs of [24, 6, 30, 30, 30]) {
       clock.advance(secs * 1000);
       seen.push(svc.phase);
     }
     expect(seen).toEqual(['intro', 'nightfall', 'mafia', 'doctor', 'detective', 'morning']);
-    expect(svc.publicView().endsAt).toBe(clock.now() + 11_000);
+    expect(svc.publicView().endsAt).toBe(clock.now() + 15_000);
   });
   it('ends the mafia phase early once the kill locks, and reschedules the timer', () => {
     const { clock, svc, roleOf, players } = setup();
-    clock.advance(22_000);
+    clock.advance(30_000);
     const mafia = roleOf('mafia');
     const victim = players.find((p) => p.id !== mafia && p.id !== roleOf('doctor') && p.id !== roleOf('detective'))!.id;
     expect(svc.act(mafia, { type: 'mafia:pick', targetId: victim }).ok).toBe(true);

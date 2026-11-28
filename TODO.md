@@ -17,3 +17,4 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - Esc/A are not announced to screen readers; ambient audio keeps playing while paused (only cue timing freezes); scene changes pass through black.
 - The server runs through `tsx` (no compiled server) so start-up takes a couple of seconds.
 - Playwright uses port 3100 (plus 32xx-37xx for the QA specs): concurrent `npm run e2e` runs in two worktrees collide.
+- Narrator (host voice, decisions #77-79): not yet heard on real hardware; voice choice depends on the voices installed on the host laptop. Possible later: start reading the current scene when sound is enabled mid-scene.

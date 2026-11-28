@@ -32,7 +32,7 @@ describe('SceneDirector scenes and narration', () => {
   });
 
   it('intro last line', () => {
-    show('intro', 15_000);
+    show('intro', 23_000);
     expect(screen.getByText('Someone among you is not who they claim to be.')).toBeInTheDocument();
   });
 
@@ -78,7 +78,7 @@ describe('SceneDirector scenes and narration', () => {
     expect(screen.getByTestId('death-cinematic')).toBeInTheDocument();
     expect(screen.queryByText(/CLARA/)).not.toBeInTheDocument();
     first.unmount();
-    show('morning', 6_500, killed);
+    show('morning', 7_500, killed);
     expect(scene()).toBe('murder');
     expect(screen.getByText('THE TOWN HAS AWAKENED TO TERRIBLE NEWS.')).toBeInTheDocument();
     expect(screen.getByText('CLARA WAS FOUND DEAD THIS MORNING.')).toBeInTheDocument();

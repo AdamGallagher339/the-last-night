@@ -77,6 +77,18 @@ describe('AudioEngine gain graph', () => {
     expect(engine.settings.muted).toBe(false);
     expect(master!.gain.value).toBeCloseTo(0.25);
   });
+
+  it('ducks only the music bus while the narrator speaks', async () => {
+    const { ctx, engine } = setup();
+    await engine.enable();
+    const [, music, sfx] = ctx.gains;
+    const lv = busLevels(DEFAULT_SETTINGS);
+    engine.duck(true);
+    expect(music!.gain.value).toBeCloseTo(lv.music * 0.35);
+    expect(sfx!.gain.value).toBeCloseTo(lv.sfx);
+    engine.duck(false);
+    expect(music!.gain.value).toBeCloseTo(lv.music);
+  });
 });
 
 describe('AudioEngine playback', () => {

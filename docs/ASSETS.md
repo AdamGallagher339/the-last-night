@@ -13,3 +13,6 @@ The `@fontsource` packages are MIT-licensed wrappers; the fonts themselves are O
 
 ## Audio (Stage 6)
 No audio files are used. Every sound is synthesised at runtime with the Web Audio API (`client/src/audio/synth/*`), original to this project, so there is nothing to licence.
+
+## Narrator voice
+The host narrator uses the browser's built-in **Web Speech API** (`speechSynthesis`) and the voices already installed on the host computer (for example Microsoft Natural voices in Edge, or Google/system voices). No voice files, models or services ship with the game and nothing is sent anywhere by the game; voice licences are those of the operating system or browser vendor.

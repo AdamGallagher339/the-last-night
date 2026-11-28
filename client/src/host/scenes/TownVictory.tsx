@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { narrationFor } from '../narration/narrationFor';
 import { Narration } from '../Narration';
 import { Skyline } from '../layers/Skyline';
 import { Ending } from './Ending';
@@ -6,6 +7,7 @@ import type { SceneProps } from './types';
 
 /** Dawn over a cleansed town: warm gold, rising light. */
 export function TownVictory(props: SceneProps) {
+  const [headline, subline] = narrationFor({ id: 'townVictory', step: 0 }, props.view);
   return (
     <Ending
       {...props}
@@ -23,8 +25,8 @@ export function TownVictory(props: SceneProps) {
         </>
       }
     >
-      <Narration lineKey="town" text="THE TOWN HAS WON." className="tv-head" />
-      <p className="tv-body tv-glow mt-[2vw] italic">The Mafia have been rooted out of Blackwood.</p>
+      <Narration lineKey="town" text={headline ?? ''} className="tv-head" />
+      <p className="tv-body tv-glow mt-[2vw] italic">{subline}</p>
     </Ending>
   );
 }

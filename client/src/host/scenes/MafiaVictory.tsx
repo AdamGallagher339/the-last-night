@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { narrationFor } from '../narration/narrationFor';
 import { Narration } from '../Narration';
 import { Skyline } from '../layers/Skyline';
 import { Ending } from './Ending';
@@ -6,6 +7,7 @@ import type { SceneProps } from './types';
 
 /** Blackwood falls: a blood-red sky and a dark town. The one place dark red is used for drama. */
 export function MafiaVictory(props: SceneProps) {
+  const [headline, subline] = narrationFor({ id: 'mafiaVictory', step: 0 }, props.view);
   return (
     <Ending
       {...props}
@@ -23,8 +25,8 @@ export function MafiaVictory(props: SceneProps) {
         </>
       }
     >
-      <Narration lineKey="mafia" text="THE MAFIA HAS TAKEN BLACKWOOD." className="tv-head tv-red" />
-      <p className="tv-body tv-glow mt-[2vw] italic text-cream/80">By dawn, no one was left to stop them.</p>
+      <Narration lineKey="mafia" text={headline ?? ''} className="tv-head tv-red" />
+      <p className="tv-body tv-glow mt-[2vw] italic text-cream/80">{subline}</p>
     </Ending>
   );
 }

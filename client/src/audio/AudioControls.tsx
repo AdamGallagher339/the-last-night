@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import type { Narrator } from '../host/narration/Narrator';
 import type { AudioEngine } from './engine';
 import type { AudioSettings } from './settings';
 
@@ -26,9 +27,15 @@ function isTyping(target: EventTarget | null): boolean {
  * Shows "Enable sound" until the browser lets audio run (any first click does it), a small speaker icon that
  * opens master / music / effects sliders and mute, and listens for the M key.
  */
-export function AudioControls({ engine }: { engine: AudioEngine }) {
+export function AudioControls({ engine, narrator }: { engine: AudioEngine; narrator?: Narrator }) {
   const { settings, state } = useEngine(engine);
   const [open, setOpen] = useState(false);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(() => narrator?.voices() ?? []);
+  useEffect(() => {
+    if (!narrator) return;
+    setVoices(narrator.voices());
+    return narrator.subscribe(() => setVoices(narrator.voices())); // Chrome loads voices late
+  }, [narrator]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -73,6 +80,36 @@ export function AudioControls({ engine }: { engine: AudioEngine }) {
               />
             </label>
           ))}
+          {narrator && voices.length > 0 && (
+            <>
+              <label className="flex items-center justify-between gap-[1vw]">
+                <span>Narrator</span>
+                <input type="checkbox" data-testid="narrator-toggle" checked={settings.narrator} onChange={(e) => set({ narrator: e.target.checked })} className="h-[1.2em] w-[1.2em] accent-[#b89b5e]" aria-label="Narrator" />
+              </label>
+              {settings.narrator && (
+                <>
+                  <label className="flex items-center justify-between gap-[1vw]">
+                    <span>Voice</span>
+                    <input type="range" min={0} max={100} value={Math.round(settings.narratorVolume * 100)} onChange={(e) => set({ narratorVolume: Number(e.target.value) / 100 })} className="w-[55%] accent-[#b89b5e]" aria-label="Narrator volume" />
+                  </label>
+                  <select
+                    data-testid="narrator-voice"
+                    aria-label="Narrator voice"
+                    value={settings.voice ?? ''}
+                    onChange={(e) => set({ voice: e.target.value || null })}
+                    className="w-full border border-gold/40 bg-noir px-[0.4vw] py-[0.2vw] text-cream"
+                  >
+                    <option value="">Automatic (female)</option>
+                    {voices.map((v) => (
+                      <option key={v.name} value={v.name}>
+                        {v.name}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              )}
+            </>
+          )}
           <button
             type="button"
             data-testid="audio-mute"

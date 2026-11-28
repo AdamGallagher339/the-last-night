@@ -18,9 +18,9 @@ describe('sceneFor', () => {
 
   it('spreads the four intro lines across the intro duration', () => {
     expect(at('intro', 0)).toEqual({ id: 'intro', step: 0 });
-    expect(at('intro', 5_000).step).toBe(1);
-    expect(at('intro', 9_000).step).toBe(2);
-    expect(at('intro', 15_900).step).toBe(3);
+    expect(at('intro', 7_000).step).toBe(1);
+    expect(at('intro', 13_000).step).toBe(2);
+    expect(at('intro', 23_900).step).toBe(3);
     expect(at('intro', 99_000).step).toBe(3);
   });
 
@@ -34,7 +34,7 @@ describe('sceneFor', () => {
     expect(at('morning', 100, morning)).toEqual({ id: 'sunrise', step: 0 });
     expect(at('morning', 3_000, morning)).toEqual({ id: 'murder', step: 0 });
     expect(at('morning', 5_500, morning)).toEqual({ id: 'murder', step: 0 }); // the cinematic is not cut short by the fades
-    expect(at('morning', 6_500, morning)).toEqual({ id: 'murder', step: 1 });
+    expect(at('morning', 7_500, morning)).toEqual({ id: 'murder', step: 1 });
   });
 
   it('gives the headline and the vote results room to be read (phases lengthened in Stage 6)', () => {
