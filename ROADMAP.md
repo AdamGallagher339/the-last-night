@@ -11,4 +11,4 @@ Each stage is one session → one PR → manager review → merge. Details per s
 | 5 | Host cinematics: all 13 scenes, death sequence | Sonnet | done (#5) |
 | 6 | Audio and polish: Web Audio engine, volume controls, transitions | Sonnet | done (#6) |
 | 7 | Admin and reliability: admin panel, pause/skip/restart, recovery, privacy audit | Sonnet | done (#7) |
-| 8 | Final QA: full test matrix, README, start scripts, testing report | Sonnet + Opus review | in progress |
+| 8 | Final QA: full test matrix, README, start scripts, testing report | Sonnet + Opus review | done (#8) |
