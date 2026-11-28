@@ -1,0 +1,46 @@
+/** Test fixtures for the phone UI: builders for the public/private views the server sends. */
+import { getRole, type GamePrivateView, type GamePublicView, type PublicPlayer, type RoleId } from '@tln/shared';
+import { vi } from 'vitest';
+import type { PlayerActions } from '../hooks/usePlayerGame';
+
+export const NAMES = ['Ann', 'Bob', 'Cy', 'Dee', 'Eve'];
+
+export const players = (dead: string[] = []): PublicPlayer[] =>
+  NAMES.map((name) => ({ id: name.toLowerCase(), name, alive: !dead.includes(name.toLowerCase()), connected: true }));
+
+export const pub = (over: Partial<GamePublicView> = {}): GamePublicView => ({
+  phase: 'intro',
+  endsAt: Date.now() + 30_000,
+  paused: false,
+  nightNumber: 1,
+  difficulty: 'normal',
+  players: players(),
+  morning: null,
+  voting: null,
+  voteRounds: [],
+  elimination: null,
+  winner: null,
+  summary: null,
+  ...over,
+});
+
+export const priv = (role: RoleId, over: Partial<GamePrivateView> = {}): GamePrivateView => ({
+  playerId: 'ann',
+  alive: true,
+  role: getRole(role),
+  teammates: null,
+  mafia: null,
+  doctor: null,
+  detective: null,
+  vote: null,
+  ...over,
+});
+
+export const fakeActions = (): PlayerActions => ({
+  chat: vi.fn(),
+  pick: vi.fn(),
+  confirm: vi.fn(),
+  protect: vi.fn(),
+  investigate: vi.fn(),
+  vote: vi.fn(),
+});
