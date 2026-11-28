@@ -21,10 +21,16 @@ function sendError(socket: PlayerSocket, code: ErrorCode, message: string) {
 }
 
 /** Public lobby view to the host and to every *joined* player of that room. Never contains secrets. */
-function broadcastLobby(host: NS, player: NS, room: Room) {
+export function broadcastLobby(host: NS, player: NS, room: Room) {
   const view = room.publicView();
   host.emit(EVENTS.lobbyView, view);
   player.to(roomChannel(room)).emit(EVENTS.lobbyView, view);
+}
+
+/** Lets the game layer follow players as sockets attach (join/resume) and detach (disconnect). */
+export interface LobbyHooks {
+  onPlayerAttached?(room: Room, playerId: string, socket: PlayerSocket): void;
+  onPlayerDetached?(room: Room, playerId: string): void;
 }
 
 /**
@@ -32,7 +38,7 @@ function broadcastLobby(host: NS, player: NS, room: Room) {
  * Host events are registered only on the host namespace and player events only on the player namespace,
  * so the namespace itself is the permission check.
  */
-export function attachLobby(host: NS, player: NS, manager: RoomManager): void {
+export function attachLobby(host: NS, player: NS, manager: RoomManager, hooks: LobbyHooks = {}): void {
   const broadcast = (room: Room) => broadcastLobby(host, player, room);
 
   host.on('connection', (socket) => {
@@ -77,6 +83,7 @@ export function attachLobby(host: NS, player: NS, manager: RoomManager): void {
       void socket.join(roomChannel(r));
       socket.emit(EVENTS.lobbyJoined, joined);
       broadcast(r);
+      hooks.onPlayerAttached?.(r, joined.playerId, socket);
     };
 
     socket.on(EVENTS.lobbyJoin, (payload) => {
@@ -112,7 +119,11 @@ export function attachLobby(host: NS, player: NS, manager: RoomManager): void {
     });
 
     socket.on('disconnect', () => {
-      if (room?.disconnect(socket.id)) broadcast(room);
+      const gone = room?.disconnect(socket.id);
+      if (room && gone) {
+        broadcast(room);
+        hooks.onPlayerDetached?.(room, gone.id);
+      }
     });
   });
 }

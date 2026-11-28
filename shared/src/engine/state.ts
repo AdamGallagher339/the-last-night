@@ -1,0 +1,157 @@
+import type { RoleId } from '../roles/registry';
+import { getRole } from '../roles/registry';
+import type { Team } from '../roles/types';
+import type { Difficulty } from '../views';
+import { PHASE_SECONDS } from './config';
+import { distribute, type Rng } from './distribute';
+
+/**
+ * Game state is plain JSON. Engine functions never mutate their input: they clone first, so a state value can be
+ * shared, compared and replayed freely. Time is always passed in (`now`, epoch ms); the engine has no timers.
+ */
+export type Phase =
+  | 'lobby'
+  | 'intro'
+  | 'nightfall'
+  | 'mafia'
+  | 'doctor'
+  | 'detective'
+  | 'resolution'
+  | 'morning'
+  | 'discussion'
+  | 'voting'
+  | 'runoff'
+  | 'elimination'
+  | 'gameOver';
+
+export interface GamePlayer {
+  id: string;
+  name: string;
+  role: RoleId;
+  alive: boolean;
+  connected: boolean;
+}
+
+export interface ChatMessage {
+  seq: number;
+  playerId: string;
+  name: string;
+  text: string;
+  at: number;
+}
+
+export interface DetectiveResult {
+  targetId: string;
+  targetName: string;
+  kind: 'verdict' | 'clue';
+  text: string;
+}
+
+export interface NightState {
+  /** mafia player id → chosen victim. */
+  picks: Record<string, string>;
+  /** Mafia ids that confirmed their current pick. */
+  confirmed: string[];
+  chat: ChatMessage[];
+  /** Per-player timestamps of recent chat messages (rate limit). */
+  chatTimes: Record<string, number[]>;
+  chatSeq: number;
+  /** Set when every living mafia confirmed the same target. */
+  lockedTarget: string | null;
+  protect: string | null;
+  investigation: DetectiveResult | null;
+}
+
+export type MorningOutcome = { kind: 'killed'; playerId: string } | { kind: 'saved' } | { kind: 'quiet' };
+
+export type VoteOutcome = { kind: 'eliminated'; playerId: string } | { kind: 'runoff'; candidates: string[] } | { kind: 'none' };
+
+/** One closed voting round. Published only after the round ends. `votedFor: null` = abstained. */
+export interface VoteRound {
+  round: 'main' | 'runoff';
+  votes: { voterId: string; votedFor: string | null }[];
+  tally: { playerId: string; count: number }[];
+  outcome: VoteOutcome;
+}
+
+export interface GameState {
+  difficulty: Difficulty;
+  nightNumber: number;
+  phase: Phase;
+  /** Epoch ms when the phase ends; null at gameOver. */
+  endsAt: number | null;
+  /** Reserved for Stage 7 (pause). Nothing in the engine reads it yet. */
+  paused: boolean;
+  players: GamePlayer[];
+  night: NightState;
+  morning: MorningOutcome | null;
+  /** voter → target for the round in progress. */
+  ballots: Record<string, string>;
+  voteCandidates: string[];
+  voteRounds: VoteRound[];
+  /** Set while in `elimination`; null = nobody eliminated. */
+  eliminatedId: string | null;
+  winner: Team | null;
+}
+
+export const emptyNight = (): NightState => ({
+  picks: {},
+  confirmed: [],
+  chat: [],
+  chatTimes: {},
+  chatSeq: 0,
+  lockedTarget: null,
+  protect: null,
+  investigation: null,
+});
+
+export const clone = <T>(v: T): T => structuredClone(v);
+
+export function enterPhase(s: GameState, phase: Phase, now: number): void {
+  s.phase = phase;
+  s.endsAt = phase === 'gameOver' || phase === 'lobby' ? null : now + PHASE_SECONDS[phase] * 1000;
+}
+
+export interface CreateGameInput {
+  players: { id: string; name: string }[];
+  difficulty: Difficulty;
+  now: number;
+  rng?: Rng;
+  /** Fixed roles (tests). Omit to distribute randomly. */
+  roles?: Record<string, RoleId>;
+}
+
+/** Starts a game in the `intro` phase. Throws if the player count is outside 5–20. */
+export function createGame({ players, difficulty, now, rng, roles }: CreateGameInput): GameState {
+  const assigned = roles ?? distribute(players.map((p) => p.id), rng);
+  const s: GameState = {
+    difficulty,
+    nightNumber: 0,
+    phase: 'intro',
+    endsAt: null,
+    paused: false,
+    players: players.map((p) => ({ id: p.id, name: p.name, role: assigned[p.id]!, alive: true, connected: true })),
+    night: emptyNight(),
+    morning: null,
+    ballots: {},
+    voteCandidates: [],
+    voteRounds: [],
+    eliminatedId: null,
+    winner: null,
+  };
+  enterPhase(s, 'intro', now);
+  return s;
+}
+
+export const findPlayer = (s: GameState, id: string): GamePlayer | undefined => s.players.find((p) => p.id === id);
+export const livingPlayers = (s: GameState): GamePlayer[] => s.players.filter((p) => p.alive);
+export const teamOf = (p: GamePlayer): Team => getRole(p.role).team;
+export const isMafia = (p: GamePlayer): boolean => teamOf(p) === 'mafia';
+
+/** Updates a player's connection flag (for the public view only; the engine never reads it). */
+export function setConnected(state: GameState, playerId: string, connected: boolean): GameState {
+  const s = clone(state);
+  const p = findPlayer(s, playerId);
+  if (p) p.connected = connected;
+  return s;
+}
