@@ -125,6 +125,7 @@ export async function mafiaKill(qa: Qa, targetId: string): Promise<void> {
     await pick(m.page, targetId);
     await m.page.getByTestId('confirm').click();
   }
+  await expect.poll(qa.phase, { timeout: 10_000 }).not.toBe('mafia'); // the lock ends the phase; never race the host advance
 }
 
 /** Advances to the next night's Mafia phase: through morning, day, an empty vote, and the elimination. */
@@ -139,8 +140,21 @@ export async function nextNight(qa: Qa): Promise<void> {
 export async function castVotes(qa: Qa, votes: Record<string, string>): Promise<void> {
   for (const [voter, target] of Object.entries(votes)) {
     const page = byName(qa, voter).page;
+    const id = byName(qa, voter).id;
+    // The phone may still show the previous round (stale "vote cast"); wait until this round is open for this voter.
+    await expect.poll(() => qa.view().voting && !qa.view().voting.voted.includes(id), { timeout: 15_000 }).toBeTruthy();
     await page.getByTestId('vote-panel').waitFor();
+    await expect(page.getByTestId('vote-locked')).toHaveCount(0);
     await pick(page, byName(qa, target).id);
+    const round = qa.view().voting.round;
     await page.getByTestId('vote-confirm').click();
+    // Wait until the server has counted it, so a following host advance cannot overtake the click.
+    await expect.poll(() => (v => !v || v.round !== round || v.voted.includes(id))(qa.view().voting), { timeout: 10_000 }).toBe(true);
   }
+}
+
+/** The Doctor protects `id` and waits for the server to confirm (the phone shows "You will watch over…"). */
+export async function protect(page: Page, id: string): Promise<void> {
+  await pick(page, id);
+  await expect(page.getByTestId('protecting')).toContainText('You will watch over');
 }

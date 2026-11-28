@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { goTo, mafiaKill, nextNight, ofRole, pick, setupGame, type Qa } from './support/qa';
+import { goTo, mafiaKill, nextNight, ofRole, pick, protect, setupGame, type Qa } from './support/qa';
 
 test.setTimeout(240_000);
 // Each browser project gets its own ports so a straggling server never collides.
@@ -25,7 +25,7 @@ test('8 players, Normal: mafia chat, disagreement → no kill, unanimity → kil
     await m2!.page.getByTestId('confirm').click();
     await goTo(qa, 'doctor');
     // The Doctor protects themselves (allowed). The Detective investigates a Mafia member: NORMAL verdict.
-    await pick(doctor.page, doctor.id);
+    await protect(doctor.page, doctor.id);
     await expect(doctor.page.getByTestId('protecting')).toContainText('You will watch over');
     await goTo(qa, 'detective');
     await pick(detective.page, m1!.id);
@@ -39,7 +39,7 @@ test('8 players, Normal: mafia chat, disagreement → no kill, unanimity → kil
     const victim = civs[0]!;
     await mafiaKill(qa, victim.id);
     await goTo(qa, 'doctor');
-    await pick(doctor.page, civs[1]!.id);
+    await protect(doctor.page, civs[1]!.id);
     await goTo(qa, 'detective');
     await pick(detective.page, civs[2]!.id);
     await detective.page.getByTestId('investigate').click();
@@ -64,7 +64,7 @@ test('8 players, Normal: mafia chat, disagreement → no kill, unanimity → kil
     await nextNight(qa);
     await mafiaKill(qa, civs[1]!.id);
     await goTo(qa, 'doctor');
-    await pick(doctor.page, civs[1]!.id);
+    await protect(doctor.page, civs[1]!.id);
     await goTo(qa, 'morning');
     await expect(civs[1]!.page.getByTestId('morning')).toContainText('everyone woke up alive');
   } finally {
@@ -96,13 +96,13 @@ test('Difficult: every clue condition and the priority overlap through the Detec
     await nextNight(qa);
     await mafiaKill(qa, c1!.id);
     await goTo(qa, 'doctor');
-    await pick(doctor.page, c2!.id);
+    await protect(doctor.page, c2!.id);
     await expect(await investigate(c2!.id)).toContainText(`${c2!.name} was not alone and you did not want to disturb them.`);
     // Priority overlap: the Doctor is targeted AND protected AND a "not home" role → "not alone" wins.
     await nextNight(qa);
     await mafiaKill(qa, doctor.id);
     await goTo(qa, 'doctor');
-    await pick(doctor.page, doctor.id);
+    await protect(doctor.page, doctor.id);
     await expect(await investigate(doctor.id)).toContainText(`${doctor.name} was not alone`);
     await goTo(qa, 'morning');
     await expect(doctor.page.getByTestId('morning')).toContainText('everyone woke up alive');

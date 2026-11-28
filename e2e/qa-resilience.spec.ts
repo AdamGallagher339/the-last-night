@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { goTo, join, mafiaKill, ofRole, pick, setupGame, type Qa } from './support/qa';
+import { goTo, join, mafiaKill, ofRole, protect, setupGame, type Qa } from './support/qa';
 
 test.setTimeout(240_000);
 const PORT = () => (test.info().project.name === 'phone-webkit' ? 3500 : 3550);
@@ -52,7 +52,7 @@ test('host pause freezes the phones, resume continues; restart game returns ever
     await expect(doctor.page.getByTestId('paused-overlay')).toBeVisible();
     qa.host.emit('host:resume');
     await expect.poll(() => qa.view().paused).toBe(false);
-    await pick(doctor.page, doctor.id);
+    await protect(doctor.page, doctor.id);
     await expect(doctor.page.getByTestId('protecting')).toBeVisible();
 
     qa.host.emit('host:restartGame');
