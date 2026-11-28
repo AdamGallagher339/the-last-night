@@ -4,6 +4,12 @@ import { ROLE_BALANCE, type RoleBalance } from './config';
 
 export type Rng = () => number;
 
+/** Uniform float in [0, 1) from 53 cryptographically strong random bits (Web Crypto; Node 20+ and browsers). */
+export const secureRandom: Rng = () => {
+  const [hi, lo] = globalThis.crypto.getRandomValues(new Uint32Array(2)) as Uint32Array;
+  return ((hi! >>> 11) * 2 ** 32 + lo!) / 2 ** 53;
+};
+
 export function roleCounts(n: number, balance: RoleBalance = ROLE_BALANCE): Record<RoleId, number> {
   const mafia = Math.max(balance.minMafia, Math.floor(n / balance.playersPerMafia));
   const detective = balance.detectives;
@@ -14,7 +20,7 @@ export function roleCounts(n: number, balance: RoleBalance = ROLE_BALANCE): Reco
 /** Random role per player. Injectable RNG (Fisher–Yates) so tests are deterministic. Throws outside 5–20 players. */
 export function distribute(
   playerIds: readonly string[],
-  rng: Rng = Math.random,
+  rng: Rng = secureRandom,
   balance: RoleBalance = ROLE_BALANCE,
 ): Record<string, RoleId> {
   const n = playerIds.length;

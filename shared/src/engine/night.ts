@@ -81,6 +81,7 @@ export function detectiveInvestigate(s: GameState, me: GamePlayer, a: Action<'de
   const target = typeof a.targetId === 'string' ? findPlayer(s, a.targetId) : undefined;
   if (!target?.alive || target.id === me.id) return fail('bad-target', 'Choose a living player other than yourself.');
   s.night.investigation = investigate(s, target);
+  s.casebook.push({ night: s.nightNumber, ...s.night.investigation });
   return undefined;
 }
 

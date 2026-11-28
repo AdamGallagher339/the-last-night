@@ -45,6 +45,8 @@ describe('privacy audit: admin actions never leak to the host', () => {
     await detective.act('detective:investigate', { targetId: mafia.playerId });
     await detective.until(() => !!detective.privateView.detective?.result, 'clue');
     const clue = detective.privateView.detective!.result!.text;
+    expect(detective.privateView.detective!.casebook.map((e) => e.text)).toEqual([clue]);
+    for (const c of cs) if (c !== detective) expect(JSON.stringify(c.privateView)).not.toContain('casebook');
     await hostDo('host:cancelAction'); // detective → morning
     expect(h.host.publicView.morning).toEqual({ kind: 'killed', playerId: victim.playerId });
 

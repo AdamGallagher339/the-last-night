@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ROLE_IDS } from '../roles/registry';
 import { distribute, roleCounts } from './distribute';
 
@@ -31,6 +31,14 @@ describe('distribute', () => {
     expect(distribute(ids(8), rng)).toEqual(distribute(ids(8), rng));
     const seen = new Set(Array.from({ length: 30 }, (_, i) => distribute(ids(8), () => (i * 0.037) % 1).p0));
     expect(seen.size).toBeGreaterThan(1);
+  });
+  it('default RNG is cryptographically strong, not Math.random', () => {
+    const math = vi.spyOn(Math, 'random');
+    const crypt = vi.spyOn(globalThis.crypto, 'getRandomValues');
+    distribute(ids(8));
+    expect(math).not.toHaveBeenCalled();
+    expect(crypt).toHaveBeenCalled();
+    vi.restoreAllMocks();
   });
   it('honours a custom balance', () => {
     expect(roleCounts(8, { playersPerMafia: 2, minMafia: 1, detectives: 1, doctors: 1 }).mafia).toBe(4);

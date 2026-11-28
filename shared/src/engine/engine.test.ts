@@ -182,6 +182,21 @@ describe('detective', () => {
   it('DIFFICULT 3: everyone else → quiet night', () => {
     expect(text(invest('difficult', 'p6', { kill: 'p5', protect: 'p7' }))).toBe('Name6 appeared to have spent a quiet night at home.');
   });
+  it('casebook keeps every past result for the whole game, in the Detective view only', () => {
+    let s = invest('normal', 'p1');
+    s = step(s, 'nightfall');
+    s = step(s, 'detective');
+    s = act(s, 'p3', { type: 'detective:investigate', targetId: 'p5' });
+    const book = privateView(s, 'p3').detective!.casebook;
+    expect(book.map((e) => [e.night, e.targetName, e.text])).toEqual([
+      [1, 'Name1', 'MAFIA'],
+      [2, 'Name5', 'NOT MAFIA'],
+    ]);
+    expect(privateView(kill(s, 'p3'), 'p3').detective!.casebook).toHaveLength(2);
+    expect(privateView(s, 'p4').detective).toBeNull();
+    expect(JSON.stringify(publicView(s))).not.toContain('casebook');
+    expect(JSON.stringify(publicView(s))).not.toContain('NOT MAFIA');
+  });
   it('one investigation only, never self, wrong role/phase/dead rejected', () => {
     let s = step(makeGame(R7), 'mafia');
     expect(fail(s, 'p3', { type: 'detective:investigate', targetId: 'p5' })).toBe('wrong-phase');

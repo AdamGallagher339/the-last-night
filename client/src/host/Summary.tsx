@@ -7,7 +7,7 @@ import { getRole, type GamePublicView } from '@tln/shared';
 export function Summary({ view, onReturnToLobby }: { view: GamePublicView; onReturnToLobby: () => void }) {
   if (view.phase !== 'gameOver' || !view.summary) return null;
   return (
-    <div data-testid="summary" className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-[2vw] bg-noir/90 px-[5vw]">
+    <div data-testid="summary" className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-[2vw] bg-noir px-[5vw]">
       <h2 className="tv-head tv-glow text-gold">THE FINAL ACCOUNT</h2>
       <ul className="grid w-[90vw] grid-cols-2 gap-[0.6vw]" style={{ gridTemplateColumns: view.summary.players.length > 10 ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)' }}>
         {view.summary.players.map((p) => (

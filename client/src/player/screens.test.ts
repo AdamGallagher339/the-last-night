@@ -25,11 +25,11 @@ describe('pickScreen', () => {
   it('shows the acting role its own panel', () => {
     expect(pickScreen(pub({ phase: 'mafia' }), priv('mafia', mafiaView(true)))).toBe('mafia');
     expect(pickScreen(pub({ phase: 'doctor' }), priv('doctor', { doctor: { protectingId: null, options: ['ann'], canAct: true } }))).toBe('doctor');
-    expect(pickScreen(pub({ phase: 'detective' }), priv('detective', { detective: { result: null, options: ['bob'], canAct: true } }))).toBe('detective');
+    expect(pickScreen(pub({ phase: 'detective' }), priv('detective', { detective: { casebook: [], result: null, options: ['bob'], canAct: true } }))).toBe('detective');
   });
   it('keeps the detective panel up after the result arrives', () => {
     const result = { targetId: 'bob', targetName: 'Bob', kind: 'verdict' as const, text: 'Guilty' };
-    expect(pickScreen(pub({ phase: 'detective' }), priv('detective', { detective: { result, options: [], canAct: false } }))).toBe('detective');
+    expect(pickScreen(pub({ phase: 'detective' }), priv('detective', { detective: { casebook: [], result, options: [], canAct: false } }))).toBe('detective');
   });
   it('maps the day phases', () => {
     expect(pickScreen(pub({ phase: 'morning' }), priv('civilian'))).toBe('morning');
