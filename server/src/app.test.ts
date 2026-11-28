@@ -24,6 +24,16 @@ describe('http app', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ joinBaseUrl: 'http://192.168.1.50:4321', port: 4321 });
   });
+  it('GET /api/qr returns an SVG for the text', async () => {
+    const res = await fetch(`${base}/api/qr?text=${encodeURIComponent('http://192.168.1.50:4321/join/ABCDEF')}`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toContain('image/svg+xml');
+    expect(await res.text()).toContain('<svg');
+  });
+  it('GET /api/qr rejects missing or oversized text', async () => {
+    expect((await fetch(`${base}/api/qr`)).status).toBe(400);
+    expect((await fetch(`${base}/api/qr?text=${'a'.repeat(600)}`)).status).toBe(400);
+  });
   it('serves the SPA index for client routes', async () => {
     const res = await fetch(`${base}/join/ABCD`);
     expect(res.status).toBe(200);

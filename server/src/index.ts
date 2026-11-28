@@ -9,7 +9,7 @@ const config = loadConfig();
 const clientDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../client/dist');
 
 const http = createServer(createApp({ ...config, clientDir }));
-attachTransport(http);
+attachTransport(http, { joinBaseUrl: `http://${config.publicHost}:${config.port}` });
 
 http.listen(config.port, config.host, () => {
   const line = '='.repeat(52);

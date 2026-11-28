@@ -8,3 +8,5 @@
 | Fog | Generated in CSS gradients (original) | n/a | Fog layer |
 
 The `@fontsource` packages are MIT-licensed wrappers; the fonts themselves are OFL 1.1 (the licence file ships in each package).
+
+| `qrcode` (npm) | https://github.com/soldair/node-qrcode | MIT | Server-side QR SVG for the join URL |
