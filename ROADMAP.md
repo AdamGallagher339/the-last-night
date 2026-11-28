@@ -9,6 +9,6 @@ Each stage is one session → one PR → manager review → merge. Details per s
 | 3 | Game engine: roles, modes, night phases, timers, chat, resolution, votes, wins | Sonnet | done (#3) |
 | 4 | Player mobile UI: reveal, role screens, chat, vote, spectator | Sonnet | done (#4) |
 | 5 | Host cinematics: all 13 scenes, death sequence | Sonnet | done (#5) |
-| 6 | Audio and polish: Web Audio engine, volume controls, transitions | Sonnet | in progress |
-| 7 | Admin and reliability: admin panel, pause/skip/restart, recovery, privacy audit | Sonnet | pending |
+| 6 | Audio and polish: Web Audio engine, volume controls, transitions | Sonnet | done (#6) |
+| 7 | Admin and reliability: admin panel, pause/skip/restart, recovery, privacy audit | Sonnet | in progress |
 | 8 | Final QA: full test matrix, README, start scripts, testing report | Sonnet + Opus review | pending |
