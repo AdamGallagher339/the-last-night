@@ -1,0 +1,83 @@
+import { useEffect, useRef, type ComponentType } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import type { GamePublicView } from '@tln/shared';
+import './host.css';
+import { emitSceneEnter } from './sceneEvents';
+import { sceneFor, type SceneId } from './sceneFor';
+import { Detective } from './scenes/Detective';
+import { Discussion } from './scenes/Discussion';
+import { Doctor } from './scenes/Doctor';
+import { Elimination } from './scenes/Elimination';
+import { Intro } from './scenes/Intro';
+import { Mafia } from './scenes/Mafia';
+import { MafiaVictory } from './scenes/MafiaVictory';
+import { Murder } from './scenes/Murder';
+import { Nightfall } from './scenes/Nightfall';
+import { Sleeping } from './scenes/Sleeping';
+import { Sunrise } from './scenes/Sunrise';
+import { TownVictory } from './scenes/TownVictory';
+import type { SceneProps } from './scenes/types';
+import { Voting } from './scenes/Voting';
+import { useNow } from './useNow';
+
+const SCENES: Record<SceneId, ComponentType<SceneProps>> = {
+  intro: Intro,
+  nightfall: Nightfall,
+  sleeping: Sleeping,
+  mafia: Mafia,
+  doctor: Doctor,
+  detective: Detective,
+  sunrise: Sunrise,
+  murder: Murder,
+  discussion: Discussion,
+  voting: Voting,
+  elimination: Elimination,
+  townVictory: TownVictory,
+  mafiaVictory: MafiaVictory,
+};
+
+export interface SceneDirectorProps {
+  view: GamePublicView;
+  onReturnToLobby: () => void;
+  /** Override the clock (tests). */
+  now?: number;
+  summaryDelayMs?: number;
+}
+
+/** Maps the public view to a scene and cross-fades between scenes. Public data only. */
+export function SceneDirector({ view, onReturnToLobby, now, summaryDelayMs = 9_000 }: SceneDirectorProps) {
+  const tick = useNow(250);
+  const clock = now ?? tick;
+  const scene = sceneFor(view, clock);
+
+  // Audio seam (Stage 6): announce each new scene/beat once.
+  const last = useRef<string>('');
+  useEffect(() => {
+    const key = `${scene.id}:${scene.step}`;
+    if (key === last.current) return;
+    last.current = key;
+    emitSceneEnter(scene);
+  }, [scene]);
+
+  const Scene = SCENES[scene.id];
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="fixed inset-0 z-10 overflow-hidden bg-noir">
+        <AnimatePresence>
+          <motion.div
+            key={scene.id}
+            data-testid="scene"
+            data-scene={scene.id}
+            className="absolute inset-0"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.2 }}
+          >
+            <Scene view={view} step={scene.step} now={clock} onReturnToLobby={onReturnToLobby} summaryDelayMs={summaryDelayMs} />
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
+  );
+}
