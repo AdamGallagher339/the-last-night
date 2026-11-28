@@ -12,7 +12,7 @@ let sockets: Socket[] = [];
 
 beforeEach(async () => {
   http = createServer();
-  transport = attachTransport(http);
+  transport = attachTransport(http, { hostKey: 'test-key' });
   await new Promise<void>((r) => http.listen(0, r));
   url = `http://127.0.0.1:${(http.address() as AddressInfo).port}`;
 });
@@ -23,7 +23,7 @@ afterEach(async () => {
 });
 
 const open = (ns: string) => {
-  const s = connect(url + ns, { transports: ['websocket'] });
+  const s = connect(url + ns, { transports: ['websocket'], auth: ns === NAMESPACES.host ? { hostKey: 'test-key' } : undefined });
   sockets.push(s);
   return s;
 };

@@ -1,0 +1,118 @@
+import type { Namespace, Socket } from 'socket.io';
+import {
+  EVENTS,
+  normalizeCode,
+  type ClientToServer,
+  type ErrorCode,
+  type JoinedPayload,
+  type ServerToClient,
+} from '@tln/shared';
+import type { Room } from '../room/Room';
+import type { RoomManager } from '../room/RoomManager';
+import { parseDifficulty, parseJoin, parsePlayerId, parseToken } from './validate';
+
+type PlayerSocket = Socket<ClientToServer, ServerToClient>;
+type NS = Namespace<ClientToServer, ServerToClient>;
+
+const roomChannel = (room: Room) => `room:${room.code}`;
+
+function sendError(socket: PlayerSocket, code: ErrorCode, message: string) {
+  socket.emit(EVENTS.error, { code, message });
+}
+
+/** Public lobby view to the host and to every *joined* player of that room. Never contains secrets. */
+function broadcastLobby(host: NS, player: NS, room: Room) {
+  const view = room.publicView();
+  host.emit(EVENTS.lobbyView, view);
+  player.to(roomChannel(room)).emit(EVENTS.lobbyView, view);
+}
+
+/**
+ * Lobby wiring. Each handler validates payload shape, then delegates every rule to `Room`.
+ * Host events are registered only on the host namespace and player events only on the player namespace,
+ * so the namespace itself is the permission check.
+ */
+export function attachLobby(host: NS, player: NS, manager: RoomManager): void {
+  const broadcast = (room: Room) => broadcastLobby(host, player, room);
+
+  host.on('connection', (socket) => {
+    socket.emit(EVENTS.lobbyView, manager.ensureActive().publicView());
+
+    // The active room is looked up per event: the host controls whichever room is active.
+    const act = (fn: (room: Room) => { ok: true } | { ok: false; code: ErrorCode; message: string }) => {
+      const room = manager.ensureActive();
+      const result = fn(room);
+      if (result.ok) broadcast(room);
+      else socket.emit(EVENTS.error, { code: result.code, message: result.message });
+    };
+
+    socket.on(EVENTS.hostSetDifficulty, (payload) => {
+      const difficulty = parseDifficulty(payload);
+      if (!difficulty) return void socket.emit(EVENTS.error, { code: 'bad-request', message: 'Invalid difficulty.' });
+      act((room) => room.setDifficulty(difficulty));
+    });
+
+    socket.on(EVENTS.hostStartGame, () => act((room) => room.start()));
+
+    socket.on(EVENTS.hostRemovePlayer, (payload) => {
+      const playerId = parsePlayerId(payload);
+      if (!playerId) return void socket.emit(EVENTS.error, { code: 'bad-request', message: 'Invalid player.' });
+      act((room) => {
+        if (room.status !== 'lobby') return { ok: false, code: 'wrong-phase', message: 'Players can only be removed in the lobby.' };
+        const removed = room.remove(playerId);
+        if (!removed) return { ok: false, code: 'no-such-player', message: 'That player is not in the room.' };
+        const target = removed.socketId ? player.sockets.get(removed.socketId) : undefined;
+        target?.emit(EVENTS.lobbyRemoved);
+        target?.disconnect(true);
+        return { ok: true };
+      });
+    });
+  });
+
+  player.on('connection', (socket) => {
+    let room: Room | undefined;
+
+    const attach = (r: Room, joined: JoinedPayload) => {
+      room = r;
+      void socket.join(roomChannel(r));
+      socket.emit(EVENTS.lobbyJoined, joined);
+      broadcast(r);
+    };
+
+    socket.on(EVENTS.lobbyJoin, (payload) => {
+      const input = parseJoin(payload);
+      if (!input) return sendError(socket, 'bad-request', 'Invalid join request.');
+      if (room) return sendError(socket, 'already-joined', 'You have already joined.');
+      const code = normalizeCode(input.code);
+      const target = code ? manager.get(code) : undefined;
+      if (!target) return sendError(socket, 'bad-code', 'No room with that code. Check the TV and try again.');
+      const result = target.join(input.name, socket.id);
+      if (!result.ok) return sendError(socket, result.code, result.message);
+      const { player: p } = result;
+      attach(target, { playerId: p.id, name: p.name, token: p.token });
+    });
+
+    socket.on(EVENTS.lobbyResume, (payload) => {
+      const token = parseToken(payload);
+      if (!token) return sendError(socket, 'bad-request', 'Invalid session.');
+      if (room) return sendError(socket, 'already-joined', 'You have already joined.');
+      for (const candidate of manager.all()) {
+        const result = candidate.resume(token, socket.id);
+        if (!result.ok) continue;
+        if (result.previousSocketId) {
+          // Duplicate connection: the newest socket wins; tell the old one why it is being dropped.
+          const old = player.sockets.get(result.previousSocketId);
+          old?.emit(EVENTS.error, { code: 'replaced', message: 'You joined from another device or tab.' });
+          old?.disconnect(true);
+        }
+        const p = result.player;
+        return attach(candidate, { playerId: p.id, name: p.name, token: p.token });
+      }
+      sendError(socket, 'bad-token', 'Your session has expired. Please join again.');
+    });
+
+    socket.on('disconnect', () => {
+      if (room?.disconnect(socket.id)) broadcast(room);
+    });
+  });
+}

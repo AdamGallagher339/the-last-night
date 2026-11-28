@@ -1,5 +1,8 @@
 import type { Server as HttpServer } from 'node:http';
 import { Server, type Namespace } from 'socket.io';
+import { createHostKey, keysMatch } from './hostKey';
+import { attachLobby } from './lobby/handlers';
+import { RoomManager } from './room/RoomManager';
 import { EVENTS, NAMESPACES, type ClientToServer, type DevicesCount, type ServerToClient } from '@tln/shared';
 
 export interface Transport {
@@ -8,10 +11,27 @@ export interface Transport {
 }
 
 /** Socket.IO wiring only. Game logic must not live here. */
-export function attachTransport(http: HttpServer): Transport {
+export interface TransportOptions {
+  /** Defaults to a fresh manager using `joinBaseUrl`. */
+  manager?: RoomManager;
+  joinBaseUrl?: string;
+  /** Required `handshake.auth.hostKey` for /host. Defaults to a fresh random key. */
+  hostKey?: string;
+}
+
+export function attachTransport(http: HttpServer, options: TransportOptions = {}): Transport {
   const io = new Server<ClientToServer, ServerToClient>(http);
   const host: Namespace = io.of(NAMESPACES.host);
   const player: Namespace = io.of(NAMESPACES.player);
+
+  const hostKey = options.hostKey ?? createHostKey({});
+  host.use((socket, next) => {
+    if (keysMatch(socket.handshake.auth?.hostKey, hostKey)) next();
+    else next(new Error('unauthorized'));
+  });
+
+  const manager = options.manager ?? new RoomManager({ joinBaseUrl: options.joinBaseUrl ?? 'http://localhost:3000' });
+  attachLobby(host, player, manager);
 
   const counts = (): DevicesCount => {
     const hosts = host.sockets.size;

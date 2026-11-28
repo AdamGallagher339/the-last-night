@@ -9,7 +9,7 @@ test('host and two phones all see the connected-device count update', async ({ b
 
   const phoneA = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await phoneA.goto('/join/ABCD');
-  await expect(phoneA.getByTestId('room-code')).toHaveText('ABCD');
+  await expect(phoneA.getByTestId('code-input')).toHaveValue('ABCD');
   await expect(phoneA.getByTestId('device-count')).toHaveText('2 devices connected');
 
   const phoneB = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();

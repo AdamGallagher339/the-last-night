@@ -1,20 +1,42 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import QRCode from 'qrcode';
 import express, { type Express } from 'express';
 import type { ServerInfo } from '@tln/shared';
+import { isLoopback } from './hostKey';
 
 export interface AppOptions {
   publicHost: string;
   port: number;
   clientDir: string;
+  /** Secret that authorises /host sockets; only ever served to loopback callers. */
+  hostKey: string;
 }
 
-export function createApp({ publicHost, port, clientDir }: AppOptions): Express {
+export function createApp({ publicHost, port, clientDir, hostKey }: AppOptions): Express {
   const app = express();
 
   app.get('/api/info', (_req, res) => {
     const info: ServerInfo = { joinBaseUrl: `http://${publicHost}:${port}`, port };
     res.json(info);
+  });
+  // The TV is plugged into the laptop, so only the laptop itself may fetch the host key (phones get 403).
+  app.get('/api/host-key', (req, res) => {
+    if (!isLoopback(req.socket.remoteAddress)) {
+      res.status(403).json({ error: 'The host screen must be opened on the laptop running the game.' });
+      return;
+    }
+    res.set('Cache-Control', 'no-store').json({ hostKey });
+  });
+  // QR codes are rendered server-side (qrcode, MIT) so the client bundle stays small and works offline.
+  app.get('/api/qr', async (req, res) => {
+    const text = req.query.text;
+    if (typeof text !== 'string' || text.length === 0 || text.length > 500) {
+      res.status(400).json({ error: 'text query parameter required (1–500 characters)' });
+      return;
+    }
+    const svg = await QRCode.toString(text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
+    res.type('image/svg+xml').send(svg);
   });
   app.use('/api', (_req, res) => res.status(404).json({ error: 'not found' }));
 
