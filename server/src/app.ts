@@ -3,19 +3,30 @@ import path from 'node:path';
 import QRCode from 'qrcode';
 import express, { type Express } from 'express';
 import type { ServerInfo } from '@tln/shared';
+import { isLoopback } from './hostKey';
 
 export interface AppOptions {
   publicHost: string;
   port: number;
   clientDir: string;
+  /** Secret that authorises /host sockets; only ever served to loopback callers. */
+  hostKey: string;
 }
 
-export function createApp({ publicHost, port, clientDir }: AppOptions): Express {
+export function createApp({ publicHost, port, clientDir, hostKey }: AppOptions): Express {
   const app = express();
 
   app.get('/api/info', (_req, res) => {
     const info: ServerInfo = { joinBaseUrl: `http://${publicHost}:${port}`, port };
     res.json(info);
+  });
+  // The TV is plugged into the laptop, so only the laptop itself may fetch the host key (phones get 403).
+  app.get('/api/host-key', (req, res) => {
+    if (!isLoopback(req.socket.remoteAddress)) {
+      res.status(403).json({ error: 'The host screen must be opened on the laptop running the game.' });
+      return;
+    }
+    res.set('Cache-Control', 'no-store').json({ hostKey });
   });
   // QR codes are rendered server-side (qrcode, MIT) so the client bundle stays small and works offline.
   app.get('/api/qr', async (req, res) => {

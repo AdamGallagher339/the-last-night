@@ -12,6 +12,7 @@ let http: Server;
 let transport: Transport;
 let manager: RoomManager;
 let url: string;
+const HOST_KEY = 'k'.repeat(64);
 let sockets: Socket[] = [];
 const onStart = vi.fn();
 
@@ -19,7 +20,7 @@ beforeEach(async () => {
   onStart.mockClear();
   http = createServer();
   manager = new RoomManager({ joinBaseUrl: 'http://10.0.0.5:3000', hooks: { onStart } });
-  transport = attachTransport(http, { manager });
+  transport = attachTransport(http, { manager, hostKey: HOST_KEY });
   await new Promise<void>((r) => http.listen(0, r));
   url = `http://127.0.0.1:${(http.address() as AddressInfo).port}`;
 });
@@ -36,8 +37,13 @@ interface Probe {
   next<T>(event: string, pred?: (p: T) => boolean): Promise<T>;
   last<T>(event: string): T | undefined;
 }
-function probe(ns: string): Probe {
-  const socket = connect(url + ns, { transports: ['websocket'], forceNew: true });
+function probe(ns: string, auth?: Record<string, unknown>): Probe {
+  const socket = connect(url + ns, {
+    transports: ['websocket'],
+    forceNew: true,
+    reconnection: false,
+    auth: auth ?? (ns === NAMESPACES.host ? { hostKey: HOST_KEY } : undefined),
+  });
   sockets.push(socket);
   const received: Probe['received'] = [];
   const waiters: { event: string; pred: (p: any) => boolean; resolve: (p: any) => void }[] = [];
@@ -72,6 +78,31 @@ async function join(code: string, name: string) {
 }
 const nextError = (p: Probe, code?: string) => p.next<ErrorPayload>('error', (e) => !code || e.code === code);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+describe('host authentication', () => {
+  it.each([
+    ['no key', {}],
+    ['a wrong key', { hostKey: 'x'.repeat(64) }],
+    ['a non-string key', { hostKey: 123 }],
+  ])('refuses a /host socket with %s and it cannot control the game', async (_label, auth) => {
+    const { code } = await openHost();
+    for (let i = 0; i < 5; i++) await join(code, `P${i}`);
+    const intruder = probe(NAMESPACES.host, auth);
+    const refused = await new Promise<Error>((r) => intruder.socket.on('connect_error', r));
+    expect(refused.message).toMatch(/unauthori[sz]ed/i);
+    expect(intruder.socket.connected).toBe(false);
+    intruder.socket.emit('host:startGame');
+    intruder.socket.emit('host:removePlayer', { playerId: manager.active()!.publicView().players[0]!.id });
+    await sleep(100);
+    expect(onStart).not.toHaveBeenCalled();
+    expect(manager.active()!.players.size).toBe(5);
+    expect(intruder.received.filter((r) => r.event === 'lobby:view')).toHaveLength(0);
+  });
+  it('accepts a /host socket with the right key', async () => {
+    const { host } = await openHost();
+    expect(host.socket.connected).toBe(true);
+  });
+});
 
 describe('host connection', () => {
   it('receives the public lobby view with a valid code and join URL', async () => {

@@ -2,14 +2,16 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApp } from './app';
+import { createHostKey } from './hostKey';
 import { loadConfig } from './config';
 import { attachTransport } from './transport';
 
 const config = loadConfig();
 const clientDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../client/dist');
 
-const http = createServer(createApp({ ...config, clientDir }));
-attachTransport(http, { joinBaseUrl: `http://${config.publicHost}:${config.port}` });
+const hostKey = createHostKey();
+const http = createServer(createApp({ ...config, clientDir, hostKey }));
+attachTransport(http, { joinBaseUrl: `http://${config.publicHost}:${config.port}`, hostKey });
 
 http.listen(config.port, config.host, () => {
   const line = '='.repeat(52);
