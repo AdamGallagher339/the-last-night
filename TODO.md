@@ -14,7 +14,8 @@
 - Stage 7: host admin menu (pause/skip) is not built; the scene director has no pause handling yet (`view.paused` is ignored).
 - Stage 5 not yet reviewed on a real TV / 4K; sizes use vw so should scale.
 - Playwright shares port 3100 across worktrees: concurrent `npm run e2e` runs collide (EADDRINUSE).
-- Stage 4/5: no client UI consumes `game:public` / `game:private` / `game:closed` yet; after a start the existing screens just show the locked lobby. Clients should treat `lobby:view.locked === false` plus `game:closed` as "back to lobby".
+- Stage 4 done (phone UI). Stage 5 (host cinematics) is in PR #5.
+- Stage 4 follow-ups: not verified on physical iOS Safari / Android Chrome (Playwright iPhone 13 emulation on Chromium only); no sound on phones; the Detective result is only visible during their phase; countdowns trust the phone clock.
 - Stage 7: admin controls (pause/resume, skip, force-advance, remove player mid-game, restart) — `GameState.paused` is typed and published but unused; engine `advance()` is the force-advance primitive.
 - Stage 7: timing side channel — the Mafia phase ends early when the kill locks (decision #29 explains why Doctor/Detective do not).
 - Stage 8: random role assignment uses `Math.random` unless an `rng` is injected.
