@@ -1,0 +1,45 @@
+# Privacy audit (Stage 7)
+
+Rule: the host/TV socket never receives roles, Mafia ids, night actions, detective results or Mafia chat before game over. This lists every server → client message, who gets it, and why it is safe. "Room" = the players who have joined the active room.
+
+## Socket.IO, server → client
+
+| Event | Recipients | Content | Why it is safe |
+|---|---|---|---|
+| `devices:count` | host + all player sockets | counts of connected sockets | numbers only |
+| `lobby:view` | host + room | room code, join URL, player `{id, name, connected}`, counts, difficulty, locked | no tokens, no socket ids, no roles (`Room.publicView`) |
+| `lobby:joined` | the joining socket only | own id, name, **session token** | emitted to one socket (`socket.emit`), never broadcast; never sent to the host |
+| `lobby:removed` | the removed player's socket | none | no payload |
+| `error` | the socket that caused it | `{code, message}` | generic codes; cancel-action and wrong-phase messages are identical for all roles (decision #64) |
+| `game:public` | host + room | phase, `endsAt`, `paused`, `pausedAt`, night number, difficulty, players `{id, name, alive, connected}`, morning outcome, vote state (who has voted, never for whom), closed vote rounds, elimination, winner and `summary` **only at gameOver** | built by `publicView`; the roles appear solely in `summary`, which is `null` unless `phase === 'gameOver'`. Pause/`pausedAt` are timing only |
+| `game:private` | one player's own socket | that player's role, teammates (Mafia only), own night panel, own vote options | `publishPrivate` looks up the player's `socketId` and emits to that socket alone; the host namespace is never a target |
+| `game:closed` | host + room | none | no payload |
+| `game:notice` | host + room | one public line, e.g. "Ann has left Blackwood." | text is built from the name only; a silent removal does not say what role the player had or whether they were alive before |
+
+Client → server admin events (`host:pause`, `host:resume`, `host:restartPhase`, `host:skipCinematic`, `host:advancePhase`, `host:cancelAction`, `host:endGame`, `host:restartGame`, `host:removePlayer`) are registered on the **host namespace only**, which requires the host key (served only to loopback). A player sending them is ignored. Payloads are validated (`removePlayer` takes a bounded string id); every listener is wrapped by `guardSocket`.
+
+## HTTP
+
+| Route | Notes |
+|---|---|
+| `/api/info` | join URL and port |
+| `/api/host-key` | **loopback only**; phones get 403 |
+| `/api/qr` | renders the text it is given |
+| static client | public assets only |
+
+## What admin actions can and cannot tell the TV
+
+- Pause, resume, restart phase, skip, advance, cancel: change only the phase or timer, which the TV already shows. Restarting a Mafia phase wipes picks and chat on the server; nothing about them is published.
+- Cancel waiting action ends a night phase exactly like a timeout, with the same result for Mafia, Doctor and Detective, so the TV learns nothing about whose action it was or whether that role is alive (decisions #29, #64).
+- Removing a living disconnected player: public view shows them dead; the notice is the departure line only. If that decides the game, the summary then follows (game over).
+- End game: ends with no winner; the summary is shown because the game is over.
+
+## Automated checks
+
+- `server/src/game/privacyAudit.test.ts`: plays a full game with skip, advance, pause/resume, restart phase, cancel (doctor and detective), a mid-game removal and end game; asserts the host socket only ever received `devices:count`, `lobby:view`, `game:public`, `game:closed`, `game:notice` or `error`; runs `assertNoSecrets` (tokens, the Mafia chat line, the detective clue) on every host payload before gameOver; checks no role name appears outside phase names; checks the public stream on every phone too.
+- `server/src/game/game.test.ts`: the same for whole games to a win.
+- `assertNoSecrets` forbidden keys: token, session, socketid, role, mafia, detective, doctor, nightaction, target, clue, secret, chat.
+
+## Known side channel
+
+The Mafia phase ends early when the kill locks (decision #29): a TV watcher can tell the Mafia agreed. Doctor and Detective always run their full timer so their liveness is not revealed.

@@ -28,6 +28,8 @@ export function usePlayerLobby(socket: AppSocket | null) {
   const [error, setError] = useState<ErrorPayload | null>(null);
   const [removed, setRemoved] = useState(false);
   const [connected, setConnected] = useState(false);
+  // True when a stored session was refused: the server restarted (or forgot us), so the player must join again.
+  const [restarted, setRestarted] = useState(false);
   // True while we are trying a stored token, so the UI does not flash the join form.
   const [resuming, setResuming] = useState(() => readToken() !== null);
 
@@ -42,12 +44,17 @@ export function usePlayerLobby(socket: AppSocket | null) {
     const onJoined = (p: JoinedPayload) => {
       writeToken(p.token);
       setSelf({ playerId: p.playerId, name: p.name });
+      setRestarted(false);
       setError(null);
       setResuming(false);
     };
     const onError = (e: ErrorPayload) => {
       setResuming(false);
-      if (e.code === 'bad-token') writeToken(null); // stale token: forget it so the join form shows
+      if (e.code === 'bad-token') {
+        writeToken(null); // stale token: forget it so the join form shows
+        setSelf(null);
+        setRestarted(true);
+      }
       if (e.code === 'replaced') setSelf(null);
       setError(e);
     };
@@ -82,5 +89,5 @@ export function usePlayerLobby(socket: AppSocket | null) {
     [socket],
   );
 
-  return { self, view, error, removed, connected, resuming, join };
+  return { self, view, error, removed, connected, resuming, restarted, join };
 }

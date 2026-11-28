@@ -22,7 +22,7 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 /**
- * Discreet host sound controls, self-contained so Stage 7's admin menu can live elsewhere.
+ * Discreet host sound controls, self-contained. They sit in the host tray (top-right, `Host.tsx`) beside the admin menu.
  * Shows "Enable sound" until the browser lets audio run (any first click does it), a small speaker icon that
  * opens master / music / effects sliders and mute, and listens for the M key.
  */
@@ -56,9 +56,9 @@ export function AudioControls({ engine }: { engine: AudioEngine }) {
 
   const set = (patch: Partial<AudioSettings>) => engine.setSettings(patch);
   return (
-    <div className="fixed bottom-[1.2vw] right-[1.2vw] z-50 flex flex-col items-end gap-[0.6vw] font-serif text-cream" data-testid="audio-controls">
+    <div className="relative flex items-center gap-[0.8vw] font-serif text-cream" data-testid="audio-controls">
       {open && (
-        <div data-testid="audio-panel" className="panel flex w-[20vw] min-w-[220px] flex-col gap-[0.6vw] p-[1vw] text-[max(14px,1.15vw)]">
+        <div data-testid="audio-panel" className="panel absolute right-0 top-full z-50 mt-[0.6vw] flex w-[20vw] min-w-[220px] flex-col gap-[0.6vw] p-[1vw] text-[max(14px,1.15vw)]">
           {SLIDERS.map(({ key, label }) => (
             <label key={key} className="flex items-center justify-between gap-[1vw]">
               <span>{label}</span>
@@ -84,7 +84,7 @@ export function AudioControls({ engine }: { engine: AudioEngine }) {
           </button>
         </div>
       )}
-      <div className="flex items-center gap-[0.8vw]">
+      <>
         {state === 'suspended' && (
           <button
             type="button"
@@ -108,7 +108,7 @@ export function AudioControls({ engine }: { engine: AudioEngine }) {
             {settings.muted ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" />}
           </svg>
         </button>
-      </div>
+      </>
     </div>
   );
 }

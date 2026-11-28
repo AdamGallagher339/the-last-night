@@ -11,9 +11,12 @@ export function useHostLobby(socket: AppSocket | null) {
     if (!socket) return;
     const onView = (v: LobbyPublicView) => setView(v);
     const onError = (e: ErrorPayload) => setError(e.message);
+    const onGame = () => setError(null);
+    socket.on(EVENTS.gamePublic, onGame);
     socket.on(EVENTS.lobbyView, onView);
     socket.on(EVENTS.error, onError);
     return () => {
+      socket.off(EVENTS.gamePublic, onGame);
       socket.off(EVENTS.lobbyView, onView);
       socket.off(EVENTS.error, onError);
     };

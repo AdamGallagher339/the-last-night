@@ -41,6 +41,8 @@ export function cuesFor(scene: SceneState): CueSet {
       return { bed: 'victory' };
     case 'mafiaVictory':
       return { bed: 'defeat' };
+    case 'storyEnds':
+      return { bed: 'ambience' };
   }
 }
 

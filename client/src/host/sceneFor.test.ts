@@ -62,6 +62,7 @@ describe('sceneFor', () => {
   it('game over: winner decides the ending', () => {
     expect(at('gameOver', 0, { winner: 'town' }).id).toBe('townVictory');
     expect(at('gameOver', 0, { winner: 'mafia' }).id).toBe('mafiaVictory');
+    expect(at('gameOver', 0, { winner: null }).id).toBe('storyEnds'); // ended by the host
   });
 
   it('falls back to the sleeping town for lobby', () => {

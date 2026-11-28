@@ -1,7 +1,8 @@
 import { useEffect, useRef, type ComponentType } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import type { GamePublicView } from '@tln/shared';
+import { viewClock, type GamePublicView } from '@tln/shared';
 import './host.css';
+import { PausedOverlay } from './PausedOverlay';
 import { emitSceneEnter } from './sceneEvents';
 import { sceneFor, type SceneId } from './sceneFor';
 import { Detective } from './scenes/Detective';
@@ -14,6 +15,7 @@ import { MafiaVictory } from './scenes/MafiaVictory';
 import { Murder } from './scenes/Murder';
 import { Nightfall } from './scenes/Nightfall';
 import { Sleeping } from './scenes/Sleeping';
+import { StoryEnds } from './scenes/StoryEnds';
 import { Sunrise } from './scenes/Sunrise';
 import { TownVictory } from './scenes/TownVictory';
 import type { SceneProps } from './scenes/types';
@@ -34,6 +36,7 @@ const SCENES: Record<SceneId, ComponentType<SceneProps>> = {
   elimination: Elimination,
   townVictory: TownVictory,
   mafiaVictory: MafiaVictory,
+  storyEnds: StoryEnds,
 };
 
 export interface SceneDirectorProps {
@@ -47,7 +50,7 @@ export interface SceneDirectorProps {
 /** Maps the public view to a scene and cross-fades between scenes. Public data only. */
 export function SceneDirector({ view, onReturnToLobby, now, summaryDelayMs = 9_000 }: SceneDirectorProps) {
   const tick = useNow(250);
-  const clock = now ?? tick;
+  const clock = viewClock(view, now ?? tick); // frozen at the pause moment while paused: countdown and beats stop
   const scene = sceneFor(view, clock);
 
   // Audio seam (Stage 6): announce each new scene/beat once.
@@ -62,6 +65,7 @@ export function SceneDirector({ view, onReturnToLobby, now, summaryDelayMs = 9_0
   const Scene = SCENES[scene.id];
   return (
     <MotionConfig reducedMotion="user">
+      <PausedOverlay view={view} />
       <div className="fixed inset-0 z-10 overflow-hidden bg-noir">
         {/* mode=wait: the outgoing scene fades fully out before the next scene's text fades in. */}
         <AnimatePresence mode="wait">

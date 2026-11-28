@@ -14,6 +14,8 @@ import { MafiaPanel } from './night/MafiaPanel';
 import { SleepScreen } from './night/SleepScreen';
 import { MyRoleButton } from './role/MyRoleButton';
 import { RoleReveal } from './role/RoleReveal';
+import { PausedClock } from './Countdown';
+import { PausedBanner } from './PausedBanner';
 import { pickScreen } from './screens';
 import './player.css';
 
@@ -23,12 +25,14 @@ interface Props {
   actions: PlayerActions;
   error: ErrorPayload | null;
   dismissError: () => void;
+  /** A one-line public announcement (a player left), shown for a few seconds. */
+  notice?: string | null;
 }
 
 const ERROR_MS = 6000;
 
 /** Phone game shell: one full-screen view per phase, an in-theme error toast, and the always-available "My role". */
-export function PlayerGame({ pub, priv, actions, error, dismissError }: Props) {
+export function PlayerGame({ pub, priv, actions, error, dismissError, notice = null }: Props) {
   useEffect(() => {
     if (!error) return;
     const id = setTimeout(dismissError, ERROR_MS);
@@ -39,7 +43,14 @@ export function PlayerGame({ pub, priv, actions, error, dismissError }: Props) {
   const showRoleButton = priv && screen !== 'wait' && screen !== 'reveal';
 
   return (
+    <PausedClock.Provider value={pub?.paused ? pub.pausedAt : null}>
     <div className="tln-shell relative z-10 mx-auto flex w-full max-w-md flex-col" data-testid="player-game" data-screen={screen}>
+      {pub?.paused && <PausedBanner pub={pub} />}
+      {notice && (
+        <p role="status" data-testid="player-notice" className="tln-fadein mb-3 w-full border border-gold/40 bg-charcoal/80 p-3 text-center text-ph-md italic text-cream">
+          {notice}
+        </p>
+      )}
       {error && (
         <button type="button" role="alert" onClick={dismissError} className="tln-fadein mb-3 w-full border border-blood bg-blood/30 p-3 text-center text-ph-md italic text-cream">
           {error.message}
@@ -48,6 +59,7 @@ export function PlayerGame({ pub, priv, actions, error, dismissError }: Props) {
       {pub && priv ? <Screen screen={screen} pub={pub} priv={priv} actions={actions} /> : <Waiting />}
       {showRoleButton && <MyRoleButton role={priv.role} />}
     </div>
+    </PausedClock.Provider>
   );
 }
 

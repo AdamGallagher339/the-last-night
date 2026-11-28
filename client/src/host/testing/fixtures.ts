@@ -14,6 +14,7 @@ export function fixture(phase: Phase, elapsedMs = 0, extra: Partial<GamePublicVi
     phase,
     endsAt: phase === 'gameOver' || phase === 'lobby' ? null : NOW + seconds * 1000 - elapsedMs,
     paused: false,
+    pausedAt: null,
     nightNumber: 1,
     difficulty: 'normal',
     players: players(),

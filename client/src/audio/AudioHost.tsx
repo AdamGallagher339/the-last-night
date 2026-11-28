@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { GamePublicView } from '@tln/shared';
+import { viewClock, type GamePublicView } from '@tln/shared';
 import { onSceneEnter } from '../host/sceneEvents';
 import { useNow } from '../host/useNow';
 import { AudioControls } from './AudioControls';
@@ -10,7 +10,7 @@ import { AudioEngine } from './engine';
 function CountdownTicks({ engine, view }: { engine: AudioEngine; view: GamePublicView }) {
   const now = useNow(250);
   const last = useRef<number | null>(null);
-  const seconds = view.endsAt === null ? null : Math.max(0, Math.ceil((view.endsAt - now) / 1000));
+  const seconds = view.endsAt === null ? null : Math.max(0, Math.ceil((view.endsAt - viewClock(view, now)) / 1000)); // frozen while paused
   useEffect(() => {
     if (seconds === null || seconds === last.current) return;
     last.current = seconds;
