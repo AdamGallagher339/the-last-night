@@ -35,7 +35,7 @@ describe('GameService', () => {
       seen.push(svc.phase);
     }
     expect(seen).toEqual(['intro', 'nightfall', 'mafia', 'doctor', 'detective', 'morning']);
-    expect(svc.publicView().endsAt).toBe(clock.now() + 8000);
+    expect(svc.publicView().endsAt).toBe(clock.now() + 11_000);
   });
   it('ends the mafia phase early once the kill locks, and reschedules the timer', () => {
     const { clock, svc, roleOf, players } = setup();

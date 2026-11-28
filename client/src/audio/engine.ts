@@ -1,0 +1,241 @@
+import type { BedId, CueSet, StingId } from './cues';
+import { busLevels, loadSettings, saveSettings, type AudioSettings } from './settings';
+import { BEDS } from './synth/beds';
+import { STINGS } from './synth/stings';
+
+/** A voice builds its nodes into `out` and returns a function that stops and disconnects them. */
+export type VoiceFactory = (ctx: AudioContext, out: AudioNode) => () => void;
+export interface Voices {
+  beds: Record<BedId, VoiceFactory>;
+  stings: Record<StingId, VoiceFactory>;
+}
+export type EngineState = 'unsupported' | 'suspended' | 'running';
+
+export interface EngineOptions {
+  createContext?: () => AudioContext | null;
+  voices?: Voices;
+  /** `undefined` = localStorage, `null` = do not persist (tests). */
+  storage?: Storage | null;
+}
+
+const FADE_S = 2.5;
+const QUICK_FADE_S = 0.3;
+const STING_TTL_MS = 12_000;
+
+function defaultContext(): AudioContext | null {
+  try {
+    const w = window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext };
+    const Ctor = w.AudioContext ?? w.webkitAudioContext;
+    return Ctor ? new Ctor() : null;
+  } catch {
+    return null;
+  }
+}
+
+interface Graph {
+  ctx: AudioContext;
+  master: GainNode;
+  music: GainNode;
+  sfx: GainNode;
+}
+interface Bed {
+  id: BedId;
+  gain: GainNode;
+  stop: () => void;
+}
+
+/**
+ * Web Audio graph: voices → music|sfx bus → master → destination. Nothing here may throw into the game:
+ * with no AudioContext, blocked autoplay or any node error the engine is silent and the game carries on.
+ */
+export class AudioEngine {
+  settings: AudioSettings;
+  private graph: Graph | null = null;
+  private unsupported = false;
+  private bed: Bed | null = null;
+  private timers = new Set<ReturnType<typeof setTimeout>>();
+  private listeners = new Set<() => void>();
+  private readonly createContext: () => AudioContext | null;
+  private readonly voices: Voices;
+  private readonly storage: Storage | null | undefined;
+
+  constructor(opts: EngineOptions = {}) {
+    this.createContext = opts.createContext ?? defaultContext;
+    this.voices = opts.voices ?? { beds: BEDS, stings: STINGS };
+    this.storage = opts.storage;
+    this.settings = loadSettings(this.storage);
+  }
+
+  get state(): EngineState {
+    const g = this.ensure();
+    if (!g) return 'unsupported';
+    return g.ctx.state === 'running' ? 'running' : 'suspended';
+  }
+
+  subscribe(cb: () => void): () => void {
+    this.listeners.add(cb);
+    return () => void this.listeners.delete(cb);
+  }
+
+  /** Call from a user gesture: resumes the context so sound can start. Never rejects. */
+  async enable(): Promise<void> {
+    const g = this.ensure();
+    if (!g) return;
+    try {
+      await g.ctx.resume();
+    } catch {
+      /* blocked: stay silent, the game does not depend on audio */
+    }
+    this.notify();
+  }
+
+  setSettings(patch: Partial<AudioSettings>): void {
+    this.settings = { ...this.settings, ...patch };
+    saveSettings(this.settings, this.storage);
+    this.applyLevels();
+    this.notify();
+  }
+
+  toggleMute(): void {
+    this.setSettings({ muted: !this.settings.muted });
+  }
+
+  /** Apply the cues for the scene now showing: crossfade the bed, schedule the sting. */
+  play(cues: CueSet): void {
+    this.clearTimers();
+    if (!this.ensure()) return;
+    this.setBed(cues.bed);
+    if (cues.sting) {
+      const { id, delayMs } = cues.sting;
+      if (delayMs <= 0) this.sting(id);
+      else this.later(() => this.sting(id), delayMs);
+    }
+  }
+
+  /** One-shot effect. Skipped while the context is suspended, because it would otherwise play late. */
+  sting(id: StingId): void {
+    const g = this.graph;
+    if (!g || g.ctx.state !== 'running') return;
+    try {
+      const stop = this.voices.stings[id](g.ctx, g.sfx);
+      setTimeout(stop, STING_TTL_MS); // release nodes; deliberately not cancelled by scene changes
+    } catch {
+      /* ignore */
+    }
+  }
+
+  /** Fade everything out (scene end, game over, return to lobby). */
+  stopAll(): void {
+    this.clearTimers();
+    this.setBed(null, QUICK_FADE_S);
+  }
+
+  /** Stop all sound and release the context. The engine can be used again afterwards (React StrictMode remounts). */
+  dispose(): void {
+    this.clearTimers();
+    this.bed?.stop();
+    this.bed = null;
+    const g = this.graph;
+    this.graph = null;
+    try {
+      void g?.ctx.close().catch(() => undefined);
+    } catch {
+      /* ignore */
+    }
+    this.notify();
+  }
+
+  private ensure(): Graph | null {
+    if (this.graph) return this.graph;
+    if (this.unsupported) return null;
+    try {
+      const ctx = this.createContext();
+      if (!ctx) {
+        this.unsupported = true;
+        return null;
+      }
+      const master = ctx.createGain();
+      const music = ctx.createGain();
+      const sfx = ctx.createGain();
+      music.connect(master);
+      sfx.connect(master);
+      master.connect(ctx.destination);
+      this.graph = { ctx, master, music, sfx };
+      this.applyLevels(true);
+      ctx.addEventListener?.('statechange', () => this.notify());
+      return this.graph;
+    } catch {
+      this.unsupported = true;
+      return null;
+    }
+  }
+
+  private applyLevels(immediate = false): void {
+    const g = this.graph;
+    if (!g) return;
+    const lv = busLevels(this.settings);
+    const t = g.ctx.currentTime;
+    for (const [node, v] of [[g.master, lv.master], [g.music, lv.music], [g.sfx, lv.sfx]] as const) {
+      node.gain.cancelScheduledValues(t);
+      if (immediate) node.gain.setValueAtTime(v, t);
+      else node.gain.setTargetAtTime(v, t, 0.05);
+    }
+  }
+
+  private setBed(id: BedId | null, fadeS = FADE_S): void {
+    const g = this.graph;
+    if (!g) return;
+    if (this.bed?.id === id) return;
+    const old = this.bed;
+    this.bed = null;
+    if (old) this.fadeOut(old, fadeS);
+    if (id === null) return;
+    try {
+      const gain = g.ctx.createGain();
+      gain.gain.setValueAtTime(0, g.ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(1, g.ctx.currentTime + fadeS);
+      gain.connect(g.music);
+      this.bed = { id, gain, stop: this.voices.beds[id](g.ctx, gain) };
+    } catch {
+      this.bed = null;
+    }
+  }
+
+  private fadeOut(bed: Bed, fadeS: number): void {
+    const g = this.graph;
+    try {
+      if (g) {
+        bed.gain.gain.cancelScheduledValues(g.ctx.currentTime);
+        bed.gain.gain.linearRampToValueAtTime(0, g.ctx.currentTime + fadeS);
+      }
+    } catch {
+      /* ignore */
+    }
+    // Not cleared by clearTimers on purpose: the old bed must still be stopped after its fade.
+    setTimeout(() => {
+      try {
+        bed.stop();
+        bed.gain.disconnect();
+      } catch {
+        /* ignore */
+      }
+    }, fadeS * 1000 + 100);
+  }
+
+  private later(fn: () => void, ms: number): void {
+    const id = setTimeout(() => {
+      this.timers.delete(id);
+      fn();
+    }, ms);
+    this.timers.add(id);
+  }
+
+  private clearTimers(): void {
+    for (const id of this.timers) clearTimeout(id);
+    this.timers.clear();
+  }
+
+  private notify(): void {
+    for (const cb of [...this.listeners]) cb();
+  }
+}

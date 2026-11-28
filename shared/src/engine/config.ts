@@ -8,11 +8,11 @@ export const PHASE_SECONDS = {
   doctor: 30,
   detective: 30,
   resolution: 0,
-  morning: 8,
+  morning: 11,
   discussion: 180,
   voting: 60,
   runoff: 60,
-  elimination: 8,
+  elimination: 11,
 } as const;
 
 /** Role balance: mafia = max(minMafia, floor(n / playersPerMafia)); the rest are civilians. */

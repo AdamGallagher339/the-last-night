@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { GamePublicView, Phase } from '@tln/shared';
-import { sceneFor } from './sceneFor';
+import { PHASE_SECONDS, type GamePublicView, type Phase } from '@tln/shared';
+import { BEATS, sceneFor } from './sceneFor';
 import { fixture, NOW } from './testing/fixtures';
 
 const at = (phase: Phase, elapsed = 0, extra: Partial<GamePublicView> = {}) => sceneFor(fixture(phase, elapsed, extra), NOW);
@@ -33,7 +33,13 @@ describe('sceneFor', () => {
     const morning = { morning: { kind: 'killed', playerId: 'clara' } } as const;
     expect(at('morning', 100, morning)).toEqual({ id: 'sunrise', step: 0 });
     expect(at('morning', 3_000, morning)).toEqual({ id: 'murder', step: 0 });
+    expect(at('morning', 5_500, morning)).toEqual({ id: 'murder', step: 0 }); // the cinematic is not cut short by the fades
     expect(at('morning', 6_500, morning)).toEqual({ id: 'murder', step: 1 });
+  });
+
+  it('gives the headline and the vote results room to be read (phases lengthened in Stage 6)', () => {
+    expect(PHASE_SECONDS.morning * 1000 - BEATS.cinematicEnd).toBeGreaterThanOrEqual(4_500);
+    expect(PHASE_SECONDS.elimination * 1000 - BEATS.voteResultsEliminated).toBeGreaterThanOrEqual(5_000);
   });
 
   it('morning saved/quiet: sunrise then the text variant, no cinematic', () => {

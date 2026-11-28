@@ -10,3 +10,6 @@
 The `@fontsource` packages are MIT-licensed wrappers; the fonts themselves are OFL 1.1 (the licence file ships in each package).
 
 | `qrcode` (npm) | https://github.com/soldair/node-qrcode | MIT | Server-side QR SVG for the join URL |
+
+## Audio (Stage 6)
+No audio files are used. Every sound is synthesised at runtime with the Web Audio API (`client/src/audio/synth/*`), original to this project, so there is nothing to licence.

@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { NAMESPACES } from '@tln/shared';
+import { Loading } from '../components/Loading';
 import { ConnectionStatus } from '../components/ConnectionStatus';
 import { usePlayerGame } from '../hooks/usePlayerGame';
 import { usePlayerLobby } from '../hooks/usePlayerLobby';
@@ -43,9 +44,7 @@ export function Join() {
       ) : lobby.self ? (
         <PlayerLobby self={lobby.self} view={lobby.view} connected={lobby.connected} />
       ) : lobby.resuming ? (
-        <p className="italic text-cream/70" data-testid="resuming">
-          Finding your seat…
-        </p>
+        <Loading testId="resuming" text="Finding your seat…" className="min-h-[8rem]" />
       ) : (
         <JoinForm
           initialCode={code}

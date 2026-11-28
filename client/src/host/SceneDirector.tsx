@@ -63,7 +63,8 @@ export function SceneDirector({ view, onReturnToLobby, now, summaryDelayMs = 9_0
   return (
     <MotionConfig reducedMotion="user">
       <div className="fixed inset-0 z-10 overflow-hidden bg-noir">
-        <AnimatePresence>
+        {/* mode=wait: the outgoing scene fades fully out before the next scene's text fades in. */}
+        <AnimatePresence mode="wait">
           <motion.div
             key={scene.id}
             data-testid="scene"
@@ -71,8 +72,8 @@ export function SceneDirector({ view, onReturnToLobby, now, summaryDelayMs = 9_0
             className="absolute inset-0"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1.2 }}
+            exit={{ opacity: 0, transition: { duration: 0.6 } }}
+            transition={{ duration: 0.9 }}
           >
             <Scene view={view} step={scene.step} now={clock} onReturnToLobby={onReturnToLobby} summaryDelayMs={summaryDelayMs} />
           </motion.div>

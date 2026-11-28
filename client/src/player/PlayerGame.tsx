@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import type { ErrorPayload, GamePrivateView, GamePublicView } from '@tln/shared';
 import type { PlayerActions } from '../hooks/usePlayerGame';
+import { Loading } from '../components/Loading';
 import { DeadScreen } from './DeadScreen';
 import { DiscussionScreen } from './day/DiscussionScreen';
 import { EliminationScreen } from './day/EliminationScreen';
@@ -51,11 +52,7 @@ export function PlayerGame({ pub, priv, actions, error, dismissError }: Props) {
 }
 
 function Waiting() {
-  return (
-    <p data-testid="game-wait" className="flex flex-1 items-center justify-center text-center text-ph-md italic text-cream/70">
-      The night is about to begin…
-    </p>
-  );
+  return <Loading testId="game-wait" text="The night is about to begin…" />;
 }
 
 function Screen({ screen, pub, priv, actions }: { screen: ReturnType<typeof pickScreen>; pub: GamePublicView; priv: GamePrivateView; actions: PlayerActions }) {

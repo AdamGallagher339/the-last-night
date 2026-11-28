@@ -196,3 +196,14 @@ describe('SceneDirector audio seam', () => {
     expect(seen).toEqual(['mafia:0']);
   });
 });
+
+describe('SceneDirector cross-fades', () => {
+  it('fades the outgoing scene fully out before the next one mounts: never two scenes (or headlines) at once', () => {
+    const r = show('mafia');
+    expect(screen.getByText('THE MAFIA ARE DECIDING...')).toBeInTheDocument();
+    r.rerender(<SceneDirector view={fixture('doctor', 0)} now={NOW} onReturnToLobby={() => {}} />);
+    expect(screen.getAllByTestId('scene')).toHaveLength(1);
+    const text = document.body.textContent ?? '';
+    expect(text.includes('MAFIA ARE DECIDING') && text.includes('MAKING THEIR ROUNDS')).toBe(false);
+  });
+});
