@@ -1,0 +1,38 @@
+@import '@fontsource/limelight/400.css';
+@import '@fontsource/cormorant-garamond/400.css';
+@import '@fontsource/cormorant-garamond/600.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { min-height: 100%; }
+  body { @apply bg-noir font-serif text-cream antialiased; }
+}
+
+@layer components {
+  /* Film grain: one <div class="film-grain" /> overlays the whole screen. */
+  .film-grain {
+    @apply pointer-events-none fixed -inset-[10%] z-50 animate-grain opacity-[0.07];
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  /* Drifting fog: two soft radial layers sliding in opposite directions. */
+  .fog-layer {
+    @apply pointer-events-none fixed inset-0 z-0 overflow-hidden;
+  }
+  .fog-layer::before, .fog-layer::after {
+    content: '';
+    @apply absolute -inset-[20%] animate-drift opacity-30;
+    background: radial-gradient(ellipse at 30% 60%, rgba(236, 227, 207, 0.18), transparent 55%);
+  }
+  .fog-layer::after {
+    animation-direction: alternate-reverse;
+    animation-duration: 55s;
+    background: radial-gradient(ellipse at 70% 40%, rgba(184, 155, 94, 0.14), transparent 50%);
+  }
+  .panel { @apply border border-gold/40 bg-charcoal/80 backdrop-blur-sm; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-grain, .fog-layer::before, .fog-layer::after { animation: none; }
+}

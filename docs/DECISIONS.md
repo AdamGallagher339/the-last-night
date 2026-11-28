@@ -16,3 +16,9 @@ Decisions the spec left open. Add new ones at the bottom with the stage that mad
 | 10 | Audio: synthesised with Web Audio (original, no licence issues) plus any CC0 files listed in `docs/ASSETS.md`. | Free, no paid assets. |
 | 11 | Tests: Vitest for shared + server (including multi-socket integration tests with `socket.io-client`), Playwright for browser e2e with several contexts (host + phones). | TDD per the manager workflow. |
 | 12 | End-of-game summary reveals all roles (on TV and phones). | Game is over; standard Mafia practice. Before game end, roles are never public. |
+| 13 | Stage 1: ESM everywhere; `shared` consumed as TS source (no build step) by Vite, Vitest and `tsx`. `npm start` = build client, then `tsx server/src/index.ts`. | Minimal tooling; one source of truth for types. |
+| 14 | Tailwind v3 with tokens in `tailwind.config.ts`; fonts Limelight + Cormorant Garamond (OFL, via `@fontsource`). | Stable, offline-friendly (no CDN). |
+| 15 | `devices:count` `{devices,hosts,players}` is broadcast to both namespaces; it counts all sockets. Contains no game data. | Proves multi-device connectivity; safe for the TV. |
+| 16 | `package.json` overrides `rollup` with `@rollup/wasm-node`. | Windows Application Control policies can block rollup's native `.node` binary, breaking Vite/Vitest. WASM build works everywhere. |
+| 17 | `lanAddress()` ranks 192.168 > 10 > 172.16-31, penalises virtual adapters (vEthernet, VirtualBox, WSL, Docker…) and skips link-local; `PUBLIC_HOST` overrides. | Phones must reach the printed URL. |
+| 18 | E2E runs against the built client on port 3100 via Playwright `webServer`. Needs `npx playwright install chromium` once. | No clash with a dev server. |
