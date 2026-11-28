@@ -1,0 +1,28 @@
+import { PHASE_SECONDS, type GamePublicView, type Phase, type PublicPlayer } from '@tln/shared';
+
+export const NOW = 1_000_000;
+
+export const NAMES = ['Alice', 'Bertie', 'Clara', 'Dmitri', 'Elsie', 'Finn'];
+
+export const players = (dead: string[] = []): PublicPlayer[] =>
+  NAMES.map((name) => ({ id: name.toLowerCase(), name, alive: !dead.includes(name.toLowerCase()), connected: true }));
+
+/** A public view `elapsedMs` into `phase` (phases with a duration only). */
+export function fixture(phase: Phase, elapsedMs = 0, extra: Partial<GamePublicView> = {}): GamePublicView {
+  const seconds = phase in PHASE_SECONDS ? PHASE_SECONDS[phase as keyof typeof PHASE_SECONDS] : 0;
+  return {
+    phase,
+    endsAt: phase === 'gameOver' || phase === 'lobby' ? null : NOW + seconds * 1000 - elapsedMs,
+    paused: false,
+    nightNumber: 1,
+    difficulty: 'normal',
+    players: players(),
+    morning: null,
+    voting: null,
+    voteRounds: [],
+    elimination: null,
+    winner: null,
+    summary: null,
+    ...extra,
+  };
+}

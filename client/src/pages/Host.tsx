@@ -4,6 +4,8 @@ import { ConnectionStatus } from '../components/ConnectionStatus';
 import { DifficultyToggle } from '../components/host/DifficultyToggle';
 import { JoinPanel } from '../components/host/JoinPanel';
 import { PlayerList } from '../components/host/PlayerList';
+import { SceneDirector } from '../host/SceneDirector';
+import { useHostGame } from '../hooks/useHostGame';
 import { useHostLobby } from '../hooks/useHostLobby';
 import { useSocket } from '../hooks/useSocket';
 
@@ -41,10 +43,13 @@ function LaptopOnly() {
 function HostLobby({ hostKey }: { hostKey: string | null }) {
   const socket = useSocket(NAMESPACES.host, { auth: hostKey ? { hostKey } : undefined, enabled: hostKey !== null });
   const { view, error, setDifficulty, start, removePlayer } = useHostLobby(socket.socket);
+  const { game, returnToLobby } = useHostGame(socket.socket);
 
   const connectedCount = view?.players.filter((p) => p.connected).length ?? 0;
   const canStart = !!view && !view.locked && connectedCount >= view.min && connectedCount <= view.max;
   const needed = view ? Math.max(0, view.min - connectedCount) : 0;
+
+  if (game) return <SceneDirector view={game} onReturnToLobby={returnToLobby} />;
 
   return (
     <main className="relative z-10 flex min-h-screen flex-col gap-10 p-16 text-tv-sm">
