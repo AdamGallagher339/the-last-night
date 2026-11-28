@@ -92,6 +92,22 @@ describe('Room.start', () => {
     expect(room.start()).toMatchObject({ ok: false, code: 'not-enough-players' });
     expect(room.locked).toBe(false);
   });
+  it('blocks start while any lobby player is disconnected, naming them', () => {
+    const room = make();
+    fill(room, 6);
+    room.disconnect('s3');
+    const r = room.start();
+    expect(r).toMatchObject({ ok: false, code: 'disconnected-players' });
+    expect(r.ok === false && r.message).toContain('P3');
+    expect(room.locked).toBe(false);
+  });
+  it('reopen() unlocks a finished game and keeps the players', () => {
+    const room = make();
+    fill(room, 5);
+    room.start();
+    room.reopen();
+    expect([room.locked, room.status, room.players.size]).toEqual([false, 'lobby', 5]);
+  });
   it('locks, moves to starting and calls the onStart hook once', () => {
     const onStart = vi.fn();
     const room = make(onStart);

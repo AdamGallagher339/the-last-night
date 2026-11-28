@@ -1,9 +1,11 @@
 import type { Server as HttpServer } from 'node:http';
 import { Server, type Namespace } from 'socket.io';
 import { createHostKey, keysMatch } from './hostKey';
+import { createGameWiring } from './game/handlers';
+import type { Clock } from './game/clock';
 import { attachLobby } from './lobby/handlers';
 import { RoomManager } from './room/RoomManager';
-import { EVENTS, NAMESPACES, type ClientToServer, type DevicesCount, type ServerToClient } from '@tln/shared';
+import { EVENTS, NAMESPACES, type ClientToServer, type DevicesCount, type Rng, type ServerToClient } from '@tln/shared';
 
 export interface Transport {
   io: Server<ClientToServer, ServerToClient>;
@@ -17,6 +19,10 @@ export interface TransportOptions {
   joinBaseUrl?: string;
   /** Required `handshake.auth.hostKey` for /host. Defaults to a fresh random key. */
   hostKey?: string;
+  /** Game timers; tests inject a fake clock. */
+  clock?: Clock;
+  /** Role distribution randomness; tests may inject a seeded one. */
+  rng?: Rng;
 }
 
 export function attachTransport(http: HttpServer, options: TransportOptions = {}): Transport {
@@ -31,7 +37,8 @@ export function attachTransport(http: HttpServer, options: TransportOptions = {}
   });
 
   const manager = options.manager ?? new RoomManager({ joinBaseUrl: options.joinBaseUrl ?? 'http://localhost:3000' });
-  attachLobby(host, player, manager);
+  const game = createGameWiring(host, player, manager, { clock: options.clock, rng: options.rng });
+  attachLobby(host, player, manager, game.lobbyHooks);
 
   const counts = (): DevicesCount => {
     const hosts = host.sockets.size;
@@ -51,5 +58,11 @@ export function attachTransport(http: HttpServer, options: TransportOptions = {}
     });
   }
 
-  return { io, close: () => new Promise((resolve) => void io.close(() => resolve())) };
+  return {
+    io,
+    close: () => {
+      game.dispose();
+      return new Promise((resolve) => void io.close(() => resolve()));
+    },
+  };
 }

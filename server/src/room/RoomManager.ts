@@ -13,6 +13,18 @@ export class RoomManager {
 
   constructor(private readonly options: RoomManagerOptions) {}
 
+  /** Adds a start hook without replacing existing ones; applies to current and future rooms. */
+  addOnStart(fn: (room: Room) => void): void {
+    const previous = this.options.hooks?.onStart;
+    this.options.hooks = {
+      ...this.options.hooks,
+      onStart: (room) => {
+        previous?.(room);
+        fn(room);
+      },
+    };
+  }
+
   create(): Room {
     let code = generateRoomCode();
     while (this.rooms.has(code)) code = generateRoomCode();

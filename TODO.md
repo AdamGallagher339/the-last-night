@@ -5,9 +5,13 @@
 
 - Stage 2: lobby done. `[x]` Room/RoomManager, join/resume/duplicate/lock/limits, host events (difficulty, start, remove), `/api/qr`, host TV lobby, phone join + lobby, localStorage resume, `assertNoSecrets` helper, unit + multi-socket + Playwright tests.
 
+- Stage 3: game engine done. `[x]` roles registry (4 roles), `distribute`, pure phase machine + night/clues/vote/win, public/private views, `GameService` + fake clock, socket handlers, start rule (no disconnected lobby players), return to lobby, unit + multi-socket integration tests (town win, mafia win, secrecy).
+
 ## Open items
-- Stage 3: `Room.start()` counts only connected players but the map may hold disconnected ones. Decide whether disconnected lobby players get roles; plan: block start while anyone in the lobby is disconnected (host removes them first).
-- Stage 3: set `RoomHooks.onStart` (server/src/room/Room.ts) to create the engine; `host:startGame` currently only locks the lobby and sets status `starting`.
+- Stage 4/5: no client UI consumes `game:public` / `game:private` / `game:closed` yet; after a start the existing screens just show the locked lobby. Clients should treat `lobby:view.locked === false` plus `game:closed` as "back to lobby".
+- Stage 7: admin controls (pause/resume, skip, force-advance, remove player mid-game, restart) — `GameState.paused` is typed and published but unused; engine `advance()` is the force-advance primitive.
+- Stage 7: timing side channel — the Mafia phase ends early when the kill locks (decision #29 explains why Doctor/Detective do not).
+- Stage 8: random role assignment uses `Math.random` unless an `rng` is injected.
 - Stage 7: add a "return to lobby / new room" action (RoomManager can already create rooms).
 - Not yet verified on a physical phone over real Wi-Fi (QR scan path); only Playwright contexts.
 - Run `npm start` on a real LAN and connect a physical phone (only localhost + Playwright verified in Stage 1).

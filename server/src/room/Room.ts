@@ -108,10 +108,20 @@ export class Room {
       return fail('not-enough-players', `At least ${LOBBY.MIN_PLAYERS} connected players are needed (${connected} here).`);
     }
     if (connected > LOBBY.MAX_PLAYERS) return fail('too-many-players', `At most ${LOBBY.MAX_PLAYERS} players.`);
+    const away = [...this.players.values()].filter((p) => !p.connected).map((p) => p.name);
+    if (away.length) {
+      return fail('disconnected-players', `Remove disconnected players before starting: ${away.join(', ')}.`);
+    }
     this.locked = true;
     this.status = 'starting';
     this.options.hooks?.onStart?.(this);
     return { ok: true };
+  }
+
+  /** After a finished game: same players, doors open, a new game can be started. */
+  reopen(): void {
+    this.locked = false;
+    this.status = 'lobby';
   }
 
   playerBySocket(socketId: string): Player | undefined {
