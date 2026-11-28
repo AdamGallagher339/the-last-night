@@ -39,7 +39,7 @@ describe('phase machine', () => {
   it('walks intro → night → morning → day → vote → elimination → next night with endsAt set', () => {
     let s = makeGame(R7, 'normal', 0);
     expect(s.phase).toBe('intro');
-    expect(s.endsAt).toBe(16_000);
+    expect(s.endsAt).toBe(24_000);
     const seen: string[] = [s.phase];
     for (let i = 0; i < 9; i++) {
       s = advance(s, (t += 1000));

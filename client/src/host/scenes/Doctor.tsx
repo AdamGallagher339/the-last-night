@@ -1,5 +1,6 @@
 import { StreetLamp } from '../layers/Frame';
 import { Skyline } from '../layers/Skyline';
+import { narrationFor } from '../narration/narrationFor';
 import { NightTurn } from './NightTurn';
 import type { SceneProps } from './types';
 
@@ -28,5 +29,5 @@ function Streets() {
 }
 
 export function Doctor({ view, now }: SceneProps) {
-  return <NightTurn view={view} now={now} text="THE DOCTOR IS MAKING THEIR ROUNDS..." art={<Streets />} />;
+  return <NightTurn view={view} now={now} text={(narrationFor({ id: 'doctor', step: 0 }, view)[0] ?? '')} art={<Streets />} />;
 }

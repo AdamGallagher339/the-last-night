@@ -29,7 +29,7 @@ function setup(n = 6, sinkOverrides: Partial<GameSink> = {}) {
 describe('GameService pause / resume', () => {
   it('freezes the timer, publishes the pause, and resumes with the time that was left', () => {
     const { clock, svc, publics } = setup();
-    clock.advance(4_000); // 12 s left of the intro
+    clock.advance(4_000); // 20 s left of the intro
     expect(svc.pause()).toEqual({ ok: true });
     expect(publics.at(-1)).toMatchObject({ paused: true, pausedAt: clock.now() });
     expect(clock.pending()).toBe(0);
@@ -37,8 +37,8 @@ describe('GameService pause / resume', () => {
     expect(svc.phase).toBe('intro');
     expect(svc.resume()).toEqual({ ok: true });
     expect(publics.at(-1)).toMatchObject({ paused: false, pausedAt: null });
-    expect(publics.at(-1)!.endsAt).toBe(clock.now() + 12_000);
-    clock.advance(11_999);
+    expect(publics.at(-1)!.endsAt).toBe(clock.now() + 20_000);
+    clock.advance(19_999);
     expect(svc.phase).toBe('intro');
     clock.advance(1);
     expect(svc.phase).toBe('nightfall');
@@ -73,8 +73,8 @@ describe('GameService admin transitions', () => {
     const { clock, svc, publics } = setup();
     clock.advance(10_000);
     svc.restartPhase();
-    expect(publics.at(-1)!.endsAt).toBe(clock.now() + 16_000);
-    clock.advance(15_999);
+    expect(publics.at(-1)!.endsAt).toBe(clock.now() + 24_000);
+    clock.advance(23_999);
     expect(svc.phase).toBe('intro');
     clock.advance(1);
     expect(svc.phase).toBe('nightfall');
@@ -133,7 +133,7 @@ describe('GameService reliability', () => {
         if (boom) throw new Error('socket exploded');
       },
     });
-    clock.advance(16_000);
+    clock.advance(24_000);
     expect(svc.phase).toBe('nightfall');
     clock.advance(6_000);
     expect(svc.phase).toBe('mafia');
@@ -150,13 +150,13 @@ describe('GameService reliability', () => {
     });
     expect(svc.pause()).toEqual({ ok: true });
     expect(svc.resume()).toEqual({ ok: true });
-    clock.advance(16_000);
+    clock.advance(24_000);
     expect(svc.phase).toBe('nightfall');
   });
   it('a throwing phase handler is retried, then the game ends instead of hanging', () => {
     const { svc, clock, logger } = setup();
     (svc as unknown as { state: { bad: unknown } }).state.bad = () => 1; // not cloneable: the engine will throw
-    clock.advance(16_000);
+    clock.advance(24_000);
     for (let i = 0; i < 6; i++) clock.advance(1_000);
     expect((svc as unknown as { state: { phase: string } }).state.phase).toBe('gameOver');
     expect(logger.mock.calls.length).toBeGreaterThanOrEqual(3);

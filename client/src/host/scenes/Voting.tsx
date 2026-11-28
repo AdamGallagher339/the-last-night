@@ -1,4 +1,5 @@
 import { Countdown } from '../Countdown';
+import { narrationFor } from '../narration/narrationFor';
 import { Narration } from '../Narration';
 import { isDense, VoteResults } from '../VoteResults';
 import { Frame } from '../layers/Frame';
@@ -12,21 +13,22 @@ export function Voting({ view, step, now }: SceneProps) {
   const voters = view.players.filter((p) => p.alive);
   const voted = new Set(live?.voted ?? []);
   const runoff = live?.round === 'runoff';
+  const lines = narrationFor({ id: 'voting', step: results ? 0 : 1 }, view);
 
   return (
     <Frame sky="radial-gradient(ellipse at 50% 30%, #3a2216, #0a0807 75%)" smoke>
       {results ? (
         <>
-          <Narration lineKey="results" text="THE TOWN HAS SPOKEN." className={isDense(round) ? 'text-[4.2vw] font-display leading-tight' : 'tv-head'} />
+          <Narration lineKey="results" text={lines[0] ?? ''} className={isDense(round) ? 'text-[4.2vw] font-display leading-tight' : 'tv-head'} />
           <div className={isDense(round) ? 'mt-[1vw]' : 'mt-[2vw]'}>
             <VoteResults view={view} round={round} />
           </div>
         </>
       ) : (
         <>
-          <Narration lineKey={runoff ? 'runoff' : 'vote'} text={runoff ? 'A TIE. VOTE AGAIN.' : 'CAST YOUR VOTES.'} className="tv-head" />
+          <Narration lineKey={runoff ? 'runoff' : 'vote'} text={lines[0] ?? ''} className="tv-head" />
           {runoff && live && (
-            <p className="tv-body text-gold">{live.candidates.map((id) => view.players.find((p) => p.id === id)?.name ?? '').join(' or ')}</p>
+            <p className="tv-body text-gold">{lines[1] ?? ''}</p>
           )}
           <Countdown endsAt={view.endsAt} now={now} className="tv-huge" />
           <ul className="mt-[1.5vw] flex max-w-[90vw] flex-wrap justify-center gap-[1vw]">

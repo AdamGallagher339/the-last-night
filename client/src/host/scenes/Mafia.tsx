@@ -1,3 +1,4 @@
+import { narrationFor } from '../narration/narrationFor';
 import { NightTurn } from './NightTurn';
 import type { SceneProps } from './types';
 
@@ -32,5 +33,5 @@ function Table() {
 }
 
 export function Mafia({ view, now }: SceneProps) {
-  return <NightTurn view={view} now={now} text="THE MAFIA ARE DECIDING..." art={<Table />} />;
+  return <NightTurn view={view} now={now} text={(narrationFor({ id: 'mafia', step: 0 }, view)[0] ?? '')} art={<Table />} />;
 }

@@ -2,13 +2,13 @@
 
 /** Phase durations in seconds. `resolution` is an instantaneous server step: the state never rests there. */
 export const PHASE_SECONDS = {
-  intro: 16,
+  intro: 24,
   nightfall: 6,
   mafia: 30,
   doctor: 30,
   detective: 30,
   resolution: 0,
-  morning: 11,
+  morning: 15,
   discussion: 180,
   voting: 60,
   runoff: 60,

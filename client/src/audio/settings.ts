@@ -4,12 +4,16 @@ export interface AudioSettings {
   music: number;
   sfx: number;
   muted: boolean;
+  /** Host narrator (browser speech): on/off, its own volume, and the chosen voice name (null = automatic female pick). */
+  narrator: boolean;
+  narratorVolume: number;
+  voice: string | null;
 }
 
 export const STORAGE_KEY = 'tln.audio.v1';
 
 /** Quiet by default: the party is in one room and the TV is usually close to people. */
-export const DEFAULT_SETTINGS: AudioSettings = { master: 0.7, music: 0.6, sfx: 0.8, muted: false };
+export const DEFAULT_SETTINGS: AudioSettings = { master: 0.7, music: 0.6, sfx: 0.8, muted: false, narrator: true, narratorVolume: 0.9, voice: null };
 
 type ReadStore = Pick<Storage, 'getItem'>;
 type WriteStore = Pick<Storage, 'setItem'>;
@@ -39,6 +43,9 @@ export function loadSettings(storage?: ReadStore | null): AudioSettings {
       music: volume(o.music, DEFAULT_SETTINGS.music),
       sfx: volume(o.sfx, DEFAULT_SETTINGS.sfx),
       muted: typeof o.muted === 'boolean' ? o.muted : DEFAULT_SETTINGS.muted,
+      narrator: typeof o.narrator === 'boolean' ? o.narrator : DEFAULT_SETTINGS.narrator,
+      narratorVolume: volume(o.narratorVolume, DEFAULT_SETTINGS.narratorVolume),
+      voice: typeof o.voice === 'string' && o.voice ? o.voice : null,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };
@@ -64,3 +71,6 @@ export function busLevels(s: AudioSettings): { master: number; music: number; sf
     sfx: s.sfx * s.sfx * TRIM.sfx,
   };
 }
+
+/** While the narrator speaks, the music bus drops to this share of its level. */
+export const DUCK_LEVEL = 0.35;

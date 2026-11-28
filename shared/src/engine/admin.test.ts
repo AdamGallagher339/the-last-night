@@ -34,15 +34,15 @@ const disconnect = (s: GameState, id: string): GameState => ({ ...s, players: s.
 
 describe('pause / resume', () => {
   it('freezes at pausedAt and resume shifts endsAt by the paused time', () => {
-    const s = makeGame(R7, 'normal', 0); // intro ends at 16_000
+    const s = makeGame(R7, 'normal', 0); // intro ends at 24_000
     const p = ok(pauseGame(s, 5_000)).state;
     expect(p.paused).toBe(true);
     expect(p.pausedAt).toBe(5_000);
-    expect(p.endsAt).toBe(16_000);
+    expect(p.endsAt).toBe(24_000);
     const r = ok(resumeGame(p, 9_000)).state;
     expect(r.paused).toBe(false);
     expect(r.pausedAt).toBeNull();
-    expect(r.endsAt).toBe(20_000); // 11 s were left at the pause
+    expect(r.endsAt).toBe(28_000); // 19 s were left at the pause
   });
   it('public view carries paused + pausedAt', () => {
     const p = ok(pauseGame(makeGame(R7, 'normal', 0), 5_000)).state;

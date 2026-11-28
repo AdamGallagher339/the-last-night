@@ -1,9 +1,11 @@
 import { motion } from 'framer-motion';
+import { narrationFor } from '../narration/narrationFor';
 import { Narration } from '../Narration';
 import { Frame } from '../layers/Frame';
 import { Skyline } from '../layers/Skyline';
+import type { SceneProps } from './types';
 
-export function Sunrise() {
+export function Sunrise({ view }: SceneProps) {
   return (
     <Frame
       sky="linear-gradient(#e0a24f 0%, #8a4a2a 40%, #2a1a14 100%)"
@@ -21,7 +23,7 @@ export function Sunrise() {
       }
     >
       <div className="-translate-y-[22vh]">
-        <Narration lineKey="sunrise" text="THE SUN RISES OVER BLACKWOOD..." className="tv-head" />
+        <Narration lineKey="sunrise" text={(narrationFor({ id: 'sunrise', step: 0 }, view)[0] ?? '')} className="tv-head" />
       </div>
     </Frame>
   );

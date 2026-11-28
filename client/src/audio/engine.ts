@@ -1,5 +1,5 @@
 import type { BedId, CueSet, StingId } from './cues';
-import { busLevels, loadSettings, saveSettings, type AudioSettings } from './settings';
+import { busLevels, DUCK_LEVEL, loadSettings, saveSettings, type AudioSettings } from './settings';
 import { BEDS } from './synth/beds';
 import { STINGS } from './synth/stings';
 
@@ -52,6 +52,7 @@ export class AudioEngine {
   settings: AudioSettings;
   private graph: Graph | null = null;
   private unsupported = false;
+  private ducked = false;
   private bed: Bed | null = null;
   private timers = new Set<ReturnType<typeof setTimeout>>();
   private listeners = new Set<() => void>();
@@ -94,6 +95,13 @@ export class AudioEngine {
     saveSettings(this.settings, this.storage);
     this.applyLevels();
     this.notify();
+  }
+
+  /** Lower (or restore) the music bus while the narrator speaks. Effects are unaffected. */
+  duck(on: boolean): void {
+    if (this.ducked === on) return;
+    this.ducked = on;
+    this.applyLevels();
   }
 
   toggleMute(): void {
@@ -175,7 +183,7 @@ export class AudioEngine {
     if (!g) return;
     const lv = busLevels(this.settings);
     const t = g.ctx.currentTime;
-    for (const [node, v] of [[g.master, lv.master], [g.music, lv.music], [g.sfx, lv.sfx]] as const) {
+    for (const [node, v] of [[g.master, lv.master], [g.music, lv.music * (this.ducked ? DUCK_LEVEL : 1)], [g.sfx, lv.sfx]] as const) {
       node.gain.cancelScheduledValues(t);
       if (immediate) node.gain.setValueAtTime(v, t);
       else node.gain.setTargetAtTime(v, t, 0.05);

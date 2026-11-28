@@ -6,6 +6,8 @@ function memoryStorage(initial?: string) {
   return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
 }
 
+const NARR = { narrator: true, narratorVolume: 0.9, voice: null };
+
 describe('audio settings', () => {
   it('defaults are quiet and unmuted', () => {
     expect(DEFAULT_SETTINGS.muted).toBe(false);
@@ -14,8 +16,14 @@ describe('audio settings', () => {
 
   it('round-trips through storage', () => {
     const s = memoryStorage();
-    saveSettings({ master: 0.3, music: 0.2, sfx: 0.9, muted: true }, s);
-    expect(loadSettings(s)).toEqual({ master: 0.3, music: 0.2, sfx: 0.9, muted: true });
+    const custom = { master: 0.3, music: 0.2, sfx: 0.9, muted: true, narrator: false, narratorVolume: 0.4, voice: 'Aria' };
+    saveSettings(custom, s);
+    expect(loadSettings(s)).toEqual(custom);
+  });
+
+  it('narrator defaults on, with an automatic voice', () => {
+    expect(DEFAULT_SETTINGS).toMatchObject({ narrator: true, voice: null });
+    expect(loadSettings(memoryStorage(JSON.stringify({ narrator: 'yes', voice: 7 })))).toMatchObject({ narrator: true, voice: null });
   });
 
   it('falls back to defaults when nothing is stored, or the JSON is corrupt', () => {
@@ -45,12 +53,12 @@ describe('audio settings', () => {
   });
 
   it('bus levels follow a squared curve; mute zeroes only the master bus', () => {
-    const lv = busLevels({ master: 0.5, music: 1, sfx: 0.5, muted: false });
+    const lv = busLevels({ master: 0.5, music: 1, sfx: 0.5, muted: false, ...NARR });
     expect(lv.master).toBeCloseTo(0.25);
     expect(lv.music).toBeGreaterThan(lv.sfx);
-    const muted = busLevels({ master: 0.5, music: 1, sfx: 0.5, muted: true });
+    const muted = busLevels({ master: 0.5, music: 1, sfx: 0.5, muted: true, ...NARR });
     expect(muted.master).toBe(0);
     expect(muted.music).toBeGreaterThan(0);
-    expect(busLevels({ master: 0, music: 1, sfx: 1, muted: false }).master).toBe(0);
+    expect(busLevels({ master: 0, music: 1, sfx: 1, muted: false, ...NARR }).master).toBe(0);
   });
 });
