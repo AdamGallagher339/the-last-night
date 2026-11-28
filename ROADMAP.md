@@ -4,8 +4,8 @@ Each stage is one session → one PR → manager review → merge. Details per s
 
 | Stage | Title | Model | Status |
 |-------|-------|-------|--------|
-| 1 | Foundation: monorepo, server, sockets, LAN URL, theme, routes | Sonnet | in progress |
-| 2 | Lobby: QR, room code, join, names, reconnect tokens, 5–20 limit | Sonnet | pending |
+| 1 | Foundation: monorepo, server, sockets, LAN URL, theme, routes | Sonnet | done (#1) |
+| 2 | Lobby: QR, room code, join, names, reconnect tokens, 5–20 limit | Sonnet | in progress |
 | 3 | Game engine: roles, modes, night phases, timers, chat, resolution, votes, wins | Opus (core rules) | pending |
 | 4 | Player mobile UI: reveal, role screens, chat, vote, spectator | Sonnet | pending |
 | 5 | Host cinematics: all 13 scenes, death sequence | Sonnet | pending |
