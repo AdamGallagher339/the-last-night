@@ -4,7 +4,7 @@
 .tv-head { font-family: Limelight, serif; font-size: 6vw; line-height: 1.08; letter-spacing: 0.02em; }
 .tv-huge { font-family: Limelight, serif; font-size: 9vw; line-height: 1; }
 .tv-count { font-family: Limelight, serif; font-size: 13vw; line-height: 1; font-variant-numeric: tabular-nums; }
-.tv-glow { text-shadow: 0 0 1.2vw rgba(184, 155, 94, 0.45), 0 0.2vw 0.6vw rgba(0, 0, 0, 0.8); }
+.tv-glow { text-shadow: 0 0 1.2vw rgba(184, 155, 94, 0.45), 0 0.2vw 0.6vw rgba(0, 0, 0, 0.8), 0 0 2.4vw rgba(0, 0, 0, 0.75); }
 .tv-red { color: #b33; text-shadow: 0 0 1.6vw rgba(122, 20, 20, 0.8); }
 
 .host-vignette {

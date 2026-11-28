@@ -1,6 +1,6 @@
 import { Countdown } from '../Countdown';
 import { Narration } from '../Narration';
-import { VoteResults } from '../VoteResults';
+import { isDense, VoteResults } from '../VoteResults';
 import { Frame } from '../layers/Frame';
 import type { SceneProps } from './types';
 
@@ -17,8 +17,8 @@ export function Voting({ view, step, now }: SceneProps) {
     <Frame sky="radial-gradient(ellipse at 50% 30%, #3a2216, #0a0807 75%)" smoke>
       {results ? (
         <>
-          <Narration lineKey="results" text="THE TOWN HAS SPOKEN." className="tv-head" />
-          <div className="mt-[2vw]">
+          <Narration lineKey="results" text="THE TOWN HAS SPOKEN." className={isDense(round) ? 'text-[4.2vw] font-display leading-tight' : 'tv-head'} />
+          <div className={isDense(round) ? 'mt-[1vw]' : 'mt-[2vw]'}>
             <VoteResults view={view} round={round} />
           </div>
         </>
@@ -35,7 +35,7 @@ export function Voting({ view, step, now }: SceneProps) {
                 key={p.id}
                 data-testid={`voter-${p.id}`}
                 data-voted={voted.has(p.id)}
-                className={`tv-small border px-[1.4vw] py-[0.6vw] ${voted.has(p.id) ? 'border-gold bg-burgundy/70 text-cream' : 'border-cream/20 bg-charcoal/60 text-cream/50'}`}
+                className={`tv-body border px-[1.4vw] py-[0.6vw] ${voted.has(p.id) ? 'border-gold bg-burgundy/70 text-cream' : 'border-cream/20 bg-charcoal/60 text-cream/50'}`}
               >
                 {p.name} {voted.has(p.id) ? '✓' : '…'}
               </li>

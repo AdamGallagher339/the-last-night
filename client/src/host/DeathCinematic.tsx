@@ -11,6 +11,17 @@ function Figure({ x, hat, fill }: { x: number; hat?: boolean; fill: string }) {
   );
 }
 
+export const VICTIM_X = 100;
+/**
+ * The attacker's path in viewBox units (the frame is 160 wide, shoulders ±9). He fades in at once inside the
+ * alley mouth, stalks toward the victim, pauses, then lunges beside them. Never off-screen while visible.
+ */
+export const ATTACKER = {
+  x: [50, 50, 66, 74, 90, 92, 92],
+  opacity: [0, 1, 1, 1, 1, 0, 0],
+  times: [0, 0.16, 0.56, 0.72, 0.82, 0.92, 1],
+} as const;
+
 /**
  * Reusable murder cinematic. A dark alley and a street lamp; a shadow figure approaches a silhouette,
  * lunges, the lamp gutters and the screen cuts to black. No gore, no names: the headline follows separately.
@@ -42,11 +53,22 @@ export function DeathCinematic({ durationMs = 3500 }: { durationMs?: number }) {
         </motion.g>
         {/* The victim waits under the lamp, then is gone. */}
         <motion.g initial={{ x: 0 }} animate={{ opacity: [1, 1, 1, 0.9, 0] }} transition={{ duration: t, times: [0, 0.6, 0.72, 0.8, 0.9] }}>
-          <Figure x={100} fill="#0a0807" />
+          <Figure x={VICTIM_X} fill="#0a0807" />
         </motion.g>
-        {/* The shadow figure stalks in from the left and lunges. */}
-        <motion.g animate={{ x: [-20, 18, 56, 72, 80], opacity: [0, 1, 1, 1, 0] }} transition={{ duration: t, times: [0, 0.35, 0.62, 0.74, 0.92], ease: 'easeInOut' }}>
-          <Figure x={0} hat fill="#000" />
+        {/* The shadow figure appears in the alley, stalks closer and lunges. Framer's `x` on an SVG <g> sets an
+            attribute rather than a transform (so it never moved), hence SMIL for the path and framer for the fade. */}
+        <motion.g animate={{ opacity: [...ATTACKER.opacity] }} transition={{ duration: t, times: [...ATTACKER.times] }}>
+          <g>
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values={ATTACKER.x.map((x) => `${x} 0`).join(';')}
+              keyTimes={ATTACKER.times.join(';')}
+              dur={`${t}s`}
+              fill="freeze"
+            />
+            <Figure x={0} hat fill="#000" />
+          </g>
         </motion.g>
         <motion.ellipse
           cx="88" cy="84" rx="30" ry="2.4" fill="#000"

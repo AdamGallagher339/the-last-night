@@ -10,7 +10,8 @@
 - Stage 5: host cinematics done. `[x]` `useHostGame`, `sceneFor` + `SceneDirector` (13 scenes, Framer cross-fades, parallax/fog/smoke/lamp layers), `DeathCinematic`, vote results reveal, gameOver summary + return to lobby, `onSceneEnter` audio seam, reduced-motion support, Vitest + Playwright.
 
 ## Open items
-- Stage 6: subscribe to `onSceneEnter` (`client/src/host/sceneEvents.ts`) for audio; tune short phases (morning 8 s, elimination 8 s) via `PHASE_SECONDS` if the cinematics feel rushed (public view carries everything else the TV needs).
+- Stage 6: audio and polish done. `[x]` synthesised Web Audio engine + cues, enable-sound gate, volume panel, four visual findings, loading states, screenshot sweep.
+- Stage 6 follow-ups: sound not heard on real hardware (tests use a mocked AudioContext), so the mix needs a listen on the TV; scene changes pass through black; phones silent by design; screenshot sweep was Chromium only.
 - Stage 7: host admin menu (pause/skip) is not built; the scene director has no pause handling yet (`view.paused` is ignored).
 - Stage 5 not yet reviewed on a real TV / 4K; sizes use vw so should scale.
 - Playwright shares port 3100 across worktrees: concurrent `npm run e2e` runs collide (EADDRINUSE).

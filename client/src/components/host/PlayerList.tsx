@@ -7,13 +7,13 @@ interface Props {
   canRemove: boolean;
 }
 
-/** Names glide in as players arrive. A disconnected name is dimmed and offers removal. */
+/** Names glide in as players arrive (2.4vw: readable across a room). A disconnected name is dimmed and offers removal. */
 export function PlayerList({ players, onRemove, canRemove }: Props) {
   if (players.length === 0) {
-    return <p className="text-tv-sm italic text-cream/50">Waiting for the first guest to arrive…</p>;
+    return <p className="text-[2.4vw] italic text-cream/60">Waiting for the first guest to arrive…</p>;
   }
   return (
-    <ul className="grid grid-cols-2 gap-x-10 gap-y-3" data-testid="player-list">
+    <ul className="grid min-h-0 grid-cols-2 content-start gap-x-[2.5vw] gap-y-[0.25vw]" data-testid="player-list">
       <AnimatePresence initial={false}>
         {players.map((p) => (
           <motion.li
@@ -23,23 +23,22 @@ export function PlayerList({ players, onRemove, canRemove }: Props) {
             animate={{ opacity: p.connected ? 1 : 0.45, x: 0, filter: 'blur(0px)' }}
             exit={{ opacity: 0, x: 40 }}
             transition={{ duration: 0.7, ease: 'easeOut' }}
-            className="flex items-center gap-4 border-b border-gold/30 pb-2 font-display text-tv-sm"
+            className="flex items-center gap-[1vw] border-b border-gold/30 pb-[0.1vw] font-display text-[2.4vw] leading-none"
             data-testid="player"
             data-connected={p.connected}
           >
             <span
-              className={`inline-block h-3 w-3 shrink-0 rounded-full ${p.connected ? 'bg-gold' : 'bg-blood'}`}
+              className={`inline-block h-[0.9vw] w-[0.9vw] shrink-0 rounded-full ${p.connected ? 'bg-gold' : 'bg-blood'}`}
               title={p.connected ? 'Here' : 'Disconnected'}
             />
             <span className="truncate">{p.name}</span>
             {!p.connected && (
               <>
-                <span className="font-serif text-ph-md italic text-blood">away</span>
                 {canRemove && (
                   <button
                     type="button"
                     onClick={() => onRemove(p.id)}
-                    className="ml-auto border border-blood px-3 font-serif text-ph-md text-cream/80 hover:bg-blood/40"
+                    className="ml-auto shrink-0 border border-blood px-[0.6vw] font-serif text-[1.3vw] text-cream/80 hover:bg-blood/40"
                     aria-label={`Remove ${p.name}`}
                   >
                     Remove

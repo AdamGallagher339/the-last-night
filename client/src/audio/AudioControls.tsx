@@ -1,0 +1,114 @@
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import type { AudioEngine } from './engine';
+import type { AudioSettings } from './settings';
+
+/** Engine state as React state. `settings` is replaced (never mutated) on change, so it is a stable snapshot. */
+function useEngine(engine: AudioEngine) {
+  const subscribe = useCallback((cb: () => void) => engine.subscribe(cb), [engine]);
+  const settings = useSyncExternalStore(subscribe, () => engine.settings);
+  const state = useSyncExternalStore(subscribe, () => engine.state);
+  return { settings, state };
+}
+
+const SLIDERS: Array<{ key: 'master' | 'music' | 'sfx'; label: string }> = [
+  { key: 'master', label: 'Master' },
+  { key: 'music', label: 'Music' },
+  { key: 'sfx', label: 'Effects' },
+];
+
+function isTyping(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable === true) && (el as HTMLInputElement).type !== 'range';
+}
+
+/**
+ * Discreet host sound controls, self-contained so Stage 7's admin menu can live elsewhere.
+ * Shows "Enable sound" until the browser lets audio run (any first click does it), a small speaker icon that
+ * opens master / music / effects sliders and mute, and listens for the M key.
+ */
+export function AudioControls({ engine }: { engine: AudioEngine }) {
+  const { settings, state } = useEngine(engine);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 'm' || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
+      engine.toggleMute();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [engine]);
+
+  // The first click or key press anywhere counts as the user gesture browsers want before playing sound.
+  const needsGesture = state === 'suspended';
+  useEffect(() => {
+    if (!needsGesture) return;
+    const enable = () => void engine.enable();
+    window.addEventListener('pointerdown', enable);
+    window.addEventListener('keydown', enable);
+    return () => {
+      window.removeEventListener('pointerdown', enable);
+      window.removeEventListener('keydown', enable);
+    };
+  }, [engine, needsGesture]);
+
+  if (state === 'unsupported') return null;
+
+  const set = (patch: Partial<AudioSettings>) => engine.setSettings(patch);
+  return (
+    <div className="fixed bottom-[1.2vw] right-[1.2vw] z-50 flex flex-col items-end gap-[0.6vw] font-serif text-cream" data-testid="audio-controls">
+      {open && (
+        <div data-testid="audio-panel" className="panel flex w-[20vw] min-w-[220px] flex-col gap-[0.6vw] p-[1vw] text-[max(14px,1.15vw)]">
+          {SLIDERS.map(({ key, label }) => (
+            <label key={key} className="flex items-center justify-between gap-[1vw]">
+              <span>{label}</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={Math.round(settings[key] * 100)}
+                onChange={(e) => set({ [key]: Number(e.target.value) / 100 })}
+                className="w-[55%] accent-[#b89b5e]"
+                aria-label={label}
+              />
+            </label>
+          ))}
+          <button
+            type="button"
+            data-testid="audio-mute"
+            onClick={() => engine.toggleMute()}
+            aria-pressed={settings.muted}
+            className="mt-[0.3vw] border border-gold/60 px-[1vw] py-[0.2vw] text-gold hover:bg-gold/20"
+          >
+            {settings.muted ? 'Unmute (M)' : 'Mute (M)'}
+          </button>
+        </div>
+      )}
+      <div className="flex items-center gap-[0.8vw]">
+        {state === 'suspended' && (
+          <button
+            type="button"
+            data-testid="enable-sound"
+            onClick={() => void engine.enable()}
+            className="animate-pulse border border-gold/50 bg-noir/70 px-[1vw] py-[0.3vw] text-[max(14px,1.25vw)] italic text-gold hover:bg-gold/20"
+          >
+            Enable sound
+          </button>
+        )}
+        <button
+          type="button"
+          data-testid="audio-toggle"
+          onClick={() => setOpen((o) => !o)}
+          aria-label="Sound settings"
+          aria-expanded={open}
+          className="flex h-[3vw] min-h-[32px] w-[3vw] min-w-[32px] items-center justify-center rounded-full border border-gold/40 bg-noir/60 text-gold opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100"
+        >
+          <svg viewBox="0 0 24 24" className="h-[60%] w-[60%]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M4 9v6h4l5 4V5L8 9H4z" />
+            {settings.muted ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" />}
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+}

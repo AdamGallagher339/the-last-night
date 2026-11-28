@@ -6,7 +6,7 @@ const SEATS = [0, 1, 2, 3, 4];
 /** Shadowy figures in fedoras around a table lamp. */
 function Table() {
   return (
-    <svg className="absolute inset-x-0 bottom-0 h-[60%] w-full" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden>
+    <svg className="absolute inset-x-0 bottom-0 h-[44%] w-full" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden>
       <defs>
         <radialGradient id="table-lamp">
           <stop offset="0" stopColor="#f0cf7a" stopOpacity="0.8" />

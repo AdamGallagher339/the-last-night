@@ -19,7 +19,7 @@ function PublicEvents({ pub }: { pub: GamePublicView }) {
     case 'morning':
       return <MorningScreen morning={pub.morning} players={pub.players} endsAt={pub.endsAt} />;
     case 'discussion':
-      return <DiscussionScreen endsAt={pub.endsAt} />;
+      return <DiscussionScreen endsAt={pub.endsAt} spectator />;
     case 'voting':
     case 'runoff':
       return (

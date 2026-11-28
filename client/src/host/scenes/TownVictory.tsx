@@ -13,7 +13,7 @@ export function TownVictory(props: SceneProps) {
       art={
         <>
           <motion.div
-            className="absolute left-1/2 top-[18%] h-[26vw] w-[26vw] -translate-x-1/2 rounded-full bg-[#fff0c4]"
+            className="absolute left-1/2 top-[2%] h-[20vw] w-[20vw] -translate-x-1/2 rounded-full bg-[#fff0c4]"
             style={{ boxShadow: '0 0 14vw 8vw rgba(255, 224, 150, 0.55)' }}
             initial={{ scale: 0.6, opacity: 0.4 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -23,7 +23,7 @@ export function TownVictory(props: SceneProps) {
         </>
       }
     >
-      <Narration lineKey="town" text="THE TOWN HAS WON." className="tv-huge" />
+      <Narration lineKey="town" text="THE TOWN HAS WON." className="tv-head" />
       <p className="tv-body tv-glow mt-[2vw] italic">The Mafia have been rooted out of Blackwood.</p>
     </Ending>
   );

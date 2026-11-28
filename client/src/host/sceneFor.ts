@@ -22,13 +22,13 @@ export interface SceneState {
 }
 
 export const INTRO_LINES = 4;
-/** Beat boundaries in ms from the start of a phase. Morning and elimination are short phases, so these are tight. */
+/** Beat boundaries in ms from the start of a phase. Scene cross-fades take ~1.5 s, so each beat is given room for that. */
 export const BEATS = {
   nightfallEyes: 3_000,
   sunriseKilled: 1_500,
-  cinematicEnd: 5_000,
+  cinematicEnd: 6_000,
   sunriseOther: 2_000,
-  voteResultsEliminated: 4_500,
+  voteResultsEliminated: 5_500,
   voteResultsRunoff: 8_000,
 } as const;
 

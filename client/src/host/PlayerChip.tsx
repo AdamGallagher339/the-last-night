@@ -6,7 +6,7 @@ export function PlayerChip({ player, mark }: { player: PublicPlayer; mark?: stri
     <li
       data-testid={`player-${player.id}`}
       data-alive={player.alive}
-      className={`tv-small flex items-center gap-[1vw] border px-[1.4vw] py-[0.6vw] ${
+      className={`tv-body flex items-center gap-[1vw] border px-[1.4vw] py-[0.6vw] ${
         player.alive ? 'border-gold/50 bg-charcoal/70 text-cream' : 'border-cream/10 bg-noir/60 text-cream/35 line-through decoration-cream/30'
       }`}
     >

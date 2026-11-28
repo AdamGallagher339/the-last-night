@@ -10,17 +10,19 @@ export function Sunrise() {
       art={
         <>
           <motion.div
-            className="absolute left-1/2 top-[30%] h-[22vw] w-[22vw] -translate-x-1/2 rounded-full bg-[#ffe3a3]"
+            className="absolute left-1/2 top-[40%] h-[20vw] w-[20vw] -translate-x-1/2 rounded-full bg-[#ffe3a3]"
             style={{ boxShadow: '0 0 12vw 6vw rgba(255, 210, 130, 0.5)' }}
             initial={{ y: '14vw', opacity: 0.6 }}
-            animate={{ y: '-4vw', opacity: 1 }}
+            animate={{ y: '-2vw', opacity: 1 }}
             transition={{ duration: 7, ease: 'easeOut' }}
           />
           <Skyline lit={0} />
         </>
       }
     >
-      <Narration lineKey="sunrise" text="THE SUN RISES OVER BLACKWOOD..." className="tv-head" />
+      <div className="-translate-y-[22vh]">
+        <Narration lineKey="sunrise" text="THE SUN RISES OVER BLACKWOOD..." className="tv-head" />
+      </div>
     </Frame>
   );
 }
