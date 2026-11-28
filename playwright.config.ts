@@ -11,7 +11,8 @@ export default defineConfig({
   webServer: {
     command: 'npm start',
     port: PORT,
-    env: { PORT: String(PORT) },
+    // TLN_FAST runs game timers 8x faster so a whole night + vote fits in a test (server-side, test-only).
+    env: { PORT: String(PORT), TLN_FAST: '8' },
     reuseExistingServer: false,
     timeout: 120_000,
   },

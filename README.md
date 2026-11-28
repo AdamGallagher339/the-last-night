@@ -26,3 +26,5 @@ npm run e2e        # Playwright
 ```
 
 Layout: `shared/` (socket contract, types), `server/` (Express + Socket.IO), `client/` (React + Vite + Tailwind). See `docs/`.
+
+`TLN_FAST=8 npm start` runs every game timer 8x faster (testing only; `npm run e2e` sets it). Leave it unset for real games.

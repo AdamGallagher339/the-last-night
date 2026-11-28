@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { createApp } from './app';
 import { createHostKey } from './hostKey';
 import { loadConfig } from './config';
+import { systemClock } from './game/clock';
+import { scaledClock } from './game/fastClock';
 import { attachTransport } from './transport';
 
 const config = loadConfig();
@@ -11,7 +13,12 @@ const clientDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 
 const hostKey = createHostKey();
 const http = createServer(createApp({ ...config, clientDir, hostKey }));
-attachTransport(http, { joinBaseUrl: `http://${config.publicHost}:${config.port}`, hostKey });
+attachTransport(http, {
+  joinBaseUrl: `http://${config.publicHost}:${config.port}`,
+  hostKey,
+  clock: config.fast > 1 ? scaledClock(systemClock, config.fast) : undefined,
+});
+if (config.fast > 1) console.warn(`TLN_FAST: game timers run ${config.fast}x faster (testing only).`);
 
 http.listen(config.port, config.host, () => {
   const line = '='.repeat(52);
