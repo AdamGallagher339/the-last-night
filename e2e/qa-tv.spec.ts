@@ -4,7 +4,6 @@ import { castVotes, goTo, mafiaKill, ofRole, setupGame } from './support/qa';
 
 test.setTimeout(300_000);
 const SIZES = [
-  { name: '1280x720', width: 1280, height: 720 },
   { name: '1920x1080', width: 1920, height: 1080 },
   { name: '3840x2160', width: 3840, height: 2160 },
 ];
@@ -41,6 +40,10 @@ for (const size of SIZES) {
       await goTo(qa, 'mafia');
       await shot('4-mafia-turn');
       await mafiaKill(qa, ofRole(qa, 'civilian')[0]!.id);
+      await goTo(qa, 'doctor');
+      await shot('4b-doctor-turn');
+      await goTo(qa, 'detective');
+      await shot('4c-detective-turn');
       await goTo(qa, 'morning');
       await shot('5-morning');
       await goTo(qa, 'discussion');

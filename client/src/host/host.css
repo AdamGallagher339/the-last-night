@@ -7,41 +7,4 @@
 .tv-glow { text-shadow: 0 0 1.2vw rgba(184, 155, 94, 0.45), 0 0.2vw 0.6vw rgba(0, 0, 0, 0.8), 0 0 2.4vw rgba(0, 0, 0, 0.75); }
 .tv-red { color: #b33; text-shadow: 0 0 1.6vw rgba(122, 20, 20, 0.8); }
 
-.host-vignette {
-  pointer-events: none; position: absolute; inset: 0; z-index: 30;
-  background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.85) 100%);
-}
-
-@keyframes lamp-flicker {
-  0%, 100% { opacity: 0.95; } 7% { opacity: 0.5; } 9% { opacity: 0.95; } 52% { opacity: 0.85; } 54% { opacity: 0.35; } 56% { opacity: 0.9; }
-}
-.lamp-glow { animation: lamp-flicker 4.3s linear infinite; }
-
-@keyframes smoke-rise {
-  0% { transform: translate3d(0, 6%, 0) scale(0.9); opacity: 0; }
-  30% { opacity: 0.35; }
-  100% { transform: translate3d(8%, -40%, 0) scale(1.6); opacity: 0; }
-}
-.smoke-puff { animation: smoke-rise 14s ease-out infinite; filter: blur(2.5vw); }
-
-@keyframes parallax-slide { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-4%, 0, 0); } }
-.parallax-layer { animation: parallax-slide 60s ease-in-out infinite alternate; }
-
-@keyframes camera-drift { from { transform: scale(1.04) translate3d(-1%, 0, 0); } to { transform: scale(1.14) translate3d(1.5%, -1%, 0); } }
-.camera-drift { animation: camera-drift 40s ease-in-out infinite alternate; transform-origin: 50% 60%; }
-
-@keyframes beam-sweep { from { transform: rotate(-22deg); } to { transform: rotate(26deg); } }
-.beam-sweep { animation: beam-sweep 5s ease-in-out infinite alternate; transform-origin: 50% 0; }
-
-@keyframes lantern-walk { from { transform: translate3d(-12vw, 0, 0); } to { transform: translate3d(112vw, 0, 0); } }
-.lantern-walk { animation: lantern-walk 24s linear infinite; }
-
-@keyframes figure-sway { from { transform: translateY(0); } to { transform: translateY(-0.6vw); } }
-.figure-sway { animation: figure-sway 3.4s ease-in-out infinite alternate; }
-
-@media (prefers-reduced-motion: reduce) {
-  .lamp-glow, .smoke-puff, .parallax-layer, .camera-drift, .beam-sweep, .lantern-walk, .figure-sway { animation: none; }
-  .smoke-puff { opacity: 0.2; }
-  .lantern-walk { transform: translate3d(40vw, 0, 0); }
-  .beam-sweep { transform: rotate(8deg); }
-}
+/* Scene art and its motion live in ./art/art.css. */

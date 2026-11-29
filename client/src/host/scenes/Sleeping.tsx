@@ -1,21 +1,13 @@
-import { Frame, StreetLamp } from '../layers/Frame';
-import { Skyline } from '../layers/Skyline';
+import { ART_FOR_SCENE } from '../art/sceneArt';
+import { SKY } from '../art/palette';
+import { StreetSet } from '../art/StreetSet';
+import { Frame } from '../layers/Frame';
 
-/** Ambient night: a quiet town between turns. Also the fallback backdrop. */
+/** Ambient night: a quiet, rainy street between turns. Also the fallback backdrop. */
 export function Sleeping() {
   return (
-    <Frame
-      sky="linear-gradient(#0e0d12, #050505)"
-      smoke
-      art={
-        <>
-          <Skyline lit={0.08} />
-          <StreetLamp x={22} />
-          <StreetLamp x={70} scale={0.8} />
-        </>
-      }
-    >
-      <p className="tv-body tv-glow italic text-cream/60">Blackwood sleeps.</p>
+    <Frame sky={SKY.deepNight} set={ART_FOR_SCENE.sleeping} drift="push" art={<StreetSet />}>
+      <p className="tv-body tv-glow italic text-cream/70">Blackwood sleeps.</p>
     </Frame>
   );
 }

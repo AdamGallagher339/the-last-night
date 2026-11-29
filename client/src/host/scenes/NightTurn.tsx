@@ -1,16 +1,20 @@
 import type { ReactNode } from 'react';
 import { Countdown } from '../Countdown';
 import { Narration } from '../Narration';
+import { ART_FOR_SCENE } from '../art/sceneArt';
+import { SKY } from '../art/palette';
 import { Frame } from '../layers/Frame';
 import type { SceneProps } from './types';
+
+type NightScene = 'mafia' | 'doctor' | 'detective';
 
 /**
  * Shared shell for the three night turns. It deliberately reads nothing about who is alive, so the TV
  * looks identical whether or not the Doctor/Detective is still in the game.
  */
-export function NightTurn({ text, art, view, now }: Pick<SceneProps, 'view' | 'now'> & { text: string; art: ReactNode }) {
+export function NightTurn({ scene, text, art, view, now, sky = SKY.indoor }: Pick<SceneProps, 'view' | 'now'> & { scene: NightScene; text: string; art: ReactNode; sky?: string }) {
   return (
-    <Frame sky="linear-gradient(#0b0b12, #040404)" smoke art={art}>
+    <Frame sky={sky} set={ART_FOR_SCENE[scene]} scrim={0.55} art={art}>
       {/* Lifted so the countdown clears the silhouettes at the bottom of the frame (found in the 4K screenshot review). */}
       <div className="flex -translate-y-[12vh] flex-col items-center">
         <Narration lineKey={text} text={text} className="tv-head" />
