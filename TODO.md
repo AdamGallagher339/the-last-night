@@ -65,3 +65,8 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - [ ] The Jester ending art reuses the story-ends skyline; give it its own art if wanted.
 - [ ] Phones' lobby does not list the enabled extra roles (only the TV does).
 - [ ] No role-specific Detective clues for the new roles (the Jester reads as NOT MAFIA / quiet night).
+
+## P3.4 death-scene variety
+- [x] Four murder cinematics (alley, pier, speakeasy, motorcar), two saved and two quiet morning scenes, seeded by room code + night (no repeat on consecutive nights), reduced-motion stills, `e2e/qa-tv-scenes.spec.ts` (all 8 scenes at 1280x720, 1920x1080, 3840x2160 via the dev-only `client/art-preview.html`), screenshots in `docs/testing/tv/scenes/`.
+- [ ] Watch each cinematic on the real TV with Lily's murder sting: the beat of every scene is at 2.7 s, the sting at 3.0 s.
+- [ ] The headline cards (murder, elimination) could use the same variety; the morning headline still sits on the misty street.

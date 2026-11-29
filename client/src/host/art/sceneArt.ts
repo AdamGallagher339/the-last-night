@@ -1,6 +1,6 @@
 import type { SceneId } from '../sceneFor';
 
-export type ArtSet = 'skyline' | 'street' | 'backroom' | 'rounds' | 'office' | 'square' | 'courthouse' | 'dawn' | 'victory' | 'fog' | 'alley' | 'lobby';
+export type ArtSet = 'skyline' | 'street' | 'backroom' | 'rounds' | 'office' | 'square' | 'courthouse' | 'dawn' | 'victory' | 'fog' | 'alley' | 'lobby' | 'doorway' | 'doctorBag' | 'milkCart' | 'catFence';
 
 /**
  * Which set piece backs each scene. Chosen by scene id alone, never by game state, so a night scene looks

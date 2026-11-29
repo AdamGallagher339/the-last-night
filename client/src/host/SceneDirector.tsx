@@ -51,10 +51,12 @@ export interface SceneDirectorProps {
   /** Override the clock (tests). */
   now?: number;
   summaryDelayMs?: number;
+  /** The room code, so a reload shows the same morning scene. */
+  seed?: string;
 }
 
 /** Maps the public view to a scene and cross-fades between scenes. Public data only. */
-export function SceneDirector({ view, onReturnToLobby, ending, now, summaryDelayMs = 9_000 }: SceneDirectorProps) {
+export function SceneDirector({ view, onReturnToLobby, ending, now, summaryDelayMs = 9_000, seed }: SceneDirectorProps) {
   const tick = useNow(250);
   const clock = viewClock(view, now ?? tick); // frozen at the pause moment while paused: countdown and beats stop
   const scene = sceneFor(view, clock);
@@ -86,7 +88,7 @@ export function SceneDirector({ view, onReturnToLobby, ending, now, summaryDelay
             exit={{ opacity: 0, transition: { duration: 0.6 } }}
             transition={{ duration: 0.9 }}
           >
-            <Scene view={view} step={scene.step} now={clock} onReturnToLobby={onReturnToLobby} ending={ending} summaryDelayMs={summaryDelayMs} />
+            <Scene view={view} step={scene.step} now={clock} seed={seed} onReturnToLobby={onReturnToLobby} ending={ending} summaryDelayMs={summaryDelayMs} />
           </motion.div>
         </AnimatePresence>
       </div>
