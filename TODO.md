@@ -19,8 +19,13 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - [ ] A player removed by the host mid-game is sent to the join screen (their session is forgotten, as before), so a removed phone is not kept as a ghost; only the view is (tested).
 - [ ] Try it with real phones: does the ghost screen scroll comfortably with the keyboard open?
 
+## Phone polish (P2.4)
+- [x] Uniform vibration on phase changes (living phones, one pattern, toggle), silent turn cue on the acting phone, screen wake lock, hold-to-peek, confirm toasts, "Reconnecting…" banner; tests in `client/src/player/feel/` and `e2e/qa-feel.spec.ts`.
+- [ ] Feel it on real phones: is the 70 ms pulse noticeable but not annoying? Does the wake lock hold on iOS Safari 16.4+ and Android Chrome with the screen dimmed? (iOS cannot vibrate at all.)
+- [ ] Toasts are optimistic: shown when the action is sent, cleared if the server answers with an error.
+
 ## Optional ideas (owner's call)
-- Lobby settings (timers, Mafia count); end-of-game newspaper recap; new roles from the spec; games that survive restarts online (free Render Key Value); uniform phone vibration on phase changes; an s&box version (deferred).
+- Lobby settings (timers, Mafia count); end-of-game newspaper recap; new roles from the spec; games that survive restarts online (free Render Key Value); an s&box version (deferred).
 
 ## Known limitations
 - All game and room state is in memory: restarting the server loses the game (decision #70). Server restart recovery is covered by unit tests only.

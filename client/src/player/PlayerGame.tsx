@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { ErrorPayload, GamePrivateView, GamePublicView } from '@tln/shared';
 import type { PlayerActions } from '../hooks/usePlayerGame';
 import { Loading } from '../components/Loading';
@@ -17,6 +17,11 @@ import { RoleReveal } from './role/RoleReveal';
 import { PausedClock } from './Countdown';
 import { PausedBanner } from './PausedBanner';
 import { pickScreen } from './screens';
+import { ActionToast, useActionToast } from './feel/ActionToast';
+import { TurnCue } from './feel/TurnCue';
+import { usePhaseVibration, useVibratePref } from './feel/usePhaseVibration';
+import { useWakeLock } from './feel/useWakeLock';
+import { VibrateToggle } from './feel/VibrateToggle';
 import './player.css';
 
 interface Props {
@@ -40,6 +45,25 @@ export function PlayerGame({ pub, priv, actions, error, dismissError, notice = n
   }, [error, dismissError]);
 
   const screen = pickScreen(pub, priv);
+  const [vibrate, setVibrate] = useVibratePref();
+  usePhaseVibration(pub?.phase ?? null, priv?.alive ?? null, vibrate);
+  useWakeLock(!!pub && pub.phase !== 'lobby' && pub.phase !== 'gameOver');
+
+  // Confirmations live in this phone's own state: only the phone that acted ever shows one.
+  const toast = useActionToast();
+  useEffect(() => {
+    if (error) toast.clear();
+  }, [error, toast.clear]);
+  const confirmed = useMemo<PlayerActions>(
+    () => ({
+      ...actions,
+      confirm: () => (actions.confirm(), toast.show('Choice confirmed')),
+      protect: (id) => (actions.protect(id), toast.show('Protection set')),
+      investigate: (id) => (actions.investigate(id), toast.show('Investigation under way')),
+      vote: (id) => (actions.vote(id), toast.show('Vote cast')),
+    }),
+    [actions, toast.show],
+  );
   const showRoleButton = priv && screen !== 'wait' && screen !== 'reveal';
 
   return (
@@ -56,8 +80,10 @@ export function PlayerGame({ pub, priv, actions, error, dismissError, notice = n
           {error.message}
         </button>
       )}
-      {pub && priv ? <Screen screen={screen} pub={pub} priv={priv} actions={actions} /> : <Waiting />}
+      {pub && priv ? <Screen screen={screen} pub={pub} priv={priv} actions={confirmed} /> : <Waiting />}
       {showRoleButton && <MyRoleButton role={priv.role} casebook={priv.detective?.casebook} />}
+      {showRoleButton && <VibrateToggle on={vibrate} onChange={setVibrate} />}
+      <ActionToast text={toast.text} />
     </div>
     </PausedClock.Provider>
   );
@@ -73,11 +99,22 @@ function Screen({ screen, pub, priv, actions }: { screen: ReturnType<typeof pick
     case 'reveal':
       return <RoleReveal role={priv.role} />;
     case 'mafia':
-      return <MafiaPanel mafia={priv.mafia!} teammates={priv.teammates ?? []} players={pub.players} selfId={selfId} endsAt={pub.endsAt} actions={actions} />;
+      return (
+        <TurnCue>
+          <MafiaPanel mafia={priv.mafia!} teammates={priv.teammates ?? []} players={pub.players} selfId={selfId} endsAt={pub.endsAt} actions={actions} />
+        </TurnCue>
+      );
     case 'doctor':
-      return <DoctorPanel doctor={priv.doctor!} players={pub.players} selfId={selfId} endsAt={pub.endsAt} actions={actions} />;
+      return (
+        <TurnCue>
+          <DoctorPanel doctor={priv.doctor!} players={pub.players} selfId={selfId} endsAt={pub.endsAt} actions={actions} />
+        </TurnCue>
+      );
     case 'detective':
-      return <DetectivePanel detective={priv.detective!} players={pub.players} endsAt={pub.endsAt} actions={actions} />;
+    {
+      const panel = <DetectivePanel detective={priv.detective!} players={pub.players} endsAt={pub.endsAt} actions={actions} />;
+      return priv.detective!.canAct ? <TurnCue>{panel}</TurnCue> : panel;
+    }
     case 'morning':
       return <MorningScreen endsAt={pub.endsAt} />;
     case 'discussion':
