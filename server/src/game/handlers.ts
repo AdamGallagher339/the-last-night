@@ -121,6 +121,11 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
       const targetId = parseTarget(p);
       return targetId ? { type: 'detective:investigate', targetId } : null;
     });
+    on(EVENTS.bodyguardGuard, (p) => {
+      const targetId = parseTarget(p);
+      return targetId ? { type: 'bodyguard:guard', targetId } : null;
+    });
+    on(EVENTS.mayorReveal, () => ({ type: 'mayor:reveal' }));
     on(EVENTS.voteCast, (p) => {
       const targetId = parseTarget(p);
       return targetId ? { type: 'vote:cast', targetId } : null;

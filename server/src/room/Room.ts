@@ -5,6 +5,8 @@ import {
   nameKey,
   normalizeName,
   parseSettingsPatch,
+  resolveMafiaCount,
+  rolesFit,
   type Difficulty,
   type ErrorCode,
   type GameSettings,
@@ -176,6 +178,8 @@ export class Room {
       return fail('not-enough-players', `At least ${LOBBY.MIN_PLAYERS} connected players are needed (${connected} here).`);
     }
     if (connected > LOBBY.MAX_PLAYERS) return fail('too-many-players', `At most ${LOBBY.MAX_PLAYERS} players.`);
+    const fit = rolesFit(connected, this.gameSettings, resolveMafiaCount(this.gameSettings, connected));
+    if (!fit.ok) return fail('bad-request', fit.message);
     const away = [...this.players.values()].filter((p) => !p.connected).map((p) => p.name);
     if (away.length) {
       return fail('disconnected-players', `Remove disconnected players before starting: ${away.join(', ')}.`);

@@ -11,10 +11,13 @@ export type HistoryEvent =
       /** The Mafia's locked target; null when they never agreed. */
       target: string | null;
       protect: string | null;
+      /** Only present when the Bodyguard guarded someone. */
+      guard?: string | null;
       investigation: DetectiveResult | null;
       outcome: MorningOutcome;
     }
   | { kind: 'day'; night: number; rounds: VoteRound[]; eliminatedId: string | null }
+  | { kind: 'reveal'; night: number; playerId: string }
   | { kind: 'removed'; night: number; playerId: string; name: string }
   | { kind: 'ended'; night: number };
 
@@ -25,6 +28,7 @@ export function recordNight(s: GameState): void {
     night: s.nightNumber,
     target: s.night.lockedTarget,
     protect: s.night.protect,
+    ...(s.night.guard ? { guard: s.night.guard } : {}),
     investigation: s.night.investigation ? { ...s.night.investigation } : null,
     outcome: s.morning!,
   });
@@ -41,4 +45,8 @@ export function recordRemoved(s: GameState, playerId: string, name: string): voi
 
 export function recordEnded(s: GameState): void {
   s.history.push({ kind: 'ended', night: s.nightNumber });
+}
+
+export function recordReveal(s: GameState, playerId: string): void {
+  s.history.push({ kind: 'reveal', night: s.nightNumber, playerId });
 }

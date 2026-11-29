@@ -7,6 +7,8 @@ export const PHASE_SECONDS = {
   mafia: 60,
   doctor: 30,
   detective: 30,
+  /** The Bodyguard's night watch; exists only when that role is enabled. */
+  watch: 30,
   resolution: 0,
   morning: 15,
   discussion: 180,
@@ -29,7 +31,7 @@ export type RoleBalance = { readonly [K in keyof typeof ROLE_BALANCE]: number };
  * Doctor/Detective can never act, so an early finish would tell the TV that the role is still alive. The Mafia
  * phase does not end at once either: when the kill locks, its clock is cut to `MAFIA_LOCK_GRACE_SECONDS`.
  */
-export const END_EARLY_ON_ACTION = { mafia: false, doctor: false, detective: false } as const;
+export const END_EARLY_ON_ACTION = { mafia: false, doctor: false, detective: false, watch: false } as const;
 
 /** When every living Mafia confirms the same victim, the Mafia phase ends this many seconds later (if more were left). */
 export const MAFIA_LOCK_GRACE_SECONDS = 10;

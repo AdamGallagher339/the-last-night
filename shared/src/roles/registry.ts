@@ -1,14 +1,17 @@
+import { bodyguard } from './bodyguard';
 import { civilian } from './civilian';
 import { detective } from './detective';
 import { doctor } from './doctor';
+import { jester } from './jester';
 import { mafia } from './mafia';
+import { mayor } from './mayor';
 import type { RoleDefinition } from './types';
 
 /**
  * The only place roles are registered. Adding a role = a new file in this folder + one entry here
- * (`RoleId` is derived from this list). Only these four roles exist for now.
+ * (`RoleId` is derived from this list). Mafia, Detective, Doctor and Civilian are always dealt; Bodyguard, Mayor and Jester are opt-in lobby toggles.
  */
-const ROLE_LIST = [mafia, detective, doctor, civilian] as const;
+const ROLE_LIST = [mafia, detective, doctor, civilian, bodyguard, mayor, jester] as const;
 
 export type RoleId = (typeof ROLE_LIST)[number]['id'];
 

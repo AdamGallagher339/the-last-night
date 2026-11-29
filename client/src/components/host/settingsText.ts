@@ -1,4 +1,13 @@
-import { DEFAULT_SETTINGS, formatSeconds, maxFixedMafia, resolveMafiaCount, type GameSettings } from '@tln/shared';
+import { DEFAULT_SETTINGS, ROLE_TOGGLES, formatSeconds, getRole, maxFixedMafia, resolveMafiaCount, type GameSettings } from '@tln/shared';
+
+/** The timer and Mafia-count part of the settings (presets leave the role toggles alone). */
+export const timersOf = ({ bodyguard: _b, mayor: _m, jester: _j, ...timers }: GameSettings) => timers;
+
+/** "Bodyguard, Mayor" or null when no extra role is on. */
+export const extrasText = (s: GameSettings): string | null => {
+  const on = ROLE_TOGGLES.filter((r) => s[r]).map((r) => getRole(r).name);
+  return on.length ? on.join(', ') : null;
+};
 
 /** Guests the Mafia count is judged against: who is here now, or the minimum table before anyone has arrived. */
 export const tableSize = (guests: number, min: number): number => Math.max(guests, min);

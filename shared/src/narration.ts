@@ -30,6 +30,7 @@ export const STATIC_NARRATION_LINES: readonly string[] = [
   'THE MAFIA ARE DECIDING...',
   'THE DOCTOR IS MAKING THEIR ROUNDS...',
   'THE DETECTIVE IS INVESTIGATING...',
+  'THE TOWN SLEEPS...',
   'THE SUN RISES OVER BLACKWOOD...',
   'THE TOWN HAS AWAKENED TO TERRIBLE NEWS.',
   'LAST NIGHT, SOMEONE WAS TARGETED...',
@@ -46,5 +47,7 @@ export const STATIC_NARRATION_LINES: readonly string[] = [
   'The Mafia have been rooted out of Blackwood.',
   'THE MAFIA HAS TAKEN BLACKWOOD.',
   'By dawn, no one was left to stop them.',
+  'THE JESTER HAS WON.',
+  'The town was made a fool of.',
   'The story ends here.',
 ];

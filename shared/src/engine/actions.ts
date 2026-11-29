@@ -7,6 +7,8 @@ export type GameAction =
   | { type: 'mafia:confirm' }
   | { type: 'doctor:protect'; targetId: string }
   | { type: 'detective:investigate'; targetId: string }
+  | { type: 'bodyguard:guard'; targetId: string }
+  | { type: 'mayor:reveal' }
   | { type: 'vote:cast'; targetId: string };
 
 export type EngineErrorCode =

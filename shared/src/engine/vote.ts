@@ -29,15 +29,22 @@ export function castVote(s: GameState, me: GamePlayer, a: Extract<GameAction, { 
   return undefined;
 }
 
+/** A revealed Mayor's ballot counts double; everyone else's counts once. */
+export const ballotWeight = (s: GameState, voterId: string): number => (s.mayorRevealed === voterId ? 2 : 1);
+
 export const allLivingVoted = (s: GameState) => livingPlayers(s).every((p) => s.ballots[p.id]);
 
 /** Closes the round in progress: tally, record the public result, then runoff / elimination / nothing. */
 export function closeVoting(s: GameState, now: number): void {
   const round = s.phase === 'runoff' ? 'runoff' : 'main';
   const counts = new Map<string, number>();
-  for (const target of Object.values(s.ballots)) counts.set(target, (counts.get(target) ?? 0) + 1);
+  for (const [voter, target] of Object.entries(s.ballots)) counts.set(target, (counts.get(target) ?? 0) + ballotWeight(s, voter));
   const tally = [...counts].map(([playerId, count]) => ({ playerId, count })).sort((a, b) => b.count - a.count);
-  const votes = livingPlayers(s).map((p) => ({ voterId: p.id, votedFor: s.ballots[p.id] ?? null }));
+  const votes = livingPlayers(s).map((p) => ({
+    voterId: p.id,
+    votedFor: s.ballots[p.id] ?? null,
+    ...(ballotWeight(s, p.id) > 1 ? { weight: ballotWeight(s, p.id) } : {}),
+  }));
 
   const top = tally[0]?.count ?? 0;
   const leaders = tally.filter((t) => t.count === top).map((t) => t.playerId);

@@ -35,6 +35,11 @@ A cinematic Mafia party game for 5–20 players. The TV tells the story; every p
 | **Detective** | Unmask the Mafia | Each night, investigate one living player |
 | **Doctor** | Keep the town alive | Each night, protect one player, yourself included |
 | **Civilian** | Find the Mafia and vote them out | No night action; talk and vote |
+| **Bodyguard** *(optional)* | Protect the town | Each night, guard one other player; if the Mafia strike them, you die instead |
+| **Mayor** *(optional)* | Find the Mafia and vote them out | Once, by day, reveal yourself to everyone; your vote then counts double |
+| **Jester** *(optional)* | Get voted out | Wins alone if the town votes you out by day; counts for neither side |
+
+**Optional roles.** All three are off by default. In **Game settings** the host can switch each on; it replaces one civilian, and the lobby tells the host when the table is too small (at least one plain civilian must remain: 5 players seat one extra, 6 seat two, 7 or more all three). With the Bodyguard on, every night gets one more turn of the same length as the Doctor's and Detective's, shown on the TV as "The town sleeps..." whether or not the Bodyguard is still alive. If a Doctor protects the same player the Bodyguard guards, nobody dies. The Mayor's reveal is public: the TV shows a plaque and the vote tally shows the ×2. If the Jester is voted out the game ends at once and the Jester wins alone; a Jester killed at night just dies.
 
 **Normal or Difficult.** The host picks the mode in the lobby. In **Normal** the Detective learns "MAFIA" or "NOT MAFIA". In **Difficult** they get a clue instead, such as "was not alone" or "was not home".
 

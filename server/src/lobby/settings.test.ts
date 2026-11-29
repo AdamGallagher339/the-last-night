@@ -99,7 +99,7 @@ describe('host:setSettings over sockets', () => {
 });
 
 describe('settings reach the game', () => {
-  const cfg = { familySeconds: 45, nightSeconds: 20, discussionSeconds: 90, voteSeconds: 40, familySize: 'auto' as const };
+  const cfg = { familySeconds: 45, nightSeconds: 20, discussionSeconds: 90, voteSeconds: 40, familySize: 'auto' as const, bodyguard: false, mayor: false, jester: false };
 
   it('the engine uses the room durations (fake clock)', async () => {
     h = await createHarness();

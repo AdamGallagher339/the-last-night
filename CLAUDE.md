@@ -6,7 +6,7 @@ Requirements: `docs/SPEC.md`. Decisions: `docs/DECISIONS.md`. Stages: `ROADMAP.m
 ## Hard rules
 - The host/TV socket must never receive secret data (roles, Mafia ids, night actions, detective results, Mafia chat) before game over. Every new socket event needs a test proving this.
 - Server is authoritative. Validate phase, alive status, permission and target on every client event.
-- Only Mafia, Detective, Doctor, Civilian roles. Role behaviour lives in `shared/src/roles/*`, one file per role, registered in a registry.
+- Mafia, Detective, Doctor, Civilian are always dealt. Extra roles (Bodyguard, Mayor, Jester so far) are opt-in lobby toggles, off by default, so a game with every toggle off is the classic game. Role behaviour lives in `shared/src/roles/*`, one file per role, registered in a registry. A new role must keep the TV role-blind and have privacy tests.
 - No placeholder features, dead buttons, simulated players or hardcoded player counts.
 - Keep files small (aim < 300 lines). No giant components.
 - Free assets only; log every asset and its licence in `docs/ASSETS.md`.

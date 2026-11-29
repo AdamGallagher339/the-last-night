@@ -4,7 +4,7 @@ This is the owner's brief, condensed into checkable requirements. Where it says 
 
 ## Concept
 - 1920s fictional American town **Blackwood** (1927), prohibition era, film noir. Mafia infiltrated the town.
-- Roles (ONLY these four for now): **Mafia, Detective, Doctor, Civilian**. Code must be a modular role system so Serial Killer, Jester, Bodyguard, Mayor, Vigilante, Informant can be added later — but none of them may appear yet.
+- Roles: **Mafia, Detective, Doctor, Civilian** are always dealt. Code is a modular role system; Bodyguard, Mayor and Jester are the first extras, added in P3.1 as opt-in lobby toggles (off by default, decisions #106-110). Serial Killer, Vigilante, Informant may appear later.
 - Palette: near-black, charcoal, dark brown, muted gold, deep burgundy, vintage cream, occasional dark red. Art Deco type, film grain, fog, smoke, street lamps. No bright modern colours, no cartoon/childish/generic mobile look. Premium.
 
 ## Tech

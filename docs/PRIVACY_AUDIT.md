@@ -57,3 +57,21 @@ The Mafia phase ends early when the kill locks (decision #29): a TV watcher can 
 ## Room store (optional Redis, P2.5)
 
 Nothing new reaches any client: persistence adds **no socket event and no view field**. The one new message is a `game:notice` with the fixed public text "The story resumes…" to a restored room's host socket (test: `persist/restart.test.ts` checks every payload the TV receives after a restore for tokens and roles). The store is server-side only and holds the lobby and the full engine state (names, roles, night picks, chat), so it is as sensitive as server memory: use Render's internal connection URL, not a public one. Session tokens and host tokens are written only as SHA-256 hashes (tests assert the plain values never appear in the stored JSON); a restored player resumes by presenting the original token, which is hashed and compared in constant time. Entries expire after the 2 h idle limit and are deleted when a room is removed.
+
+## Optional roles (P3.1)
+
+New fields and who can see them (tests: `server/src/game/extraRoles.test.ts`, `shared/src/engine/extraViews.test.ts`, `client/src/host/extraScenes.test.tsx`):
+
+| Field | Host/TV | Phones | Why |
+| --- | --- | --- | --- |
+| `settings.bodyguard / mayor / jester` | yes | yes | Public by design: a role is in the deck, not who holds it. |
+| `revealedMayorId` (public view) | yes | yes | The Mayor's reveal is public by design; null until they choose. |
+| `votes[].weight` (closed rounds) | yes | yes | A revealed Mayor's ballot; only after the round ended. |
+| `night.guard` / `bodyguard.guardingId` | never | only the Bodyguard | Secret night action; ghosts also see `tonight.guardingId`. |
+| `mayor { revealed, canReveal }` | never | only the Mayor | The Mayor's private view; `canReveal` is false at night. |
+| History `guard` and `reveal` entries | only in the game-over summary | same | Gazette only. |
+
+- The `watch` phase is public (a phase name, like `doctor`) but exists only when the toggle is on, runs a fixed `nightSeconds` and never ends early, so it does not say whether a Bodyguard lives. Its TV scene is generic.
+- A guard sacrifice reaches the TV as an ordinary `morning: killed`; the TV cannot tell it from a Mafia kill.
+- Phones that are not the Bodyguard get the same "Close your eyes" screen in the `watch` phase.
+- Test `plays a night watch, a Mayor reveal and a Jester win without leaking to the host` checks that no host payload before game over contains a role name or the guard choice (settings and `revealedMayorId` excepted).

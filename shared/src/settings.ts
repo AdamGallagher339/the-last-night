@@ -14,9 +14,17 @@ export interface GameSettings {
   voteSeconds: number;
   /** `'auto'` = max(1, floor(n/4)); otherwise a fixed number, kept below parity at start. */
   familySize: 'auto' | number;
+  /** Optional roles (decision #P3): each adds one player of that role, taken from the civilians. Public: says a role is in the deck, never who holds it. */
+  bodyguard: boolean;
+  mayor: boolean;
+  jester: boolean;
 }
 
-type NumericKey = Exclude<keyof GameSettings, 'familySize'>;
+export const ROLE_TOGGLES = ['bodyguard', 'mayor', 'jester'] as const;
+export type RoleToggle = (typeof ROLE_TOGGLES)[number];
+export type ExtraRoles = Pick<GameSettings, RoleToggle>;
+
+type NumericKey = Exclude<keyof GameSettings, 'familySize' | RoleToggle>;
 
 export const SETTINGS_RANGES: Record<NumericKey, { min: number; max: number; step: number }> = {
   familySeconds: { min: 30, max: 120, step: 5 },
@@ -34,15 +42,18 @@ export const DEFAULT_SETTINGS: GameSettings = {
   discussionSeconds: PHASE_SECONDS.discussion,
   voteSeconds: PHASE_SECONDS.voting,
   familySize: 'auto',
+  bodyguard: false,
+  mayor: false,
+  jester: false,
 };
 
 export const SETTINGS_PRESETS: { name: string; blurb: string; settings: GameSettings }[] = [
-  { name: 'Quick game', blurb: 'Short nights, a brisk debate.', settings: { familySeconds: 40, nightSeconds: 20, discussionSeconds: 90, voteSeconds: 40, familySize: 'auto' } },
+  { name: 'Quick game', blurb: 'Short nights, a brisk debate.', settings: { familySeconds: 40, nightSeconds: 20, discussionSeconds: 90, voteSeconds: 40, familySize: 'auto', bodyguard: false, mayor: false, jester: false } },
   { name: 'Standard', blurb: 'The intended pace.', settings: { ...DEFAULT_SETTINGS } },
-  { name: 'Long nights', blurb: 'Room to scheme and to argue.', settings: { familySeconds: 90, nightSeconds: 45, discussionSeconds: 300, voteSeconds: 90, familySize: 'auto' } },
+  { name: 'Long nights', blurb: 'Room to scheme and to argue.', settings: { familySeconds: 90, nightSeconds: 45, discussionSeconds: 300, voteSeconds: 90, familySize: 'auto', bodyguard: false, mayor: false, jester: false } },
 ];
 
-const KEYS: readonly (keyof GameSettings)[] = ['familySeconds', 'nightSeconds', 'discussionSeconds', 'voteSeconds', 'familySize'];
+const KEYS: readonly (keyof GameSettings)[] = ['familySeconds', 'nightSeconds', 'discussionSeconds', 'voteSeconds', 'familySize', ...ROLE_TOGGLES];
 const clampInt = (v: number, min: number, max: number) => Math.min(max, Math.max(min, Math.round(v)));
 
 export type SettingsPatchResult = { ok: true; patch: Partial<GameSettings> } | { ok: false; message: string };
@@ -57,14 +68,17 @@ export function parseSettingsPatch(raw: unknown): SettingsPatchResult {
   for (const key of KEYS) {
     if (!Object.hasOwn(input, key)) continue;
     const v = input[key];
-    if (key === 'familySize') {
+    if ((ROLE_TOGGLES as readonly string[]).includes(key)) {
+      if (typeof v !== 'boolean') return { ok: false, message: `${key} must be on or off.` };
+      (patch as Record<string, unknown>)[key] = v;
+    } else if (key === 'familySize') {
       if (v === 'auto') patch.familySize = 'auto';
       else if (typeof v === 'number' && Number.isFinite(v)) patch.familySize = clampInt(v, 1, MAFIA_COUNT_LIMIT);
       else return { ok: false, message: 'The Mafia count must be "auto" or a number.' };
     } else {
       if (typeof v !== 'number' || !Number.isFinite(v)) return { ok: false, message: `${key} must be a number of seconds.` };
-      const { min, max } = SETTINGS_RANGES[key];
-      patch[key] = clampInt(v, min, max);
+      const { min, max } = SETTINGS_RANGES[key as NumericKey];
+      (patch as Record<string, unknown>)[key] = clampInt(v, min, max);
     }
   }
   return { ok: true, patch };
@@ -74,9 +88,10 @@ export function parseSettingsPatch(raw: unknown): SettingsPatchResult {
 export const maxFixedMafia = (n: number): number => Math.max(1, Math.floor((n - 1) / 2));
 
 /** Mafia dealt for `n` players. A fixed count is clamped to `1..maxFixedMafia(n)`. */
-export function resolveMafiaCount(settings: Pick<GameSettings, 'familySize'>, n: number): number {
+export function resolveMafiaCount(settings: Pick<GameSettings, 'familySize'> & { jester?: boolean }, n: number): number {
   if (settings.familySize === 'auto') return Math.max(ROLE_BALANCE.minMafia, Math.floor(n / ROLE_BALANCE.playersPerMafia));
-  return Math.min(maxFixedMafia(n), Math.max(1, Math.round(settings.familySize)));
+  // The Jester counts for neither side, so parity is judged on everyone else.
+  return Math.min(maxFixedMafia(n - (settings.jester ? 1 : 0)), Math.max(1, Math.round(settings.familySize)));
 }
 
 type PhaseName = keyof typeof PHASE_SECONDS;
@@ -88,6 +103,7 @@ export function phaseSeconds(settings: GameSettings, phase: PhaseName): number {
       return settings.familySeconds;
     case 'doctor':
     case 'detective':
+    case 'watch':
       return settings.nightSeconds;
     case 'discussion':
       return settings.discussionSeconds;

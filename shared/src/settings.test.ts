@@ -25,7 +25,7 @@ const ok = (raw: unknown) => {
 
 describe('defaults', () => {
   it('equal the timings the game already used', () => {
-    expect(DEFAULT_SETTINGS).toEqual({ familySeconds: 60, nightSeconds: 30, discussionSeconds: 180, voteSeconds: 60, familySize: 'auto' });
+    expect(DEFAULT_SETTINGS).toEqual({ familySeconds: 60, nightSeconds: 30, discussionSeconds: 180, voteSeconds: 60, familySize: 'auto', bodyguard: false, mayor: false, jester: false });
     expect(phaseSeconds(DEFAULT_SETTINGS, 'mafia')).toBe(PHASE_SECONDS.mafia);
     expect(phaseSeconds(DEFAULT_SETTINGS, 'doctor')).toBe(PHASE_SECONDS.doctor);
     expect(phaseSeconds(DEFAULT_SETTINGS, 'detective')).toBe(PHASE_SECONDS.detective);
@@ -144,7 +144,7 @@ describe('presets', () => {
 });
 
 describe('the engine reads durations from the game settings', () => {
-  const settings: GameSettings = { familySeconds: 45, nightSeconds: 20, discussionSeconds: 90, voteSeconds: 40, familySize: 'auto' };
+  const settings: GameSettings = { familySeconds: 45, nightSeconds: 20, discussionSeconds: 90, voteSeconds: 40, familySize: 'auto', bodyguard: false, mayor: false, jester: false };
   const R5 = ['mafia', 'detective', 'doctor', 'civilian', 'civilian'] as const;
   const fresh = () => {
     const base = makeGame([...R5]);

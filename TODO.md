@@ -52,3 +52,10 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - The server runs through `tsx` (no compiled server) so start-up takes a couple of seconds.
 - Playwright uses ports 3100/3101 (plus 32xx-37xx for the QA specs): concurrent `npm run e2e` runs in two worktrees collide. A QA spec now fails at once with "Port N is already in use" if a stray server holds its port (this was the cause of the old WebKit vote-tie failure: a manual online-mode smoke server left on port 3300).
 - Narrator: Lily (Kokoro `bf_lily`) is the only voice, pre-recorded for every fixed line (decisions #92-93). **Still to hear on real TV speakers**, online and on the laptop. Possible later: start reading the current scene when sound is enabled mid-scene.
+
+## P3.1 optional roles (Bodyguard, Mayor, Jester)
+- [x] Three role files + registry, lobby toggles (off by default) with rule text and a too-few-players warning, `watch` phase, weighted votes, Jester ending, ghost/Gazette lines, Lily clips, privacy tests.
+- [ ] Try the three roles with real phones: is the two-tap Mayor reveal clear? Does the Bodyguard's extra night turn feel too long with `nightSeconds` at 30 s?
+- [ ] The Jester ending art reuses the story-ends skyline; give it its own art if wanted.
+- [ ] Phones' lobby does not list the enabled extra roles (only the TV does).
+- [ ] No role-specific Detective clues for the new roles (the Jester reads as NOT MAFIA / quiet night).

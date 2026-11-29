@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { buildGazette, type GameSummary, type Team } from '@tln/shared';
+import { buildGazette, type GameSummary, type Winner } from '@tln/shared';
 
 /** Compact phone version of the TV Gazette: same text (one builder), in a scrollable column. */
-export function GazetteRecap({ summary, winner }: { summary: GameSummary; winner: Team | null }) {
+export function GazetteRecap({ summary, winner }: { summary: GameSummary; winner: Winner | null }) {
   const gazette = useMemo(() => buildGazette(summary, winner), [summary, winner]);
   return (
     <section data-testid="gazette" className="w-full border border-gold/40 bg-[#e4d7b8] p-3 text-left text-[#1d1710]">

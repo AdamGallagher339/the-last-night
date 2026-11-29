@@ -12,6 +12,10 @@ export interface PlayerActions {
   confirm(): void;
   protect(targetId: string): void;
   investigate(targetId: string): void;
+  /** Bodyguard only. */
+  guard(targetId: string): void;
+  /** Mayor only: the one-time public reveal. */
+  revealMayor(): void;
   vote(targetId: string): void;
 }
 
@@ -63,6 +67,8 @@ export function usePlayerGame(socket: AppSocket | null) {
       confirm: () => socket?.emit(EVENTS.mafiaConfirm),
       protect: (targetId) => socket?.emit(EVENTS.doctorProtect, { targetId }),
       investigate: (targetId) => socket?.emit(EVENTS.detectiveInvestigate, { targetId }),
+      guard: (targetId) => socket?.emit(EVENTS.bodyguardGuard, { targetId }),
+      revealMayor: () => socket?.emit(EVENTS.mayorReveal),
       vote: (targetId) => socket?.emit(EVENTS.voteCast, { targetId }),
     }),
     [socket],

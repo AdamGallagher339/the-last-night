@@ -20,6 +20,7 @@ const ghost = (over: Partial<GhostPrivate> = {}): GhostPrivate => ({
 const night = (): GhostPrivate['tonight'] => ({
   mafia: { picks: [{ playerId: 'bob', targetId: 'cy', confirmed: true }], lockedTargetId: 'cy', chat: [{ seq: 1, playerId: 'bob', name: 'Bob', text: 'the doctor', at: 1 }] },
   protectingId: 'eve',
+  guardingId: null,
   investigation: { targetId: 'bob', targetName: 'Bob', kind: 'verdict', text: 'MAFIA' },
 });
 

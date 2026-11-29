@@ -14,10 +14,10 @@ import { checkWin } from './win';
  */
 export type AdminResult<T extends object = object> = ({ ok: true; state: GameState } & T) | EngineFail;
 
-const RUNNING: readonly Phase[] = ['intro', 'nightfall', 'mafia', 'doctor', 'detective', 'morning', 'discussion', 'voting', 'runoff', 'elimination'];
+const RUNNING: readonly Phase[] = ['intro', 'nightfall', 'mafia', 'doctor', 'detective', 'watch', 'morning', 'discussion', 'voting', 'runoff', 'elimination'];
 /** Non-interactive phases: nobody has anything to do, so the host may jump past them. */
 const CINEMATIC: readonly Phase[] = ['intro', 'nightfall', 'morning', 'elimination'];
-const NIGHT_ACTION: readonly Phase[] = ['mafia', 'doctor', 'detective'];
+const NIGHT_ACTION: readonly Phase[] = ['mafia', 'doctor', 'detective', 'watch'];
 
 const notRunning = () => fail('wrong-phase', 'There is no game in progress.');
 const isRunning = (s: GameState) => RUNNING.includes(s.phase);
@@ -59,6 +59,9 @@ export function restartPhase(state: GameState, now: number): AdminResult {
       break;
     case 'detective':
       s.night.investigation = null;
+      break;
+    case 'watch':
+      s.night.guard = null;
       break;
     case 'voting':
     case 'runoff':
@@ -123,6 +126,7 @@ export function removePlayerFromGame(state: GameState, playerId: string, now: nu
   }
   night.confirmed = night.confirmed.filter((id) => id !== playerId);
   if (night.lockedTarget === playerId) night.lockedTarget = null;
+  if (night.guard === playerId) night.guard = null;
   delete s.ballots[playerId];
   for (const [voter, votedFor] of Object.entries(s.ballots)) if (votedFor === playerId) delete s.ballots[voter];
   s.voteCandidates = s.voteCandidates.filter((id) => id !== playerId);

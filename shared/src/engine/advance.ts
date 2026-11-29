@@ -1,7 +1,8 @@
 import { END_EARLY_ON_ACTION } from './config';
 import { fail, type ActionResult, type EngineFail, type GameAction } from './actions';
 import { submitGhostChat } from './ghost';
-import { detectiveInvestigate, doctorProtect, mafiaChat, mafiaConfirm, mafiaPick, resolveNight } from './night';
+import { bodyguardGuard, detectiveInvestigate, doctorProtect, mafiaChat, mafiaConfirm, mafiaPick, resolveNight } from './night';
+import { mayorReveal } from './mayor';
 import { clone, emptyNight, enterPhase, findPlayer, type GameState } from './state';
 import { allLivingVoted, castVote, closeVoting, isVotingPhase, startVoting } from './vote';
 import { checkWin } from './win';
@@ -15,6 +16,12 @@ function startNight(s: GameState, now: number): void {
   s.ballots = {};
   s.eliminatedId = null;
   enterPhase(s, 'nightfall', now);
+}
+
+function endNight(s: GameState, now: number): void {
+  enterPhase(s, 'resolution', now);
+  resolveNight(s);
+  enterPhase(s, 'morning', now);
 }
 
 /** After a morning or an elimination: game over if someone has won, otherwise `next`. */
@@ -48,9 +55,11 @@ export function advance(state: GameState, now: number): GameState {
       enterPhase(s, 'detective', now);
       break;
     case 'detective':
-      enterPhase(s, 'resolution', now);
-      resolveNight(s);
-      enterPhase(s, 'morning', now);
+      if (s.settings.bodyguard) enterPhase(s, 'watch', now);
+      else endNight(s, now);
+      break;
+    case 'watch':
+      endNight(s, now);
       break;
     case 'morning':
       winOr(s, now, () => enterPhase(s, 'discussion', now));
@@ -63,6 +72,11 @@ export function advance(state: GameState, now: number): GameState {
       closeVoting(s, now);
       break;
     case 'elimination':
+      if (s.eliminatedId && findPlayer(s, s.eliminatedId)?.role === 'jester') {
+        s.winner = 'jester'; // voted out by the town: the Jester wins alone
+        enterPhase(s, 'gameOver', now);
+        break;
+      }
       winOr(s, now, () => startNight(s, now));
       break;
     case 'lobby':
@@ -101,6 +115,10 @@ function apply(s: GameState, id: string, a: GameAction, now: number): EngineFail
       return doctorProtect(s, me, a);
     case 'detective:investigate':
       return detectiveInvestigate(s, me, a);
+    case 'bodyguard:guard':
+      return bodyguardGuard(s, me, a);
+    case 'mayor:reveal':
+      return mayorReveal(s, me);
     case 'vote:cast':
       return castVote(s, me, a);
     default:

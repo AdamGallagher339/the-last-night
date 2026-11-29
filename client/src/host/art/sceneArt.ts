@@ -13,6 +13,7 @@ export const ART_FOR_SCENE: Record<SceneId, ArtSet> = {
   mafia: 'backroom',
   doctor: 'rounds',
   detective: 'office',
+  watch: 'street',
   sunrise: 'dawn',
   murder: 'street',
   discussion: 'square',
@@ -20,5 +21,6 @@ export const ART_FOR_SCENE: Record<SceneId, ArtSet> = {
   elimination: 'courthouse',
   townVictory: 'victory',
   mafiaVictory: 'fog',
+  jesterVictory: 'skyline',
   storyEnds: 'skyline',
 };

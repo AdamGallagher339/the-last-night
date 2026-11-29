@@ -13,7 +13,7 @@ export function spoken(seconds: number): string {
 export function timerLines(role: RoleId, settings: GameSettings): string[] {
   const lines: string[] = [];
   if (role === 'mafia') lines.push(`You have ${spoken(settings.familySeconds)} each night.`);
-  if (role === 'doctor' || role === 'detective') lines.push(`You have ${spoken(settings.nightSeconds)} each night.`);
+  if (role === 'doctor' || role === 'detective' || role === 'bodyguard') lines.push(`You have ${spoken(settings.nightSeconds)} each night.`);
   lines.push(`Discussion lasts ${spoken(settings.discussionSeconds)}; each vote ${spoken(settings.voteSeconds)}.`);
   return lines;
 }
