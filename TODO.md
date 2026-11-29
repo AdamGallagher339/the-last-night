@@ -4,7 +4,7 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 
 ## Needs real hardware (could not be tested here)
 - Real phones over real Wi-Fi, including the QR-scan path (only Playwright WebKit/Chromium with iPhone 13 and Pixel 7 profiles were used).
-- A real TV at 1080p and 4K (screenshots at 1280x720, 1920x1080 and 3840x2160 were reviewed in a browser only).
+- A real TV at 1080p and 4K (screenshots at 1920x1080 and 3840x2160 were reviewed in a browser only; the new illustrated art has not been seen on a real TV).
 - Real speakers: the synthesised sound mix has never been listened to (tests use a mocked `AudioContext`); phones are silent by design.
 - Windows firewall / macOS firewall prompts on a clean machine: the steps are documented in the README, not exercised.
 - `start.bat` was run from a fresh clone on Windows; `start.command` / `start.sh` were only syntax-checked and not run on macOS.

@@ -2,6 +2,9 @@ import { motion } from 'framer-motion';
 import { DeathCinematic } from '../DeathCinematic';
 import { narrationFor } from '../narration/narrationFor';
 import { Narration } from '../Narration';
+import { SKY } from '../art/palette';
+import { ART_FOR_SCENE } from '../art/sceneArt';
+import { StreetSet } from '../art/StreetSet';
 import { Frame } from '../layers/Frame';
 import type { SceneProps } from './types';
 
@@ -28,7 +31,7 @@ export function Murder({ view, step }: SceneProps) {
 
   const lines = narrationFor({ id: 'murder', step }, view);
   return (
-    <Frame sky="radial-gradient(ellipse at center, #2a1d14, #050404 75%)">
+    <Frame sky={SKY.mist} set={ART_FOR_SCENE.murder} scrim={0.6} art={<StreetSet tone="mist" moon={false} props={false} />}>
       {morning?.kind === 'killed' && <Paper kicker={lines[0] ?? ''} headline={lines[1] ?? ''} />}
       {morning?.kind === 'saved' && (
         <div className="flex flex-col gap-[2vw]">
