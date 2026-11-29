@@ -146,6 +146,7 @@ describe('Room settings and views', () => {
       max: 20,
       difficulty: 'normal',
       settings: DEFAULT_SETTINGS,
+      scoreboard: { games: 0, rows: [], highlights: [] },
       locked: false,
     });
   });

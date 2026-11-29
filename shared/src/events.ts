@@ -26,6 +26,8 @@ export const EVENTS = {
   hostCancelAction: 'host:cancelAction',
   hostEndGame: 'host:endGame',
   hostRestartGame: 'host:restartGame',
+  hostPlayAgain: 'host:playAgain',
+  hostNewEvening: 'host:newEvening',
   gameNotice: 'game:notice',
   gamePublic: 'game:public',
   gamePrivate: 'game:private',
@@ -112,6 +114,8 @@ export interface ClientToServer {
   'host:cancelAction': () => void;
   'host:endGame': () => void;
   'host:restartGame': () => void;
+  'host:playAgain': () => void;
+  'host:newEvening': () => void;
   'mafia:chat': (payload: { text: string }) => void;
   /** Dead players only; delivered inside the private views of dead players, never to the living or the host. */
   'ghost:chat': (payload: { text: string }) => void;

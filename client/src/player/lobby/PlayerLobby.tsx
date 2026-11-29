@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import type { LobbyPublicView, PlayerSelfView } from '@tln/shared';
+import { PhoneScoreboard } from './PhoneScoreboard';
 
 interface Props {
   self: PlayerSelfView;
@@ -24,6 +25,8 @@ export function PlayerLobby({ self, view, connected }: Props) {
       <p className="text-ph-md italic text-cream/80" data-testid="waiting">
         {view?.locked ? 'The doors are closed. The night begins…' : 'The host will begin when everyone has arrived.'}
       </p>
+
+      {view && <PhoneScoreboard board={view.scoreboard} selfId={self.playerId} />}
 
       <section className="w-full text-left">
         <h2 className="mb-2 text-ph-md uppercase tracking-widest text-cream/60">

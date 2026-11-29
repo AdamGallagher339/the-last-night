@@ -109,7 +109,7 @@ function HostLobby({ auth, onUnauthorized, tray, online = false }: { auth: Recor
     onConnectError: (error) => error.message === 'unauthorized' && onUnauthorized(),
   });
   const { view, error, setDifficulty, setSettings, start, removePlayer } = useHostLobby(socket.socket);
-  const { game, returnToLobby, admin, notice } = useHostGame(socket.socket);
+  const { game, returnToLobby, playAgain, newEvening, admin, notice } = useHostGame(socket.socket);
   // The ending beat is a local timer; "skip" jumps straight to the final account.
   const [endingSkipped, setEndingSkipped] = useState(false);
   useEffect(() => setEndingSkipped(false), [game?.phase !== 'gameOver']);
@@ -139,7 +139,12 @@ function HostLobby({ auth, onUnauthorized, tray, online = false }: { auth: Recor
         </p>
       )}
       {game ? (
-        <SceneDirector view={game} onReturnToLobby={returnToLobby} summaryDelayMs={endingSkipped ? 0 : undefined} />
+        <SceneDirector
+          view={game}
+          onReturnToLobby={returnToLobby}
+          ending={view ? { scoreboard: view.scoreboard, onPlayAgain: playAgain, onNewEvening: newEvening, error } : undefined}
+          summaryDelayMs={endingSkipped ? 0 : undefined}
+        />
       ) : (
         <LobbyScreen
           view={view}
@@ -151,6 +156,7 @@ function HostLobby({ auth, onUnauthorized, tray, online = false }: { auth: Recor
           onSettings={setSettings}
           onStart={start}
           onRemove={removePlayer}
+          onNewEvening={newEvening}
         />
       )}
     </>
