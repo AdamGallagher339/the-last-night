@@ -1,4 +1,4 @@
-import { DEFAULT_KOKORO_VOICE, isKokoroVoice } from '@tln/shared';
+import { DEFAULT_KOKORO_VOICE } from '@tln/shared';
 import type { AudioEngine, NarrationClip } from '../../audio/engine';
 import type { ClipLibrary } from './clipLibrary';
 import type { KokoroClient } from './kokoroClient';
@@ -15,9 +15,11 @@ type EngineLike = Pick<AudioEngine, 'state' | 'settings' | 'subscribe' | 'duck' 
  */
 export const WEB_SPEECH_GAP_MS = 80;
 
+/** A breath of silence between the lines of a scene, so the old-fashioned delivery is never rushed. */
+export const LINE_GAP_MS = 1400;
+
 /** A line the server has not rendered after this long is read by the browser voice instead. */
 const KOKORO_WAIT_MS = 15_000;
-const KOKORO_PREFIX = 'kokoro:';
 type UtteranceCtor = new (text: string) => SpeechSynthesisUtterance;
 
 /**
@@ -33,6 +35,8 @@ export class Narrator {
   private clip: NarrationClip | null = null;
   private abort: AbortController | null = null;
   private cancelledAt = -Infinity;
+  /** Silence between lines of one scene (tests set 0). */
+  gapMs = LINE_GAP_MS;
   /** Strong references until each utterance ends: Chrome may garbage-collect a playing utterance and stop it. */
   private readonly live = new Set<SpeechSynthesisUtterance>();
   private offEngine: () => void;
@@ -78,14 +82,6 @@ export class Narrator {
     return this.clips?.hasRecorded ?? false;
   }
 
-  /** The Kokoro voice id chosen for this scene (default Lily), or null when a browser voice is chosen. */
-  private chosenVoice(): string | null {
-    const chosen = this.engine.settings.voice;
-    if (!chosen) return DEFAULT_KOKORO_VOICE;
-    const id = chosen.startsWith(KOKORO_PREFIX) ? chosen.slice(KOKORO_PREFIX.length) : null;
-    return isKokoroVoice(id) ? id : null;
-  }
-
   private liveKokoro(): boolean {
     return !!this.kokoro && this.kokoro.status() !== 'unavailable';
   }
@@ -95,15 +91,6 @@ export class Narrator {
     const clip = this.clips ? await this.clips.fetch(text, voice, signal).catch(() => null) : null;
     if (clip) return clip;
     return this.liveKokoro() ? this.kokoro!.fetchWav(text, voice, signal).catch(() => null) : null;
-  }
-
-  /** English voices for the settings dropdown (empty when speech is unavailable). */
-  voices(): SpeechSynthesisVoice[] {
-    try {
-      return englishVoices(this.synth?.getVoices() ?? []);
-    } catch {
-      return [];
-    }
   }
 
   /** Called when the list of voices or the Kokoro loading state may have changed. Returns the unsubscribe function. */
@@ -119,14 +106,27 @@ export class Narrator {
     const texts = lines.map((l) => l.trim()).filter(Boolean);
     if (texts.length === 0) return;
     const token = ++this.token;
-    const voice = this.chosenVoice();
-    if (voice && (this.clips || this.liveKokoro())) {
-      void this.speakRecorded(texts, voice, token);
+    if (this.clips || this.liveKokoro()) {
+      void this.speakRecorded(texts, DEFAULT_KOKORO_VOICE, token);
       return;
     }
     if (!this.canWebSpeak()) return;
     this.engine.duck(true);
-    void Promise.all(texts.map((t) => this.speakWeb(t, token))).then(() => token === this.token && this.engine.duck(false));
+    void this.speakWebLines(texts, token);
+  }
+
+  private async speakWebLines(texts: string[], token: number): Promise<void> {
+    for (let i = 0; i < texts.length; i++) {
+      await this.speakWeb(texts[i]!, token);
+      if (token !== this.token) return;
+      if (i < texts.length - 1) await this.breathe();
+    }
+    if (token === this.token) this.engine.duck(false);
+  }
+
+  /** The pause between two lines (cut short by a new scene). */
+  private async breathe(): Promise<void> {
+    if (this.gapMs > 0) await new Promise((r) => setTimeout(r, this.gapMs));
   }
 
   /** All lines are requested at once (clips are static files, the server renders live ones in order), then played one after the other. */
@@ -150,6 +150,8 @@ export class Narrator {
         await this.speakWeb(texts[i]!, token);
       }
       if (token !== this.token) return;
+      if (i < texts.length - 1) await this.breathe();
+      if (token !== this.token) return;
     }
     this.engine.duck(false);
   }
@@ -170,9 +172,7 @@ export class Narrator {
       if (!this.synth || !this.Utterance) return resolve();
       try {
         const { settings } = this.engine;
-        const chosen = settings.voice && !settings.voice.startsWith(KOKORO_PREFIX) ? settings.voice : null;
-        const all = this.voices();
-        const voice = (chosen && all.find((v) => v.name === chosen)) || pickVoice(all);
+        const voice = pickVoice(englishVoices(this.synth.getVoices()));
         const u = new this.Utterance(text);
         if (voice) u.voice = voice;
         u.rate = NARRATOR_VOICE.rate;

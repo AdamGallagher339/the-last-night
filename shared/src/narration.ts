@@ -10,14 +10,8 @@ export function toSpeech(line: string): string {
   return lower.charAt(0).toUpperCase() + lower.slice(1);
 }
 
-/** Kokoro female voices offered for the narrator. The server allow-list and the picker both read this. */
-export const KOKORO_VOICES = [
-  { id: 'bf_lily', label: 'Lily (1920s narrator)' },
-  { id: 'bf_emma', label: 'Emma (British, calm)' },
-  { id: 'bf_isabella', label: 'Isabella (British, warm)' },
-  { id: 'af_heart', label: 'Heart (American, warm)' },
-  { id: 'af_bella', label: 'Bella (American, smooth)' },
-] as const;
+/** The one narrator voice (Lily). The server allow-list reads this. */
+export const KOKORO_VOICES = [{ id: 'bf_lily', label: 'Lily (1920s narrator)' }] as const;
 
 export const DEFAULT_KOKORO_VOICE = 'bf_lily';
 /** Slow, theatrical delivery; the owner-approved Lily sample was rendered at this speed. */

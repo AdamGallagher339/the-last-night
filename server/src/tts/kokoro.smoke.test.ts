@@ -18,7 +18,7 @@ describe.skipIf(process.env.TLN_TTS_SMOKE !== '1')('Kokoro smoke', () => {
     let wav: Buffer = Buffer.alloc(0);
     for (const l of lines) {
       const t = Date.now();
-      wav = await engine.synthesize(l, 'bf_emma');
+      wav = await engine.synthesize(l, 'bf_lily');
       times.push(Date.now() - t);
     }
     expect(wav.subarray(0, 4).toString()).toBe('RIFF');
