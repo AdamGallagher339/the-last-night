@@ -85,7 +85,17 @@ The free site is at **[the-last-night.onrender.com](https://the-last-night.onren
 
 - **Each TV gets its own room**, so several groups can play at once. Each room gets a private host link. On the host screen, press the small **Room** button at the top right, then **Show** or **Copy host link** to open the same game on another screen. Treat the link like a password.
 - **It sleeps** after about 15 minutes without visitors. The first visit afterwards takes about a minute to wake it. Open `/host` a few minutes before guests arrive.
-- **A restart loses a game in progress.** Games live in memory, and Render restarts the service on redeploys and occasionally on its own.
+- **A restart loses a game in progress, unless you add the free store below.** Games live in memory, and Render restarts the service on redeploys and occasionally on its own.
+
+### Games survive restarts (optional)
+
+Add a free **Key Value** (Redis) store on Render and the server saves every lobby and running game to it about once a second. After a redeploy, a crash or a restart the TV and phones reconnect by themselves, the TV says "The story resumes…", and the night carries on where it stopped. A phase whose timer ran out while the server was down moves on straight away.
+
+1. In the Render dashboard press **New + → Key Value**, give it any name, choose the **Free** plan and the same region as the web service, and press **Create**.
+2. Open the new Key Value page and copy its **Internal Key Value URL** (it starts with `redis://`).
+3. Open the **the-last-night** web service → **Environment** → **Add Environment Variable**: name `REDIS_URL`, value the URL you copied. Save; Render redeploys.
+
+(Blueprint users can instead uncomment the two marked blocks in `render.yaml`.) Without `REDIS_URL` nothing changes: the game runs in memory exactly as before, and if the store ever goes down the game keeps running and simply stops saving. The free Key Value is small (25 MB, plenty for dozens of games) and Render may wipe it, so treat it as a safety net, not an archive. The store holds the game state (names and roles) but only **hashes** of the session and host links, never the links themselves. The laptop version never uses it.
 
 ### Host it yourself
 

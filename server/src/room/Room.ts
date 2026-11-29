@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import {
   DEFAULT_SETTINGS,
   LOBBY,
@@ -10,12 +10,16 @@ import {
   type GameSettings,
   type LobbyPublicView,
 } from '@tln/shared';
+import type { GameState } from '@tln/shared';
+import type { RoomSnapshot } from '../persist/types';
 
 export interface Player {
   id: string;
   name: string;
-  /** Secret session token. Never put this in a view. */
+  /** Secret session token, kept in memory only for the moment it is issued (empty for a player restored after a restart). Never put this in a view. */
   token: string;
+  /** SHA-256 of the token: what is compared on resume and what is saved to the room store. */
+  tokenHash: string;
   connected: boolean;
   /** Opaque transport id of the player's current socket. Room knows nothing else about sockets. */
   socketId?: string;
@@ -36,6 +40,9 @@ export interface RoomOptions {
   hooks?: RoomHooks;
 }
 
+/** Tokens are 256 random bits, so a plain SHA-256 is enough; the store never sees the token itself. */
+export const hashToken = (token: string): string => createHash('sha256').update(token).digest('hex');
+
 export type Fail = { ok: false; code: ErrorCode; message: string };
 export type Result<T = object> = ({ ok: true } & T) | Fail;
 const fail = (code: ErrorCode, message: string): Fail => ({ ok: false, code, message });
@@ -49,12 +56,55 @@ export class Room {
   locked = false;
   status: RoomStatus = 'lobby';
   /** Online mode: secret that authorises this room's host socket. Never put this in a view. */
-  readonly hostToken = randomBytes(32).toString('hex');
+  readonly hostToken: string;
+  private readonly hostTokenHash: string;
+  /** Set when this room came back from the store; the TV gets a one-off "The story resumes…" notice. */
+  resumedNotice = false;
 
   constructor(
     readonly code: string,
     private readonly options: RoomOptions,
-  ) {}
+    restored?: RoomSnapshot,
+  ) {
+    if (restored) {
+      // The plain host token is gone for good (only its hash was saved); the host proves it with the same token.
+      this.hostToken = '';
+      this.hostTokenHash = restored.hostTokenHash;
+      Object.assign(this.settings, restored.settings);
+      // Re-validated like a host patch, so a damaged entry cannot smuggle odd values into the next game.
+      const patch = parseSettingsPatch(restored.gameSettings ?? {});
+      if (patch.ok) Object.assign(this.gameSettings, patch.patch);
+      this.locked = restored.locked;
+      this.status = restored.status;
+      for (const p of restored.players) {
+        this.players.set(p.id, { id: p.id, name: p.name, token: '', tokenHash: p.tokenHash, connected: false });
+      }
+    } else {
+      this.hostToken = randomBytes(32).toString('hex');
+      this.hostTokenHash = hashToken(this.hostToken);
+    }
+  }
+
+  /** Timing-safe check of a host token against the stored hash (works for restored rooms too). */
+  checkHostToken(given: unknown): boolean {
+    if (typeof given !== 'string' || !given) return false;
+    return timingSafeEqual(Buffer.from(hashToken(given)), Buffer.from(this.hostTokenHash));
+  }
+
+  /** Everything needed to rebuild this room after a restart, with tokens hashed. */
+  snapshot(game: GameState | null): RoomSnapshot {
+    return {
+      v: 1,
+      code: this.code,
+      status: this.status,
+      locked: this.locked,
+      settings: { ...this.settings },
+      gameSettings: { ...this.gameSettings },
+      hostTokenHash: this.hostTokenHash,
+      players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, tokenHash: p.tokenHash })),
+      game,
+    };
+  }
 
   join(rawName: unknown, socketId: string): Result<{ player: Player }> {
     if (this.locked) return fail('locked', 'The game has already begun. Only returning players may rejoin.');
@@ -65,10 +115,12 @@ export class Room {
     for (const p of this.players.values()) {
       if (nameKey(p.name) === key) return fail('name-taken', 'That name is already taken. Choose another.');
     }
+    const token = randomBytes(32).toString('hex');
     const player: Player = {
       id: randomUUID(),
       name: parsed.name,
-      token: randomBytes(32).toString('hex'),
+      token,
+      tokenHash: hashToken(token),
       connected: true,
       socketId,
     };
@@ -167,7 +219,10 @@ export class Room {
   }
 
   private findByToken(token: string): Player | undefined {
-    for (const p of this.players.values()) if (p.token === token) return p;
+    const hash = hashToken(token);
+    for (const p of this.players.values()) {
+      if (p.tokenHash.length === hash.length && timingSafeEqual(Buffer.from(p.tokenHash), Buffer.from(hash))) return p;
+    }
     return undefined;
   }
 }

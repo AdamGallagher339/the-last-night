@@ -18,3 +18,18 @@ services:
       # npm install; that download 404s and fails the build. Online mode never uses Kokoro, so skip it.
       - key: ONNXRUNTIME_NODE_INSTALL_CUDA
         value: skip
+      # Optional: set REDIS_URL (see the "Games survive restarts" section of the README) and games and lobbies are
+      # saved to it, so a redeploy or restart no longer ends the night. Without it everything stays in memory.
+      # - key: REDIS_URL
+      #   fromService:
+      #     type: keyvalue
+      #     name: the-last-night-store
+      #     property: connectionString
+
+  # Optional free Key Value (Redis) store. Left commented out on purpose: a free workspace allows one, and the game
+  # works without it. To enable: uncomment this block and the REDIS_URL entry above, then push (or re-apply the blueprint).
+  # - type: keyvalue
+  #   name: the-last-night-store
+  #   plan: free
+  #   ipAllowList: []   # internal connections only
+  #   maxmemoryPolicy: allkeys-lru

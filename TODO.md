@@ -29,6 +29,11 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - [ ] Feel it on real phones: is the 70 ms pulse noticeable but not annoying? Does the wake lock hold on iOS Safari 16.4+ and Android Chrome with the screen dimmed? (iOS cannot vibrate at all.)
 - [ ] Toasts are optimistic: shown when the action is sent, cleared if the server answers with an error.
 
+## Restart persistence (P2.5)
+- [x] `RoomStore` (memory + Redis), snapshots every second when changed, restore on boot with timers from `endsAt`, "The story resumes…" notice, store-down fallback, tests incl. a two-server restart.
+- [ ] **Owner:** create the free Key Value on Render and add `REDIS_URL` (README, "Games survive restarts"). Not verified against a real Render Key Value from here.
+- [ ] Phones that were mid-action when the server restarted must tap again (nothing is replayed); a phase whose timer ran out while the server was down advances immediately, without a grace period.
+
 ## Optional ideas (owner's call)
 - end-of-game newspaper recap; new roles from the spec; games that survive restarts online (free Render Key Value); an s&box version (deferred).
 

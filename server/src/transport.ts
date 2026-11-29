@@ -11,6 +11,8 @@ import { EVENTS, NAMESPACES, normalizeCode, type ClientToServer, type DevicesCou
 
 export interface Transport {
   io: Server<ClientToServer, ServerToClient>;
+  /** Engine state access for the persistence layer (read a room's state, restore a saved game). */
+  games: ReturnType<typeof createGameWiring>['games'];
   close(): Promise<void>;
 }
 
@@ -48,7 +50,7 @@ export function attachTransport(http: HttpServer, options: TransportOptions = {}
     if (online) {
       const code = normalizeCode(auth?.code);
       const room = code ? manager.get(code) : undefined;
-      if (room && keysMatch(auth?.hostToken, room.hostToken)) {
+      if (room && room.checkHostToken(auth?.hostToken)) {
         socket.data.roomCode = room.code;
         return next();
       }
@@ -112,6 +114,7 @@ export function attachTransport(http: HttpServer, options: TransportOptions = {}
 
   return {
     io,
+    games: game.games,
     close: () => {
       game.dispose();
       return new Promise((resolve) => void io.close(() => resolve()));
