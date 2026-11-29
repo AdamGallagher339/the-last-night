@@ -128,7 +128,7 @@ For contributors, `npm ci`, `npm run dev`, `npm test` and `npm run e2e` cover de
 
 ## Credits and licences
 
-All art, sound and visuals are original to this project or openly licensed. Fonts are *Limelight* and *Cormorant Garamond* (SIL Open Font Licence 1.1). Sound effects are synthesised in the browser. The audio files are the narrator's clips (generated with Kokoro-82M, Apache-2.0, voice *Lily*), four public-domain 1920s dance-band records (Art Hickman, Paul Whiteman and others, each credited in the sound panel while it plays) and three original waltzes written for the game. Full list in [`docs/ASSETS.md`](docs/ASSETS.md).
+All art, sound and visuals are original to this project or openly licensed. Fonts are *Limelight* and *Cormorant Garamond* (SIL Open Font Licence 1.1). Sound effects are synthesised in the browser. The audio files are the narrator's clips (generated with Kokoro-82M, Apache-2.0, voice *Lily*) and five original waltzes written for the game. Full list in [`docs/ASSETS.md`](docs/ASSETS.md).
 
 ## Known limitations
 

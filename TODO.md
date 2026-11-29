@@ -9,10 +9,9 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - Windows firewall / macOS firewall prompts on a clean machine: the steps are documented in the README, not exercised.
 - `start.bat` was run from a fresh clone on Windows; `start.command` / `start.sh` were only syntax-checked and not run on macOS.
 
-## Music (1920s records and waltzes)
-- [x] Public-domain records (4) and three original waltzes, `npm run music:build`, crossfade/loop/fallback, "Now playing" credit, licence and manifest tests.
-- [ ] **Listen on real speakers:** nobody has heard the waltzes or the loop seams yet (built and checked with a mocked `AudioContext`, spectrograms and level meters only). The owner may want different loop sections, mixes or more records; `scripts/music/records.json` (start/nominal per record) and `scripts/music/pieces.mjs` (score, levels) are the knobs.
-- [ ] No tango (nothing with machine-readable public-domain rights was found); more records can be added to `records.json` if they pass the rule in `docs/ASSETS.md`.
+## Music (original waltzes)
+- [x] Five original waltzes (lobby, day, night, Mafia win, Town win), `npm run music:build`, crossfade/loop/fallback, "Now playing" credit, licence and manifest tests.
+- [ ] **Listen on real speakers:** the owner liked Midnight on Mulberry Street and The Long Table; the three newer pieces (lobby, day, Town win) are untested by ear. Knobs: `scripts/music/pieces.mjs` (score, tempo, levels).
 - [ ] Safari/iOS decoding of the MP3 loops was not tried; Chrome/Edge are the target for the TV.
 
 ## Known limitations

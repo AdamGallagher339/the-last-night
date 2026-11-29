@@ -27,3 +27,6 @@ Source: `docs/agents/graphs/music.md` (owner: Godfather-style; the film score is
 
 ## Next actions
 tests -> cues/library/deck/engine -> render scripts + build -> ASSETS/TODO/DECISIONS -> preview page -> typecheck/test/e2e -> PR.
+
+## Update 2026-11-29 (owner feedback)
+The owner liked only "Midnight on Mulberry Street" and "The Long Table" and asked to match the Mulberry style, replacing the rest. Decision: drop the four public-domain records and the old Town waltz; add original waltzes in the same band/mood for lobby ("Back Room Lamplight", E minor), day ("Morning Edition", G minor) and Town win ("Dawn Over the Docks", C major / A minor, brighter). Night and Mafia pieces are unchanged. Tests now require every shipped track to be original (record rules stay enforced if records are ever re-added).

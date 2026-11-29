@@ -108,7 +108,7 @@ describe('the committed music folder', () => {
 
   it('parses completely: no entry is dropped for missing fields', () => {
     expect(tracks.length).toBe(manifest.tracks.length);
-    expect(tracks.length).toBeGreaterThanOrEqual(7);
+    expect(tracks.length).toBeGreaterThanOrEqual(5);
   });
 
   it('every track has a file, a credit, a source link and a licence reason', () => {
@@ -125,9 +125,8 @@ describe('the committed music folder', () => {
     expect(new Set(tracks.map((t) => t.id)).size).toBe(tracks.length);
   });
 
-  it('applies the licensing rule: records are 1925 or older and every composer died before 1956', () => {
+  it('applies the licensing rule: any record is 1925 or older with every composer dead before 1956; the rest are original', () => {
     const records = tracks.filter((t) => t.kind === 'record');
-    expect(records.length).toBeGreaterThanOrEqual(4);
     for (const t of records) {
       expect(t.year, t.id).toBeLessThanOrEqual(1925);
       expect(t.composers.length, t.id).toBeGreaterThan(0);
@@ -150,7 +149,7 @@ describe('the committed music folder', () => {
     expect(total).toBeLessThanOrEqual(8 * 1024 * 1024);
   });
 
-  it('has a track for every mood the cues ask for; records for lobby/day, original waltzes for night and the endings', () => {
+  it('has a track for every mood the cues ask for, and every shipped waltz is original', () => {
     const scenes = ['intro', 'discussion', 'murder', 'nightfall', 'sleeping', 'mafia', 'doctor', 'detective', 'townVictory', 'mafiaVictory'] as const;
     for (const id of scenes) {
       for (const step of [0, 1]) {
@@ -160,6 +159,6 @@ describe('the committed music folder', () => {
     }
     for (const m of MUSIC_MOODS) expect(tracks.some((t) => t.moods.includes(m)), m).toBe(true);
     for (const m of ['night', 'town', 'mafia'] as const) for (const t of tracks.filter((x) => x.moods.includes(m))) expect(t.kind, t.id).toBe('original');
-    for (const m of ['lobby', 'day'] as const) for (const t of tracks.filter((x) => x.moods.includes(m))) expect(t.kind, t.id).toBe('record');
+    for (const m of ['lobby', 'day'] as const) for (const t of tracks.filter((x) => x.moods.includes(m))) expect(t.kind, t.id).toBe('original');
   });
 });

@@ -17,7 +17,7 @@ const SPY = () => {
   };
 };
 
-test('the lobby plays a 1920s record: manifest and one file are fetched, decoded and looped, and the sound panel credits it', async ({ browser }) => {
+test('the lobby plays an original waltz: manifest and one file are fetched, decoded and looped, and the sound panel credits it', async ({ browser }) => {
   const host = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
   const requests: string[] = [];
   host.on('request', (r) => requests.push(new URL(r.url()).pathname));
@@ -33,5 +33,5 @@ test('the lobby plays a 1920s record: manifest and one file are fetched, decoded
   await host.getByTestId('audio-toggle').click();
   const credit = host.getByTestId('now-playing');
   await expect(credit).toBeVisible();
-  await expect(credit).toContainText(/Now playing: .+, 19(20|24|25)/);
+  await expect(credit).toContainText(/Now playing: .+, 2026/);
 });
