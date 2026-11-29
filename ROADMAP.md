@@ -19,8 +19,10 @@ Plan and file ownership: `docs/agents/graphs/phase2.md`.
 
 | # | Feature | Status |
 |---|---------|--------|
-| P2.1 | Lobby game settings (timers, Mafia count) | PR #24 (resolving conflicts) |
+| P2.1 | Lobby game settings (timers, Mafia count) | done (#24) |
 | P2.2 | Ghost chat for dead players | done (#23) |
-| P2.3 | End-of-game Blackwood Gazette recap | in progress |
-| P2.4 | Phone polish (vibration, turn cue, wake lock) | in progress |
-| P2.5 | Online games survive restarts | in progress |
+| P2.3 | End-of-game Blackwood Gazette recap | done (#27) |
+| P2.4 | Phone polish (vibration, turn cue, wake lock) | done (#25) |
+| P2.5 | Online games survive restarts | done (#26; optional Redis store, off until enabled in Render) |
+
+Phase 2 verified together on 2026-11-29: typecheck, all unit suites and 39/39 e2e on the combined main.
