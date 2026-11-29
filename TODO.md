@@ -66,6 +66,12 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - [ ] Phones' lobby does not list the enabled extra roles (only the TV does).
 - [ ] No role-specific Detective clues for the new roles (the Jester reads as NOT MAFIA / quiet night).
 
+## P3.5 how to play
+- [x] Shared rules content (`shared/src/howto.ts`), TV attract loop + full-screen "How to play", phone rules sheet with role glossary, tests + `e2e/p3-howto.spec.ts` (1280x720, 1920x1080, 3840x2160; phone 360 px).
+- [ ] Read the cards on the real TV from the sofa: is 1.5vw body text legible at 3 m, and is 7 s per card enough?
+- [ ] With a full 20-guest list the loop hides itself (no spare room); the "How to play" button still works.
+- [ ] The rules are text only (not narrated by Lily) and English only.
+
 ## P3.4 death-scene variety
 - [x] Four murder cinematics (alley, pier, speakeasy, motorcar), two saved and two quiet morning scenes, seeded by room code + night (no repeat on consecutive nights), reduced-motion stills, `e2e/qa-tv-scenes.spec.ts` (all 8 scenes at 1280x720, 1920x1080, 3840x2160 via the dev-only `client/art-preview.html`), screenshots in `docs/testing/tv/scenes/`.
 - [ ] Watch each cinematic on the real TV with Lily's murder sting: the beat of every scene is at 2.7 s, the sting at 3.0 s.
