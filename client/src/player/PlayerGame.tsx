@@ -14,6 +14,7 @@ import { DoctorPanel } from './night/DoctorPanel';
 import { MafiaPanel } from './night/MafiaPanel';
 import { SleepScreen } from './night/SleepScreen';
 import { MayorReveal } from './day/MayorReveal';
+import { HowToLink } from './howto/HowToLink';
 import { MyRoleButton } from './role/MyRoleButton';
 import { RoleReveal } from './role/RoleReveal';
 import { PausedClock } from './Countdown';
@@ -87,6 +88,7 @@ export function PlayerGame({ pub, priv, actions, error, dismissError, notice = n
       {pub && priv ? <Screen screen={screen} pub={pub} priv={priv} actions={confirmed} /> : <Waiting />}
       {priv?.mayor && (screen === 'discussion' || screen === 'vote') && <MayorReveal mayor={priv.mayor} actions={confirmed} />}
       {showRoleButton && <MyRoleButton role={priv.role} casebook={priv.detective?.casebook} />}
+      {showRoleButton && pub && <HowToLink settings={pub.settings} difficulty={pub.difficulty} />}
       {showRoleButton && <VibrateToggle on={vibrate} onChange={setVibrate} />}
       <ActionToast text={toast.text} />
     </div>

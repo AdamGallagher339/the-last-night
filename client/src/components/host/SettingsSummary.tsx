@@ -4,8 +4,9 @@ import { GameSettingsPanel } from './GameSettingsPanel';
 import { extrasText, isDefault, summaryLines } from './settingsText';
 
 /** The lobby's rules line (what the players will get) and the button that opens the settings overlay. */
-export function SettingsSummary({ view, onChange }: { view: LobbyPublicView; onChange: (patch: Partial<GameSettings>) => void }) {
-  const [open, setOpen] = useState(false);
+export function SettingsSummary({ view, onChange, onOpenChange }: { view: LobbyPublicView; onChange: (patch: Partial<GameSettings>) => void; onOpenChange?: (open: boolean) => void }) {
+  const [open, setOpenState] = useState(false);
+  const setOpen = (v: boolean) => (setOpenState(v), onOpenChange?.(v));
   const [nights, day] = summaryLines(view.settings, view.count, view.min);
   const extras = extrasText(view.settings);
   return (
