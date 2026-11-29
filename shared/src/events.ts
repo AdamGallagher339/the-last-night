@@ -29,6 +29,7 @@ export const EVENTS = {
   gamePrivate: 'game:private',
   gameClosed: 'game:closed',
   mafiaChat: 'mafia:chat',
+  ghostChat: 'ghost:chat',
   mafiaPick: 'mafia:pick',
   mafiaConfirm: 'mafia:confirm',
   doctorProtect: 'doctor:protect',
@@ -108,6 +109,8 @@ export interface ClientToServer {
   'host:endGame': () => void;
   'host:restartGame': () => void;
   'mafia:chat': (payload: { text: string }) => void;
+  /** Dead players only; delivered inside the private views of dead players, never to the living or the host. */
+  'ghost:chat': (payload: { text: string }) => void;
   'mafia:pick': (payload: { targetId: string }) => void;
   'mafia:confirm': () => void;
   'doctor:protect': (payload: { targetId: string }) => void;

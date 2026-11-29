@@ -78,7 +78,8 @@ describe('full game over sockets', () => {
       expect(JSON.stringify(civ.received)).not.toContain(CHAT);
     }
     expect(JSON.stringify(doctor.received)).not.toContain('not home');
-    expect(JSON.stringify(h.players.filter((p) => p !== detective).map((p) => p.received))).not.toContain('not home when');
+    // Only the Detective and the ghost (the dead victim, decision #98) ever saw the result.
+    expect(JSON.stringify(h.players.filter((p) => p !== detective && p !== victim).map((p) => p.received))).not.toContain('not home when');
 
     await h.advanceTo('gameOver');
     const over = h.host.publicView;

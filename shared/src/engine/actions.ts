@@ -2,6 +2,7 @@ import type { GameState } from './state';
 
 export type GameAction =
   | { type: 'mafia:chat'; text: string }
+  | { type: 'ghost:chat'; text: string }
   | { type: 'mafia:pick'; targetId: string }
   | { type: 'mafia:confirm' }
   | { type: 'doctor:protect'; targetId: string }

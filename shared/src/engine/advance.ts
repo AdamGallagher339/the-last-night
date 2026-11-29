@@ -1,5 +1,6 @@
 import { END_EARLY_ON_ACTION } from './config';
 import { fail, type ActionResult, type EngineFail, type GameAction } from './actions';
+import { submitGhostChat } from './ghost';
 import { detectiveInvestigate, doctorProtect, mafiaChat, mafiaConfirm, mafiaPick, resolveNight } from './night';
 import { clone, emptyNight, enterPhase, findPlayer, type GameState } from './state';
 import { allLivingVoted, castVote, closeVoting, isVotingPhase, startVoting } from './vote';
@@ -112,6 +113,7 @@ export function submitAction(state: GameState, playerId: string, action: GameAct
   const me = findPlayer(state, playerId);
   if (!me) return fail('no-such-player', 'You are not in this game.');
   if (state.paused) return fail('paused', 'The story is paused.');
+  if (action.type === 'ghost:chat') return submitGhostChat(state, me, action, now);
   if (!me.alive) return fail('dead', 'The dead cannot act.');
   const s = clone(state);
   const err = apply(s, playerId, action, now);

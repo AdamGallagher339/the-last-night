@@ -101,6 +101,15 @@ export interface GameState {
   /** Set while in `elimination`; null = nobody eliminated. */
   eliminatedId: string | null;
   winner: Team | null;
+  /** Dead players' chat (secret from the living and the TV; only ghosts' private views carry it). */
+  ghostChat: GhostChatState;
+}
+
+export interface GhostChatState {
+  messages: ChatMessage[];
+  /** Per-player timestamps of recent messages (rate limit). */
+  times: Record<string, number[]>;
+  seq: number;
 }
 
 export const emptyNight = (): NightState => ({
@@ -149,6 +158,7 @@ export function createGame({ players, difficulty, now, rng, roles }: CreateGameI
     voteRounds: [],
     eliminatedId: null,
     winner: null,
+    ghostChat: { messages: [], times: {}, seq: 0 },
   };
   enterPhase(s, 'intro', now);
   return s;
