@@ -6,7 +6,7 @@ function memoryStorage(initial?: string) {
   return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
 }
 
-const NARR = { narrator: true, narratorVolume: 0.9, voice: null };
+const NARR = { narrator: true, narratorVolume: 0.9 };
 
 describe('audio settings', () => {
   it('defaults are quiet and unmuted', () => {
@@ -16,14 +16,16 @@ describe('audio settings', () => {
 
   it('round-trips through storage', () => {
     const s = memoryStorage();
-    const custom = { master: 0.3, music: 0.2, sfx: 0.9, muted: true, narrator: false, narratorVolume: 0.4, voice: 'Aria' };
+    const custom = { master: 0.3, music: 0.2, sfx: 0.9, muted: true, narrator: false, narratorVolume: 0.4 };
     saveSettings(custom, s);
     expect(loadSettings(s)).toEqual(custom);
   });
 
-  it('narrator defaults on, with an automatic voice', () => {
-    expect(DEFAULT_SETTINGS).toMatchObject({ narrator: true, voice: null });
-    expect(loadSettings(memoryStorage(JSON.stringify({ narrator: 'yes', voice: 7 })))).toMatchObject({ narrator: true, voice: null });
+  it('narrator defaults on, and a voice saved by an older version is ignored', () => {
+    expect(DEFAULT_SETTINGS).toMatchObject({ narrator: true });
+    const loaded = loadSettings(memoryStorage(JSON.stringify({ narrator: 'yes', voice: 'Aria' })));
+    expect(loaded).toMatchObject({ narrator: true });
+    expect(loaded).not.toHaveProperty('voice');
   });
 
   it('falls back to defaults when nothing is stored, or the JSON is corrupt', () => {
