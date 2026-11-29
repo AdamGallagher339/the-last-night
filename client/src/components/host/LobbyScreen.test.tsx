@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { LobbyPublicView } from '@tln/shared';
+import { DEFAULT_SETTINGS, type LobbyPublicView } from '@tln/shared';
 import { JoinPanel, splitJoinUrl } from './JoinPanel';
 import { LobbyScreen } from './LobbyScreen';
 
@@ -13,6 +13,7 @@ const view = (over: Partial<LobbyPublicView> = {}): LobbyPublicView =>
     min: 5,
     max: 20,
     difficulty: 'normal',
+    settings: DEFAULT_SETTINGS,
     locked: false,
     ...over,
   }) as LobbyPublicView;
@@ -35,7 +36,7 @@ describe('join URL', () => {
 });
 
 describe('LobbyScreen', () => {
-  const props = { connection, error: null, canStart: true, needed: 0, onDifficulty: vi.fn(), onStart: vi.fn(), onRemove: vi.fn() };
+  const props = { connection, error: null, canStart: true, needed: 0, onDifficulty: vi.fn(), onSettings: vi.fn(), onStart: vi.fn(), onRemove: vi.fn() };
 
   it('shows an in-theme loading state until the first lobby view arrives', () => {
     render(<LobbyScreen {...props} view={null} />);

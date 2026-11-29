@@ -108,7 +108,7 @@ function HostLobby({ auth, onUnauthorized, tray, online = false }: { auth: Recor
     enabled: auth !== null,
     onConnectError: (error) => error.message === 'unauthorized' && onUnauthorized(),
   });
-  const { view, error, setDifficulty, start, removePlayer } = useHostLobby(socket.socket);
+  const { view, error, setDifficulty, setSettings, start, removePlayer } = useHostLobby(socket.socket);
   const { game, returnToLobby, admin, notice } = useHostGame(socket.socket);
   // The ending beat is a local timer; "skip" jumps straight to the final account.
   const [endingSkipped, setEndingSkipped] = useState(false);
@@ -148,6 +148,7 @@ function HostLobby({ auth, onUnauthorized, tray, online = false }: { auth: Recor
           canStart={canStart}
           needed={needed}
           onDifficulty={setDifficulty}
+          onSettings={setSettings}
           onStart={start}
           onRemove={removePlayer}
         />

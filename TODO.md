@@ -19,19 +19,24 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - [ ] A player removed by the host mid-game is sent to the join screen (their session is forgotten, as before), so a removed phone is not kept as a ghost; only the view is (tested).
 - [ ] Try it with real phones: does the ghost screen scroll comfortably with the keyboard open?
 
+## P2.1 Lobby game settings
+- [x] `GameSettings` (shared, validated and clamped), `host:setSettings` (host, lobby only), per-room settings online, engine and Mafia count read them, TV "Game settings" overlay with presets, rules shown in the lobby, timers on the phones' role card.
+- [ ] Phones' lobby does not show the chosen rules (only the TV and the role card do); add a line to `PlayerLobby` if the owner wants it.
+- [ ] Look at the settings overlay on the real TV (1920x1080 is tested by layout only, not by eye).
+
 ## Phone polish (P2.4)
 - [x] Uniform vibration on phase changes (living phones, one pattern, toggle), silent turn cue on the acting phone, screen wake lock, hold-to-peek, confirm toasts, "Reconnecting…" banner; tests in `client/src/player/feel/` and `e2e/qa-feel.spec.ts`.
 - [ ] Feel it on real phones: is the 70 ms pulse noticeable but not annoying? Does the wake lock hold on iOS Safari 16.4+ and Android Chrome with the screen dimmed? (iOS cannot vibrate at all.)
 - [ ] Toasts are optimistic: shown when the action is sent, cleared if the server answers with an error.
 
 ## Optional ideas (owner's call)
-- Lobby settings (timers, Mafia count); end-of-game newspaper recap; new roles from the spec; games that survive restarts online (free Render Key Value); an s&box version (deferred).
+- end-of-game newspaper recap; new roles from the spec; games that survive restarts online (free Render Key Value); an s&box version (deferred).
 
 ## Known limitations
 - All game and room state is in memory: restarting the server loses the game (decision #70). Server restart recovery is covered by unit tests only.
 - One game at a time per laptop (online mode runs many rooms in parallel).
 - Online (Render free, live at https://the-last-night.onrender.com, deployed by CI after `main` passes): state is in memory so a restart or the ~15 minute idle sleep ends games; Lily's pre-recorded clips are used there (no live Kokoro), so name lines are spoken without the name; abandoned rooms linger until the 2 hour idle expiry; the host link controls the room for anyone who has it.
-- Timing side channel: the Mafia turn ends 10 s after every living Mafia confirms (decision #84), so a quick agreement is visible; Doctor and Detective always run their full 30 s (decision #29).
+- Timing side channel: the Mafia turn ends 10 s after every living Mafia confirms (decision #84), so a quick agreement is visible; Doctor and Detective always run their full (equal) length, 30 s unless the host changed it (decisions #29, #99).
 - Phone countdowns trust the phone clock.
 - Esc/A are not announced to screen readers; ambient audio keeps playing while paused (only cue timing freezes); scene changes pass through black.
 - The server runs through `tsx` (no compiled server) so start-up takes a couple of seconds.

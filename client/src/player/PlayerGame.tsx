@@ -97,7 +97,7 @@ function Screen({ screen, pub, priv, actions }: { screen: ReturnType<typeof pick
   const selfId = priv.playerId;
   switch (screen) {
     case 'reveal':
-      return <RoleReveal role={priv.role} />;
+      return <RoleReveal role={priv.role} settings={pub.settings} />;
     case 'mafia':
       return (
         <TurnCue>

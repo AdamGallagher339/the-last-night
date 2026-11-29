@@ -3,7 +3,7 @@
 ## Summary
 Phone-only (`client/src/player/*`, no server or shared changes): identical vibration on phase changes, a silent turn cue on the acting phone, a screen wake lock during games, and small accessibility and feedback polish. Governing rule (decision #39): anything another person can see, hear or feel must be identical for every living player.
 
-## Decisions (logged as #99)
+## Decisions (logged as #101)
 - **Vibration**: one hook, `usePhaseVibration(phase, alive, enabled)`. It takes no role and no `canAct`, so it cannot differ by role. It fires `navigator.vibrate(PHASE_PULSE)` (one constant, 70 ms) when `phase` changes to a play phase (nightfall, mafia, doctor, detective, resolution excluded, morning, discussion, voting, runoff, elimination), for living players only. It does not fire on first mount (a reload or reconnect is not a phase change), is feature-detected (iOS Safari has no `vibrate`: skipped silently), and is skipped when the toggle is off.
 - **Toggle** "Vibrate on phase changes": default on, saved in `localStorage` (try/catch). Shown only when `navigator.vibrate` exists, so an unsupported phone shows nothing. It sits with "My role" and is the same on every phone.
 - **Turn cue**: `TurnCue` wraps the Mafia, Doctor and Detective (while it can act) panels only: a gold border pulse and a "Your turn" header. The wrapper exists only on the acting phone's own screen. `SleepScreen` is unchanged, so it stays byte-identical. No sound.

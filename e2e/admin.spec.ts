@@ -49,6 +49,28 @@ test.describe.serial('host administration', () => {
       }
       expect(overlaps(await box(host, 'enable-sound'), await box(host, 'connection')), `sound vs status at ${size.width}`).toBe(false);
     }
+
+    // Game settings (P2.1), at every TV size: the rules line and its button clear Difficulty, Start, the hint and the tray and stay inside
+    // the frame; the overlay fits and never touches the tray. (Opening it enables sound, so it runs after the sound checks above.)
+    for (const size of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 3840, height: 2160 }]) {
+      await host.setViewportSize(size);
+      const bar = await box(host, 'settings-bar');
+      for (const id of ['difficulty', 'start', 'min-hint', 'host-tray', 'connection']) {
+        expect(overlaps(bar, await box(host, id)), `settings bar vs ${id} at ${size.width}`).toBe(false);
+      }
+      expect(bar.x + bar.width, `settings bar inside at ${size.width}`).toBeLessThanOrEqual(size.width);
+      expect(bar.y + bar.height, `settings bar inside at ${size.width}`).toBeLessThanOrEqual(size.height);
+      expect(await host.evaluate(() => document.documentElement.scrollHeight > innerHeight || document.documentElement.scrollWidth > innerWidth)).toBe(false);
+      await host.getByTestId('settings-open').click();
+      const panel = await box(host, 'settings-panel');
+      expect(panel.y, `panel top at ${size.width}`).toBeGreaterThanOrEqual(0);
+      expect(panel.y + panel.height, `panel bottom at ${size.width}`).toBeLessThanOrEqual(size.height);
+      expect(panel.x + panel.width, `panel right at ${size.width}`).toBeLessThanOrEqual(size.width);
+      expect(overlaps(panel, await box(host, 'host-tray')), `panel vs tray at ${size.width}`).toBe(false);
+      await expect(host.getByTestId('settings-close')).toBeVisible();
+      await host.getByTestId('settings-close').click();
+      await expect(host.getByTestId('settings-panel')).toHaveCount(0);
+    }
     await host.setViewportSize({ width: 1920, height: 1080 });
   });
 

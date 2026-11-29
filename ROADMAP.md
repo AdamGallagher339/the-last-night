@@ -19,8 +19,8 @@ Plan and file ownership: `docs/agents/graphs/phase2.md`.
 
 | # | Feature | Status |
 |---|---------|--------|
-| P2.1 | Lobby game settings (timers, Mafia count) | in progress |
-| P2.2 | Ghost chat for dead players | in progress |
-| P2.3 | End-of-game Blackwood Gazette recap | pending |
-| P2.4 | Phone polish (vibration, turn cue, wake lock) | pending |
-| P2.5 | Online games survive restarts | pending |
+| P2.1 | Lobby game settings (timers, Mafia count) | PR #24 (resolving conflicts) |
+| P2.2 | Ghost chat for dead players | done (#23) |
+| P2.3 | End-of-game Blackwood Gazette recap | in progress |
+| P2.4 | Phone polish (vibration, turn cue, wake lock) | in progress |
+| P2.5 | Online games survive restarts | in progress |

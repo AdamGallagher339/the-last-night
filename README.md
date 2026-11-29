@@ -38,7 +38,9 @@ A cinematic Mafia party game for 5–20 players. The TV tells the story; every p
 
 **Normal or Difficult.** The host picks the mode in the lobby. In **Normal** the Detective learns "MAFIA" or "NOT MAFIA". In **Difficult** they get a clue instead, such as "was not alone" or "was not home".
 
-**Timings.** Mafia have 60 seconds to decide, and their turn ends 10 seconds after they all confirm. The Doctor and Detective each get 30 seconds. Discussion lasts 3 minutes. Voting lasts 60 seconds; a tie goes to a runoff, and a second tie eliminates nobody.
+**Timings and game settings.** Out of the box the Mafia have 60 seconds to decide, and their turn ends 10 seconds after they all confirm. The Doctor and Detective each get 30 seconds (always the same length, so the screen never shows who is alive). Discussion lasts 3 minutes. Voting lasts 60 seconds; a tie goes to a runoff, and a second tie eliminates nobody.
+
+The host can change these in the lobby with **Game settings** (next to Difficulty): Mafia turn 30-120 s, Doctor and Detective 15-60 s, discussion 1-10 minutes, voting and runoff 30-120 s, and the number of Mafia (**Auto** is one for every four guests, or a fixed number that is always kept below half the table). There are three presets (**Quick game**, **Standard**, **Long nights**) and a reset. The chosen rules are shown on the lobby, and each phone's role card tells its player how long their turns are. Settings are fixed once the game starts and come back unchanged when the same group plays again.
 
 ## Gallery
 
