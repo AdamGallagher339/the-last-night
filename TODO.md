@@ -19,18 +19,28 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - [ ] A player removed by the host mid-game is sent to the join screen (their session is forgotten, as before), so a removed phone is not kept as a ghost; only the view is (tested).
 - [ ] Try it with real phones: does the ghost screen scroll comfortably with the keyboard open?
 
-## Blackwood Gazette (P2.3)
-- [x] `history` log, `summary.history`, `buildGazette`, TV newspaper + phone recap, privacy tests, e2e `qa-gazette.spec.ts`.
-- [ ] Look at the TV Gazette on the real TV: font size, the slow drift speed (`SCROLL_PX_PER_SEC`) and a 20-player, many-night game.
-- [ ] Nobody reads the Gazette aloud (no new Lily clips); ask the owner if wanted.
-
 ## P2.1 Lobby game settings
 - [x] `GameSettings` (shared, validated and clamped), `host:setSettings` (host, lobby only), per-room settings online, engine and Mafia count read them, TV "Game settings" overlay with presets, rules shown in the lobby, timers on the phones' role card.
 - [ ] Phones' lobby does not show the chosen rules (only the TV and the role card do); add a line to `PlayerLobby` if the owner wants it.
 - [ ] Look at the settings overlay on the real TV (1920x1080 is tested by layout only, not by eye).
 
+## Phone polish (P2.4)
+- [x] Uniform vibration on phase changes (living phones, one pattern, toggle), silent turn cue on the acting phone, screen wake lock, hold-to-peek, confirm toasts, "Reconnecting…" banner; tests in `client/src/player/feel/` and `e2e/qa-feel.spec.ts`.
+- [ ] Feel it on real phones: is the 70 ms pulse noticeable but not annoying? Does the wake lock hold on iOS Safari 16.4+ and Android Chrome with the screen dimmed? (iOS cannot vibrate at all.)
+- [ ] Toasts are optimistic: shown when the action is sent, cleared if the server answers with an error.
+
+## Restart persistence (P2.5)
+- [x] `RoomStore` (memory + Redis), snapshots every second when changed, restore on boot with timers from `endsAt`, "The story resumes…" notice, store-down fallback, tests incl. a two-server restart.
+- [ ] **Owner:** create the free Key Value on Render and add `REDIS_URL` (README, "Games survive restarts"). Not verified against a real Render Key Value from here.
+- [ ] Phones that were mid-action when the server restarted must tap again (nothing is replayed); a phase whose timer ran out while the server was down advances immediately, without a grace period.
+
+## Blackwood Gazette (P2.3)
+- [x] `history` log, `summary.history` (also in persisted snapshots), `buildGazette`, TV newspaper + phone recap, privacy tests, e2e `qa-gazette.spec.ts`.
+- [ ] Look at the TV Gazette on the real TV: font size, the slow drift speed (`SCROLL_PX_PER_SEC`) and a 20-player, many-night game.
+- [ ] Nobody reads the Gazette aloud (no new Lily clips); ask the owner if wanted.
+
 ## Optional ideas (owner's call)
-- new roles from the spec; games that survive restarts online (free Render Key Value); uniform phone vibration on phase changes; an s&box version (deferred).
+- new roles from the spec; games that survive restarts online (free Render Key Value); an s&box version (deferred).
 
 ## Known limitations
 - All game and room state is in memory: restarting the server loses the game (decision #70). Server restart recovery is covered by unit tests only.

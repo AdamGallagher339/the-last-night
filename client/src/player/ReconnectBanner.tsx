@@ -1,7 +1,7 @@
 import type { SocketState } from '../hooks/useSocket';
 
 /** Shown across the top whenever the socket has dropped; the lobby hook resumes the session on reconnect. */
-export function ReconnectBanner({ status, message = 'Connection lost. Finding your way back…', tv = false }: { status: SocketState['status']; message?: string; tv?: boolean }) {
+export function ReconnectBanner({ status, message = 'Reconnecting… your seat is saved.', tv = false }: { status: SocketState['status']; message?: string; tv?: boolean }) {
   if (status !== 'disconnected') return null;
   return (
     <div

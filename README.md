@@ -73,6 +73,7 @@ The host can change these in the lobby with **Game settings** (next to Difficult
 - **Lily, a pre-recorded 1920s narrator.** Her lines ship with the game, so she speaks offline and on the online site too.
 - **Private phone roles.** Each phone shows only its player's secrets. "My role" brings them back at any time, and the Detective's casebook keeps every result.
 - **Server-authoritative secrecy.** The server decides everything. The TV never receives roles, Mafia chat, or private results before the game ends, and a privacy test plays full games to check this.
+- **Phone polish.** Every living phone buzzes the same short pulse at each phase change (nightfall, each night turn, morning, discussion, voting, results), so a buzz never reveals whose turn it is; switch it off with "Vibrate on phase changes" (hidden on iPhones, whose Safari cannot vibrate). The phone whose turn it is gets a quiet gold glow and "Your turn"; everyone else keeps the identical "Close your eyes" screen, and phones make no sound. The screen stays awake during a game where the browser allows it, "My role" also works as press-and-hold to peek, and each action shows a short confirmation on that phone only.
 - **The Blackwood Gazette.** After the ending, the TV prints a newspaper recap ("The Blackwood Gazette - Final Edition", a headline for the winner, one item per night and day: who the Family came for, the Doctor's guard, the Detective's result, the vote) beside the final role list; it drifts slowly when long and "Return to lobby" stays on screen. Phones show the same recap in a compact scrollable box. Nothing of it leaves the server before the game is over.
 - **Ghosts.** Dead players move to "From the other side": they see everyone's role, watch the night as it happens (the Mafia's pick and chat, the Doctor's protection, the Detective's search) and chat with the other dead. The living and the TV never see any of it.
 - **Host admin menu** (press **A** or **Esc**): pause, restart phase, skip scene, advance, remove a player, end game, or restart.
@@ -85,7 +86,17 @@ The free site is at **[the-last-night.onrender.com](https://the-last-night.onren
 
 - **Each TV gets its own room**, so several groups can play at once. Each room gets a private host link. On the host screen, press the small **Room** button at the top right, then **Show** or **Copy host link** to open the same game on another screen. Treat the link like a password.
 - **It sleeps** after about 15 minutes without visitors. The first visit afterwards takes about a minute to wake it. Open `/host` a few minutes before guests arrive.
-- **A restart loses a game in progress.** Games live in memory, and Render restarts the service on redeploys and occasionally on its own.
+- **A restart loses a game in progress, unless you add the free store below.** Games live in memory, and Render restarts the service on redeploys and occasionally on its own.
+
+### Games survive restarts (optional)
+
+Add a free **Key Value** (Redis) store on Render and the server saves every lobby and running game to it about once a second. After a redeploy, a crash or a restart the TV and phones reconnect by themselves, the TV says "The story resumes…", and the night carries on where it stopped. A phase whose timer ran out while the server was down moves on straight away.
+
+1. In the Render dashboard press **New + → Key Value**, give it any name, choose the **Free** plan and the same region as the web service, and press **Create**.
+2. Open the new Key Value page and copy its **Internal Key Value URL** (it starts with `redis://`).
+3. Open the **the-last-night** web service → **Environment** → **Add Environment Variable**: name `REDIS_URL`, value the URL you copied. Save; Render redeploys.
+
+(Blueprint users can instead uncomment the two marked blocks in `render.yaml`.) Without `REDIS_URL` nothing changes: the game runs in memory exactly as before, and if the store ever goes down the game keeps running and simply stops saving. The free Key Value is small (25 MB, plenty for dozens of games) and Render may wipe it, so treat it as a safety net, not an archive. The store holds the game state (names and roles) but only **hashes** of the session and host links, never the links themselves. The laptop version never uses it.
 
 ### Host it yourself
 

@@ -21,3 +21,13 @@
 @media (prefers-reduced-motion: reduce) {
   .tln-breathe, .tln-fadein { animation: none; }
 }
+
+/* Turn cue: a soft gold border pulse, only ever on the acting player's own screen. */
+@keyframes tln-turn {
+  0%, 100% { box-shadow: 0 0 0 rgba(201, 162, 39, 0); }
+  50% { box-shadow: 0 0 18px rgba(201, 162, 39, 0.45); }
+}
+.tln-turn { animation: tln-turn 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .tln-turn { animation: none; }
+}

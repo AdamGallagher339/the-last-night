@@ -9,6 +9,7 @@ import {
 } from '@tln/shared';
 import { broadcastLobby, type LobbyHooks } from '../lobby/handlers';
 import { isRecord } from '../lobby/validate';
+import type { GameState } from '@tln/shared';
 import type { Room } from '../room/Room';
 import type { RoomManager } from '../room/RoomManager';
 import { hostChannel, playerChannel } from '../room/channels';
@@ -39,8 +40,7 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
   const clock = options.clock ?? systemClock;
   const games = new Map<string, GameService>();
 
-  manager.addOnStart((room) => {
-    const sink = {
+  const sinkFor = (room: Room) => ({
       publishPublic: (view: Parameters<ServerToClient['game:public']>[0]) => {
         host.to(hostChannel(room.code)).emit(EVENTS.gamePublic, view);
         player.to(channel(room)).emit(EVENTS.gamePublic, view);
@@ -53,7 +53,9 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
         const socketId = room.players.get(playerId)?.socketId;
         if (socketId) player.sockets.get(socketId)?.emit(EVENTS.gamePrivate, view);
       },
-    };
+  });
+
+  manager.addOnStart((room) => {
     games.set(
       room.code,
       new GameService({
@@ -62,7 +64,7 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
         settings: room.gameSettings,
         clock,
         rng: options.rng,
-        sink,
+        sink: sinkFor(room),
       }).start(),
     );
   });
@@ -130,6 +132,12 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
     const own = () => manager.get(String(socket.data.roomCode));
     const game = games.get(String(socket.data.roomCode));
     if (game) socket.emit(EVENTS.gamePublic, game.publicView());
+    const resumed = own();
+    if (game && resumed?.resumedNotice) {
+      // After a server restart: one public line for the TV, then it is forgotten.
+      resumed.resumedNotice = false;
+      socket.emit(EVENTS.gameNotice, { text: 'The story resumes…' });
+    }
 
     /** Back to the lobby with the same players. `onlyWhenOver` is the gentle path; restartGame works from any phase. */
     const closeGame = (onlyWhenOver: boolean) => {
@@ -186,7 +194,27 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
     },
   };
 
+  /** For the persistence layer: read a room's engine state and bring a saved game back after a restart. */
+  const access = {
+    state: (code: string): GameState | undefined => games.get(code)?.snapshot,
+    restore(room: Room, state: GameState): void {
+      games.get(room.code)?.dispose();
+      games.set(
+        room.code,
+        new GameService({
+          players: [],
+          difficulty: state.difficulty,
+          clock,
+          initialState: state,
+          sink: sinkFor(room),
+        }).start(),
+      );
+      room.resumedNotice = true;
+    },
+  };
+
   return {
+    games: access,
     lobbyHooks,
     dispose() {
       for (const g of games.values()) g.dispose();

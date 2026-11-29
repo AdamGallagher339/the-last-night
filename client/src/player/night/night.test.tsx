@@ -112,12 +112,14 @@ describe('night privacy', () => {
       unmount();
       return out;
     };
+    const mafia = html(priv('mafia', { teammates: [], mafia: { chat: [], picks: [], lockedTargetId: null, options: [], canAct: false } }));
     const civilian = html(priv('civilian'));
     const doctor = html(priv('doctor', { doctor: { protectingId: null, options: [], canAct: false } }));
     const detective = html(priv('detective', { detective: { casebook: [], result: null, options: [], canAct: false } }));
     expect(civilian).toContain('sleep-screen');
     expect(doctor).toBe(civilian);
     expect(detective).toBe(civilian);
+    expect(mafia).toBe(civilian); // a Mafia member whose turn it is not (e.g. during the Doctor phase) looks the same too
     expect(civilian).not.toMatch(/mafia|doctor|detective|civilian/i);
   });
 });
