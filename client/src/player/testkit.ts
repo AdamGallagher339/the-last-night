@@ -1,5 +1,5 @@
 /** Test fixtures for the phone UI: builders for the public/private views the server sends. */
-import { getRole, type GamePrivateView, type GamePublicView, type PublicPlayer, type RoleId } from '@tln/shared';
+import { DEFAULT_SETTINGS, getRole, type GamePrivateView, type GamePublicView, type PublicPlayer, type RoleId } from '@tln/shared';
 import { vi } from 'vitest';
 import type { PlayerActions } from '../hooks/usePlayerGame';
 
@@ -15,6 +15,7 @@ export const pub = (over: Partial<GamePublicView> = {}): GamePublicView => ({
   pausedAt: null,
   nightNumber: 1,
   difficulty: 'normal',
+  settings: DEFAULT_SETTINGS,
   players: players(),
   morning: null,
   voting: null,

@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS } from '@tln/shared';
 import { describe, expect, it, vi } from 'vitest';
 import { Room, type Player } from './Room';
 
@@ -144,6 +145,7 @@ describe('Room settings and views', () => {
       min: 5,
       max: 20,
       difficulty: 'normal',
+      settings: DEFAULT_SETTINGS,
       locked: false,
     });
   });

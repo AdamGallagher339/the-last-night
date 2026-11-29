@@ -1,4 +1,5 @@
-import { PHASE_SECONDS } from './config';
+import { phaseSeconds } from '../settings';
+import type { PHASE_SECONDS } from './config';
 import { fail, type EngineFail } from './actions';
 import { advance, isComplete } from './advance';
 import { updateLock } from './night';
@@ -63,7 +64,7 @@ export function restartPhase(state: GameState, now: number): AdminResult {
       s.ballots = {};
       break;
   }
-  s.endsAt = now + PHASE_SECONDS[s.phase as keyof typeof PHASE_SECONDS] * 1000;
+  s.endsAt = now + phaseSeconds(s.settings, s.phase as keyof typeof PHASE_SECONDS) * 1000;
   return { ok: true, state: keepFrozen(s, now) };
 }
 
