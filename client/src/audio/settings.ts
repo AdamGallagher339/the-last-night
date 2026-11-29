@@ -12,7 +12,7 @@ export interface AudioSettings {
 export const STORAGE_KEY = 'tln.audio.v1';
 
 /** Quiet by default: the party is in one room and the TV is usually close to people. */
-export const DEFAULT_SETTINGS: AudioSettings = { master: 0.7, music: 0.6, sfx: 0.8, muted: false, narrator: true, narratorVolume: 0.9 };
+export const DEFAULT_SETTINGS: AudioSettings = { master: 0.7, music: 0.3, sfx: 0.8, muted: false, narrator: true, narratorVolume: 0.9 };
 
 type ReadStore = Pick<Storage, 'getItem'>;
 type WriteStore = Pick<Storage, 'setItem'>;

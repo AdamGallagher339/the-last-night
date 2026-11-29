@@ -16,7 +16,8 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "e2e": "playwright test",
-    "narration:render": "tsx scripts/render-narration.mjs"
+    "narration:render": "tsx scripts/render-narration.mjs",
+    "music:build": "node scripts/build-music.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0",

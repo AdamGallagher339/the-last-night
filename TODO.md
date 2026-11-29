@@ -9,6 +9,11 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - Windows firewall / macOS firewall prompts on a clean machine: the steps are documented in the README, not exercised.
 - `start.bat` was run from a fresh clone on Windows; `start.command` / `start.sh` were only syntax-checked and not run on macOS.
 
+## Music (original waltzes)
+- [x] Five original waltzes (lobby, day, night, Mafia win, Town win), `npm run music:build`, crossfade/loop/fallback, "Now playing" credit, licence and manifest tests.
+- [ ] **Listen on real speakers:** the owner liked Midnight on Mulberry Street and The Long Table; the three newer pieces (lobby, day, Town win) are untested by ear. Knobs: `scripts/music/pieces.mjs` (score, tempo, levels).
+- [ ] Safari/iOS decoding of the MP3 loops was not tried; Chrome/Edge are the target for the TV.
+
 ## Known limitations
 - All game and room state is in memory: restarting the server loses the game (decision #70). Server restart recovery is covered by unit tests only.
 - One game at a time per laptop (online mode runs many rooms in parallel).

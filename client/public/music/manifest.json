@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "tracks": [
+    {
+      "id": "waltz-night",
+      "file": "waltz-night.mp3",
+      "title": "Midnight on Mulberry Street",
+      "performer": "The Last Night house band (original, synthesised)",
+      "year": 2026,
+      "kind": "original",
+      "moods": [
+        "night"
+      ],
+      "composers": [
+        {
+          "name": "Original composition for The Last Night",
+          "died": null
+        }
+      ],
+      "source": "https://github.com/AdamGallagher339/the-last-night/blob/main/scripts/music/pieces.mjs",
+      "licence": "Original work for this project (no third-party material); score in scripts/music/pieces.mjs",
+      "reasoning": "Written and rendered from code for this game (mandolin, accordion, bass and strings built from sine partials in scripts/music/dsp.mjs). No sample, recording or melody of any other work is used or quoted.",
+      "loopStart": 0.0501,
+      "loopEnd": 80.0501
+    },
+    {
+      "id": "waltz-serenade",
+      "file": "waltz-serenade.mp3",
+      "title": "Lamplight Serenade",
+      "performer": "The Last Night house band (original, synthesised)",
+      "year": 2026,
+      "kind": "original",
+      "moods": [
+        "night"
+      ],
+      "composers": [
+        {
+          "name": "Original composition for The Last Night",
+          "died": null
+        }
+      ],
+      "source": "https://github.com/AdamGallagher339/the-last-night/blob/main/scripts/music/pieces.mjs",
+      "licence": "Original work for this project (no third-party material); score in scripts/music/pieces.mjs",
+      "reasoning": "Written and rendered from code for this game (mandolin, accordion, bass and strings built from sine partials in scripts/music/dsp.mjs). No sample, recording or melody of any other work is used or quoted.",
+      "loopStart": 0.0501,
+      "loopEnd": 83.126
+    },
+    {
+      "id": "waltz-mafia",
+      "file": "waltz-mafia.mp3",
+      "title": "The Long Table",
+      "performer": "The Last Night house band (original, synthesised)",
+      "year": 2026,
+      "kind": "original",
+      "moods": [
+        "mafia"
+      ],
+      "composers": [
+        {
+          "name": "Original composition for The Last Night",
+          "died": null
+        }
+      ],
+      "source": "https://github.com/AdamGallagher339/the-last-night/blob/main/scripts/music/pieces.mjs",
+      "licence": "Original work for this project (no third-party material); score in scripts/music/pieces.mjs",
+      "reasoning": "Written and rendered from code for this game (mandolin, accordion, bass and strings built from sine partials in scripts/music/dsp.mjs). No sample, recording or melody of any other work is used or quoted.",
+      "loopStart": 0.0501,
+      "loopEnd": 90.0517
+    },
+    {
+      "id": "waltz-lobby",
+      "file": "waltz-lobby.mp3",
+      "title": "Back Room Lamplight",
+      "performer": "The Last Night house band (original, synthesised)",
+      "year": 2026,
+      "kind": "original",
+      "moods": [
+        "lobby"
+      ],
+      "composers": [
+        {
+          "name": "Original composition for The Last Night",
+          "died": null
+        }
+      ],
+      "source": "https://github.com/AdamGallagher339/the-last-night/blob/main/scripts/music/pieces.mjs",
+      "licence": "Original work for this project (no third-party material); score in scripts/music/pieces.mjs",
+      "reasoning": "Written and rendered from code for this game (mandolin, accordion, bass and strings built from sine partials in scripts/music/dsp.mjs). No sample, recording or melody of any other work is used or quoted.",
+      "loopStart": 0.0501,
+      "loopEnd": 74.5317
+    },
+    {
+      "id": "waltz-day",
+      "file": "waltz-day.mp3",
+      "title": "Morning Edition",
+      "performer": "The Last Night house band (original, synthesised)",
+      "year": 2026,
+      "kind": "original",
+      "moods": [
+        "day"
+      ],
+      "composers": [
+        {
+          "name": "Original composition for The Last Night",
+          "died": null
+        }
+      ],
+      "source": "https://github.com/AdamGallagher339/the-last-night/blob/main/scripts/music/pieces.mjs",
+      "licence": "Original work for this project (no third-party material); score in scripts/music/pieces.mjs",
+      "reasoning": "Written and rendered from code for this game (mandolin, accordion, bass and strings built from sine partials in scripts/music/dsp.mjs). No sample, recording or melody of any other work is used or quoted.",
+      "loopStart": 0.0501,
+      "loopEnd": 69.7285
+    },
+    {
+      "id": "waltz-town",
+      "file": "waltz-town.mp3",
+      "title": "Dawn Over the Docks",
+      "performer": "The Last Night house band (original, synthesised)",
+      "year": 2026,
+      "kind": "original",
+      "moods": [
+        "town"
+      ],
+      "composers": [
+        {
+          "name": "Original composition for The Last Night",
+          "died": null
+        }
+      ],
+      "source": "https://github.com/AdamGallagher339/the-last-night/blob/main/scripts/music/pieces.mjs",
+      "licence": "Original work for this project (no third-party material); score in scripts/music/pieces.mjs",
+      "reasoning": "Written and rendered from code for this game (mandolin, accordion, bass and strings built from sine partials in scripts/music/dsp.mjs). No sample, recording or melody of any other work is used or quoted.",
+      "loopStart": 0.0501,
+      "loopEnd": 87.3209
+    }
+  ]
+}
