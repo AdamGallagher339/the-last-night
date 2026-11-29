@@ -17,7 +17,7 @@ export function DeadScreen({ pub }: { pub: GamePublicView }) {
 function PublicEvents({ pub }: { pub: GamePublicView }) {
   switch (pub.phase) {
     case 'morning':
-      return <MorningScreen morning={pub.morning} players={pub.players} endsAt={pub.endsAt} />;
+      return <MorningScreen endsAt={pub.endsAt} />;
     case 'discussion':
       return <DiscussionScreen endsAt={pub.endsAt} spectator />;
     case 'voting':

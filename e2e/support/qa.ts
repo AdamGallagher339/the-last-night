@@ -118,14 +118,14 @@ export async function pick(page: Page, id: string): Promise<void> {
   await page.getByTestId(`option-${id}`).click();
 }
 
-/** Each living Mafia picks `targetId` and confirms. Agreement locks the kill and ends the phase early. */
+/** Each living Mafia picks `targetId` and confirms. Agreement locks the kill and cuts the clock to 10 s (decision #84). */
 export async function mafiaKill(qa: Qa, targetId: string): Promise<void> {
   for (const m of living(qa).filter((x) => x.role === 'mafia')) {
     await m.page.getByTestId('mafia-panel').waitFor();
     await pick(m.page, targetId);
     await m.page.getByTestId('confirm').click();
   }
-  await expect.poll(qa.phase, { timeout: 10_000 }).not.toBe('mafia'); // the lock ends the phase; never race the host advance
+  await expect.poll(qa.phase, { timeout: 30_000 }).not.toBe('mafia'); // the lock ends the phase 10 s later; never race the host advance
 }
 
 /** Advances to the next night's Mafia phase: through morning, day, an empty vote, and the elimination. */

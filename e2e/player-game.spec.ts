@@ -61,14 +61,15 @@ test('player game: reveal, night panels, sleep-screen privacy, morning, discussi
     expect(new Set(boxes.map((b) => `${b!.width}x${b!.height}`)).size).toBe(1);
     expect(await noHorizontalScroll(sleepers[0]!)).toBe(true);
 
-    // The Mafia pick a victim and confirm; the phase ends early.
+    // The Mafia pick a victim and confirm; the clock is cut to 10 s.
     await mafia.getByTestId('chat-input').fill('Not tonight, boys. Tonight.');
     await mafia.getByTestId('send').click();
     await expect(mafia.getByTestId('mafia-chat')).toContainText('Not tonight');
     await mafia.locator('[data-testid^="option-"]').first().click();
     await mafia.getByTestId('confirm').click();
-    // A lone Mafia's confirm locks the kill and ends the phase at once, so the panel is replaced by the sleep screen.
-    await expect(mafia.getByTestId('mafia-panel')).toBeHidden();
+    // A lone Mafia's confirm locks the kill: the panel shows the agreed deed, then the phase ends 10 s later.
+    await expect(mafia.getByTestId('locked')).toContainText('The deed is agreed');
+    await expect(mafia.getByTestId('mafia-panel')).toBeHidden({ timeout: 15_000 });
 
     // Doctor phase, then Detective phase: each acting role gets its own panel.
     const doctor = await firstWith(phones, (p) => p.getByTestId('doctor-panel'));
@@ -83,7 +84,7 @@ test('player game: reveal, night panels, sleep-screen privacy, morning, discussi
     const hostJson = JSON.stringify(host.publicViews);
     expect(hostJson).not.toMatch(/"role"|"summary":\{|detective-result|lockedTarget|"picks"/);
 
-    // Morning: the outcome is public text on every living phone; a victim sees the dead screen.
+    // Morning: the TV announces the outcome; living phones only say "Look to the screen"; a victim sees the dead screen.
     await firstWith(phones, (p) => p.getByTestId('morning'));
     const dead = phones.filter(() => true);
     await expect

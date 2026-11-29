@@ -45,7 +45,8 @@ describe('full game over sockets', () => {
     await mafia.act('mafia:pick', { targetId: victim.playerId });
     expect((await mafia.reject('mafia:pick', { targetId: mafia.playerId })).code).toBe('bad-target');
     await mafia.act('mafia:confirm');
-    expect(h.host.publicView.phase).toBe('doctor'); // locked → ends early
+    expect(h.host.publicView.phase).toBe('mafia'); // locked → clock cut to 10 s, not ended
+    await h.advanceTo('doctor');
 
     await h.advanceTo('detective');
     await detective.act('detective:investigate', { targetId: mafia.playerId });

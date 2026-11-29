@@ -32,7 +32,8 @@ test('8 players, Normal: mafia chat, disagreement → no kill, unanimity → kil
     await detective.page.getByTestId('investigate').click();
     await expect(detective.page.getByTestId('detective-result')).toContainText('MAFIA');
     await goTo(qa, 'morning');
-    for (const m of qa.members) await expect(m.page.getByTestId('morning')).toContainText('The night passed quietly');
+    expect(qa.view().morning).toEqual({ kind: 'quiet' }); // the TV announces it…
+    for (const m of qa.members) await expect(m.page.getByTestId('morning')).toContainText('Look to the screen'); // …phones never do
 
     // Night 2: Mafia agree on a civilian, the Doctor protects someone else → the civilian dies.
     await nextNight(qa);
@@ -46,7 +47,8 @@ test('8 players, Normal: mafia chat, disagreement → no kill, unanimity → kil
     await expect(detective.page.getByTestId('detective-result')).toContainText('NOT MAFIA');
     await goTo(qa, 'morning');
     await expect(victim.page.getByTestId('dead-screen')).toBeVisible();
-    await expect(doctor.page.getByTestId('morning')).toContainText('was found dead');
+    expect(qa.view().morning).toEqual({ kind: 'killed', playerId: victim.id });
+    await expect(doctor.page.getByTestId('morning')).not.toContainText(victim.name);
 
     // Casebook: both nights, only on the Detective's phone, only after tapping My role.
     await expect(detective.page.getByTestId('casebook')).toHaveCount(0);
@@ -66,7 +68,8 @@ test('8 players, Normal: mafia chat, disagreement → no kill, unanimity → kil
     await goTo(qa, 'doctor');
     await protect(doctor.page, civs[1]!.id);
     await goTo(qa, 'morning');
-    await expect(civs[1]!.page.getByTestId('morning')).toContainText('everyone woke up alive');
+    expect(qa.view().morning).toEqual({ kind: 'saved' });
+    await expect(civs[1]!.page.getByTestId('morning')).toContainText('Look to the screen');
   } finally {
     await qa.stop();
   }
@@ -105,7 +108,7 @@ test('Difficult: every clue condition and the priority overlap through the Detec
     await protect(doctor.page, doctor.id);
     await expect(await investigate(doctor.id)).toContainText(`${doctor.name} was not alone`);
     await goTo(qa, 'morning');
-    await expect(doctor.page.getByTestId('morning')).toContainText('everyone woke up alive');
+    expect(qa.view().morning).toEqual({ kind: 'saved' });
     // The whole game's results stay in the Detective's casebook (4 nights).
     await detective.page.getByRole('button', { name: /my role/i }).click();
     await expect(detective.page.getByTestId('casebook-entry')).toHaveCount(4);
