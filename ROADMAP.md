@@ -26,3 +26,15 @@ Plan and file ownership: `docs/agents/graphs/phase2.md`.
 | P2.5 | Online games survive restarts | done (#26; optional Redis store, off until enabled in Render) |
 
 Phase 2 verified together on 2026-11-29: typecheck, all unit suites and 39/39 e2e on the combined main.
+
+## Phase 3 — more game
+
+| # | Feature | Status |
+|---|---------|--------|
+| P3.1 | Optional roles: Bodyguard, Mayor, Jester | done (#29) |
+| P3.2 | Play again + evening scoreboard | done (#28) |
+| P3.3 | 1920s character portraits for players | in progress |
+| P3.4 | Death-scene variety (several murder cinematics, saved/quiet variants) | in progress |
+| P3.5 | How-to-play: TV attract loop in the lobby + phone rules sheet | in progress |
+
+File ownership: P3.3 owns the join flow, lobby player lists and `PlayerChip`; P3.4 owns `client/src/host/DeathCinematic.tsx`, `client/src/host/scenes/Murder.tsx` and new art under `client/src/host/art/`; P3.5 owns new `client/src/host/howto/*` and `client/src/player/howto/*`, adding only a button to the lobbies.
