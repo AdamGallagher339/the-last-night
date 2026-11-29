@@ -95,3 +95,40 @@ describe('AudioControls narrator', () => {
     expect(screen.queryByTestId('narrator-loading')).toBeNull();
   });
 });
+
+describe('AudioControls now playing', () => {
+  const record = {
+    id: 'r', file: 'r.mp3', title: 'Avalon', performer: "Art Hickman's Orchestra", year: 1920, kind: 'record' as const, moods: ['lobby' as const],
+    composers: [{ name: 'Vincent Rose', died: 1944 }], source: 'https://example.org', licence: 'PD', reasoning: 'x'.repeat(40), loopStart: 0, loopEnd: 60,
+  };
+  function musicEngine() {
+    const ctx = Object.assign(fakeContext(), {
+      createBufferSource: () => ({ connect: vi.fn(), disconnect: vi.fn(), start: vi.fn(), stop: vi.fn(), loop: false, loopStart: 0, loopEnd: 0, buffer: null }),
+      decodeAudioData: vi.fn(async () => ({ duration: 60 })),
+    });
+    const music = { load: async () => ({ meta: record, data: new ArrayBuffer(4) }), fail: vi.fn() };
+    return { ctx, engine: new AudioEngine({ createContext: () => ctx as never, voices, storage: null, music }) };
+  }
+
+  it('credits the playing record in the sound panel only: title, performer and year', async () => {
+    const { engine } = musicEngine();
+    render(<AudioControls engine={engine} />);
+    await act(async () => {
+      await engine.enable();
+      engine.play({ bed: null, music: 'lobby' });
+    });
+    expect(screen.queryByTestId('now-playing')).toBeNull(); // nothing on screen until the panel is open
+    await act(async () => void fireEvent.click(screen.getByTestId('audio-toggle')));
+    const line = screen.getByTestId('now-playing');
+    expect(line).toHaveTextContent("Avalon");
+    expect(line).toHaveTextContent("Art Hickman's Orchestra");
+    expect(line).toHaveTextContent('1920');
+  });
+
+  it('shows no credit line while only synth sound (or nothing) is playing', async () => {
+    const { engine } = musicEngine();
+    render(<AudioControls engine={engine} />);
+    await act(async () => void fireEvent.click(screen.getByTestId('audio-toggle')));
+    expect(screen.queryByTestId('now-playing')).toBeNull();
+  });
+});

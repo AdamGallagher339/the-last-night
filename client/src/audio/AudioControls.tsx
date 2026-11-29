@@ -8,7 +8,8 @@ function useEngine(engine: AudioEngine) {
   const subscribe = useCallback((cb: () => void) => engine.subscribe(cb), [engine]);
   const settings = useSyncExternalStore(subscribe, () => engine.settings);
   const state = useSyncExternalStore(subscribe, () => engine.state);
-  return { settings, state };
+  const nowPlaying = useSyncExternalStore(subscribe, () => engine.nowPlaying);
+  return { settings, state, nowPlaying };
 }
 
 const SLIDERS: Array<{ key: 'master' | 'music' | 'sfx'; label: string }> = [
@@ -28,7 +29,7 @@ function isTyping(target: EventTarget | null): boolean {
  * opens master / music / effects sliders and mute, and listens for the M key.
  */
 export function AudioControls({ engine, narrator }: { engine: AudioEngine; narrator?: Narrator }) {
-  const { settings, state } = useEngine(engine);
+  const { settings, state, nowPlaying } = useEngine(engine);
   const [open, setOpen] = useState(false);
   const [kokoro, setKokoro] = useState(() => narrator?.kokoroStatus() ?? 'unavailable');
   useEffect(() => {
@@ -103,6 +104,11 @@ export function AudioControls({ engine, narrator }: { engine: AudioEngine; narra
                 </>
               )}
             </>
+          )}
+          {nowPlaying && (
+            <p data-testid="now-playing" className="text-[max(12px,0.95vw)] italic leading-snug text-cream/60">
+              Now playing: {nowPlaying.title} &mdash; {nowPlaying.performer}, {nowPlaying.year}
+            </p>
           )}
           <button
             type="button"

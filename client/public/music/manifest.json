@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "tracks": [
+    {
+      "id": "avalon-hickman-1920",
+      "file": "avalon-hickman-1920.mp3",
+      "title": "Avalon",
+      "performer": "Art Hickman's Orchestra",
+      "year": 1920,
+      "kind": "record",
+      "moods": [
+        "lobby"
+      ],
+      "composers": [
+        {
+          "name": "Vincent Rose",
+          "died": 1944
+        },
+        {
+          "name": "Al Jolson",
+          "died": 1950
+        },
+        {
+          "name": "B. G. DeSylva",
+          "died": 1950
+        },
+        {
+          "name": "Giacomo Puccini (borrowed melody)",
+          "died": 1924
+        }
+      ],
+      "source": "https://commons.wikimedia.org/wiki/File:Art_Hickman%27s_Orchestra_-_Avalon_(1920).wav",
+      "licence": "Public domain (Wikimedia Commons: PD-US-record-expired)",
+      "reasoning": "Columbia A3322, released December 1920: a US sound recording published before 1923 entered the US public domain on 1 January 2022, and a 1920 record is far outside the 70-year recording term in the UK/EU. Composers and lyricists all died before 1956 (latest 1950), so the song is public domain life+70 as well.",
+      "loopStart": 0.0501,
+      "loopEnd": 93.7472
+    },
+    {
+      "id": "japanese-sandman-hickman-1920",
+      "file": "japanese-sandman-hickman-1920.mp3",
+      "title": "The Japanese Sandman",
+      "performer": "Art Hickman's Orchestra",
+      "year": 1920,
+      "kind": "record",
+      "moods": [
+        "lobby"
+      ],
+      "composers": [
+        {
+          "name": "Richard A. Whiting",
+          "died": 1938
+        },
+        {
+          "name": "Raymond B. Egan",
+          "died": 1952
+        }
+      ],
+      "source": "https://commons.wikimedia.org/wiki/File:%22The_Japanese_Sandman%22_(Hickman_1920).oga",
+      "licence": "Public domain (Wikimedia Commons: PD-old-auto-record-expired, deathyear 1952)",
+      "reasoning": "Columbia A3322, recorded 30 September 1920: a pre-1923 US recording (public domain since 2022) and over 70 years old for UK/EU. Music by Richard A. Whiting (d. 1938), lyrics by Raymond B. Egan (d. 1952): both died before 1956, so the song is public domain life+70 (Egan's term ended 2022).",
+      "loopStart": 0.0501,
+      "loopEnd": 85.466
+    },
+    {
+      "id": "charleston-golden-gate-1925",
+      "file": "charleston-golden-gate-1925.mp3",
+      "title": "The Charleston",
+      "performer": "Golden Gate Orchestra (California Ramblers)",
+      "year": 1925,
+      "kind": "record",
+      "moods": [
+        "day"
+      ],
+      "composers": [
+        {
+          "name": "James P. Johnson",
+          "died": 1955
+        },
+        {
+          "name": "Cecil Mack",
+          "died": 1944
+        }
+      ],
+      "source": "https://commons.wikimedia.org/wiki/File:Charleston_(1925)_-_Edison_51542-R.ogg",
+      "licence": "Public domain (Wikimedia Commons: PD-old-auto-record-expired, deathyear 1955)",
+      "reasoning": "Edison 51542-R, recorded 2 April 1925 (source: Internet Archive item edison-51542_01_10292). A US recording published in 1925 entered the public domain on 1 January 2026; UK/EU recording term (70 years) expired in 1995. Music by James P. Johnson (d. 17 November 1955) and lyrics by Cecil Mack (d. 1944): both died before 1956, so life+70 ended on 31 December 2025.",
+      "loopStart": 0.0501,
+      "loopEnd": 93.4678
+    },
+    {
+      "id": "somebody-loves-me-whiteman-1924",
+      "file": "somebody-loves-me-whiteman-1924.mp3",
+      "title": "Somebody Loves Me",
+      "performer": "Paul Whiteman and His Orchestra",
+      "year": 1924,
+      "kind": "record",
+      "moods": [
+        "day"
+      ],
+      "composers": [
+        {
+          "name": "George Gershwin",
+          "died": 1937
+        },
+        {
+          "name": "Ballard MacDonald",
+          "died": 1935
+        },
+        {
+          "name": "B. G. DeSylva",
+          "died": 1950
+        }
+      ],
+      "source": "https://commons.wikimedia.org/wiki/File:Somebody_Loves_Me-Victor_19414-Paul_Whiteman_Orchestra.mp3",
+      "licence": "Public domain (Wikimedia Commons: PD-US-record-expired)",
+      "reasoning": "Victor 19414, 1924 (matrix B-30380, Discography of American Historical Recordings, UC Santa Barbara). A US recording published in 1924 entered the US public domain on 1 January 2025; the UK/EU recording term expired in 1994. Gershwin (d. 1937), MacDonald (d. 1935) and DeSylva (d. 1950) all died before 1956, so the song is public domain life+70.",
+      "loopStart": 0.0501,
+      "loopEnd": 88.968
+    },
+    {
+      "id": "waltz-night",
+      "file": "waltz-night.mp3",
+      "title": "Midnight on Mulberry Street",
+      "performer": "The Last Night house band (original, synthesised)",
+      "year": 2026,
+      "kind": "original",
+      "moods": [
+        "night"
+      ],
+      "composers": [
+        {
+          "name": "Original composition for The Last Night",
+          "died": null
+        }
+      ],
+      "source": "https://github.com/AdamGallagher339/the-last-night/blob/main/scripts/music/pieces.mjs",
+      "licence": "Original work for this project (no third-party material); score in scripts/music/pieces.mjs",
+      "reasoning": "Written and rendered from code for this game (mandolin, accordion, bass and strings built from sine partials in scripts/music/dsp.mjs). No sample, recording or melody of any other work is used or quoted.",
+      "loopStart": 0.0501,
+      "loopEnd": 80.0501
+    },
+    {
+      "id": "waltz-mafia",
+      "file": "waltz-mafia.mp3",
+      "title": "The Long Table",
+      "performer": "The Last Night house band (original, synthesised)",
+      "year": 2026,
+      "kind": "original",
+      "moods": [
+        "mafia"
+      ],
+      "composers": [
+        {
+          "name": "Original composition for The Last Night",
+          "died": null
+        }
+      ],
+      "source": "https://github.com/AdamGallagher339/the-last-night/blob/main/scripts/music/pieces.mjs",
+      "licence": "Original work for this project (no third-party material); score in scripts/music/pieces.mjs",
+      "reasoning": "Written and rendered from code for this game (mandolin, accordion, bass and strings built from sine partials in scripts/music/dsp.mjs). No sample, recording or melody of any other work is used or quoted.",
+      "loopStart": 0.0501,
+      "loopEnd": 90.0517
+    },
+    {
+      "id": "waltz-town",
+      "file": "waltz-town.mp3",
+      "title": "Dawn Over the Docks",
+      "performer": "The Last Night house band (original, synthesised)",
+      "year": 2026,
+      "kind": "original",
+      "moods": [
+        "town"
+      ],
+      "composers": [
+        {
+          "name": "Original composition for The Last Night",
+          "died": null
+        }
+      ],
+      "source": "https://github.com/AdamGallagher339/the-last-night/blob/main/scripts/music/pieces.mjs",
+      "licence": "Original work for this project (no third-party material); score in scripts/music/pieces.mjs",
+      "reasoning": "Written and rendered from code for this game (mandolin, accordion, bass and strings built from sine partials in scripts/music/dsp.mjs). No sample, recording or melody of any other work is used or quoted.",
+      "loopStart": 0.0501,
+      "loopEnd": 75.84
+    }
+  ]
+}

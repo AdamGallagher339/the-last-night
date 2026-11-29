@@ -51,11 +51,12 @@ export function AudioHost({ view, online = false }: { view: GamePublicView | nul
   const paused = view?.paused ?? false;
   useEffect(() => narrator.setPaused(paused), [narrator, paused]);
 
-  // Back in the lobby (no game view): nothing should keep playing.
+  // Back in the lobby (no game view): the lobby record plays (once sound is enabled), nothing else keeps going.
   const inGame = view !== null;
   useEffect(() => {
     if (!inGame) {
       engine.stopAll();
+      engine.play({ bed: null, music: 'lobby' });
       narrator.stop();
     }
   }, [engine, narrator, inGame]);

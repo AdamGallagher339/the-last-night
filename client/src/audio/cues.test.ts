@@ -32,6 +32,31 @@ describe('cuesFor', () => {
     expect(cuesFor({ id: 'storyEnds', step: 0 }).bed).toBe('ambience'); // neutral: nobody won
   });
 
+  it('picks a music mood per scene: records by day, waltzes by night and at the end', () => {
+    const mood = (id: SceneId, step = 0) => cuesFor({ id, step }).music;
+    expect(mood('intro')).toBe('lobby'); // same record as the lobby, so entering the story does not restart it
+    expect(mood('discussion')).toBe('day');
+    expect(mood('murder', 1)).toBe('day');
+    for (const id of ['nightfall', 'sleeping', 'mafia', 'doctor', 'detective'] as const) expect(mood(id), id).toBe('night');
+    expect(mood('townVictory')).toBe('town');
+    expect(mood('mafiaVictory')).toBe('mafia');
+  });
+
+  it('keeps the synth beds and stings for the tense scenes and for scenes without a record', () => {
+    for (const [id, step] of [['murder', 0], ['voting', 0], ['voting', 1], ['elimination', 0], ['sunrise', 0], ['storyEnds', 0]] as const) {
+      expect(cuesFor({ id, step }).music, `${id}/${step}`).toBeUndefined();
+    }
+    expect(cuesFor({ id: 'voting', step: 0 }).bed).toBe('tension');
+  });
+
+  it('every music scene still names a fallback bed for when its file cannot be played', () => {
+    for (const id of ['intro', 'discussion', 'nightfall', 'mafia', 'townVictory', 'mafiaVictory'] as const) {
+      const cue = cuesFor({ id, step: 0 });
+      expect(cue.music).toBeDefined();
+      expect(cue.bed, id).not.toBeNull();
+    }
+  });
+
   it('is pure: the same scene gives the same cues', () => {
     expect(cuesFor({ id: 'voting', step: 1 })).toEqual(cuesFor({ id: 'voting', step: 1 }));
   });

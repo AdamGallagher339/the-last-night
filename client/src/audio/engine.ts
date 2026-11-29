@@ -1,4 +1,6 @@
 import type { BedId, CueSet, StingId } from './cues';
+import { MusicDeck } from './musicDeck';
+import { HttpMusicLibrary, type MusicLibrary, type MusicMood, type TrackMeta } from './musicLibrary';
 import { busLevels, DUCK_LEVEL, loadSettings, saveSettings, type AudioSettings } from './settings';
 import { BEDS } from './synth/beds';
 import { STINGS } from './synth/stings';
@@ -14,6 +16,8 @@ export type EngineState = 'unsupported' | 'suspended' | 'running';
 export interface EngineOptions {
   createContext?: () => AudioContext | null;
   voices?: Voices;
+  /** Where music files come from. `undefined` = the shipped `/music` folder, `null` = synth beds only. */
+  music?: MusicLibrary | null;
   /** `undefined` = localStorage, `null` = do not persist (tests). */
   storage?: Storage | null;
 }
@@ -63,6 +67,10 @@ export class AudioEngine {
   private unsupported = false;
   private ducked = false;
   private bed: Bed | null = null;
+  private deck: MusicDeck | null = null;
+  private seq = 0; // bumped by every scene change; a music load that finishes under an older number is dropped
+  private buffers = new Map<string, AudioBuffer>();
+  private readonly library: MusicLibrary | null;
   private timers = new Set<ReturnType<typeof setTimeout>>();
   private listeners = new Set<() => void>();
   private readonly createContext: () => AudioContext | null;
@@ -72,6 +80,7 @@ export class AudioEngine {
   constructor(opts: EngineOptions = {}) {
     this.createContext = opts.createContext ?? defaultContext;
     this.voices = opts.voices ?? { beds: BEDS, stings: STINGS };
+    this.library = opts.music === undefined ? new HttpMusicLibrary() : opts.music;
     this.storage = opts.storage;
     this.settings = loadSettings(this.storage);
   }
@@ -80,6 +89,11 @@ export class AudioEngine {
     const g = this.ensure();
     if (!g) return 'unsupported';
     return g.ctx.state === 'running' ? 'running' : 'suspended';
+  }
+
+  /** The record or waltz now playing (for the credit in the sound panel), or null while only synth sound plays. */
+  get nowPlaying(): TrackMeta | null {
+    return this.deck?.meta ?? null;
   }
 
   subscribe(cb: () => void): () => void {
@@ -121,7 +135,12 @@ export class AudioEngine {
   play(cues: CueSet): void {
     this.clearTimers();
     if (!this.ensure()) return;
-    this.setBed(cues.bed);
+    const seq = ++this.seq;
+    if (cues.music && this.library) void this.playMusic(cues.music, cues.bed, seq);
+    else {
+      this.stopTrack(FADE_S);
+      this.setBed(cues.bed);
+    }
     if (cues.sting) {
       const { id, delayMs } = cues.sting;
       if (delayMs <= 0) this.sting(id);
@@ -203,12 +222,18 @@ export class AudioEngine {
   /** Fade everything out (scene end, game over, return to lobby). */
   stopAll(): void {
     this.clearTimers();
+    this.seq++;
+    this.stopTrack(QUICK_FADE_S);
     this.setBed(null, QUICK_FADE_S);
   }
 
   /** Stop all sound and release the context. The engine can be used again afterwards (React StrictMode remounts). */
   dispose(): void {
     this.clearTimers();
+    this.seq++;
+    this.deck?.stop(0);
+    this.deck = null;
+    this.buffers.clear();
     this.bed?.stop();
     this.bed = null;
     const g = this.graph;
@@ -239,6 +264,7 @@ export class AudioEngine {
       narrator.connect(master);
       master.connect(ctx.destination);
       this.graph = { ctx, master, music, sfx, narrator };
+      this.deck = new MusicDeck(ctx, music);
       this.applyLevels(true);
       ctx.addEventListener?.('statechange', () => this.notify());
       return this.graph;
@@ -277,6 +303,58 @@ export class AudioEngine {
     } catch {
       this.bed = null;
     }
+  }
+
+  /** Crossfade to a record or waltz once it has loaded; any failure leaves the synth bed (`fallback`) playing instead. */
+  private async playMusic(mood: MusicMood, fallback: BedId | null, seq: number): Promise<void> {
+    const deck = this.deck;
+    if (!deck) return;
+    if (deck.mood === mood) {
+      this.setBed(null); // already on this mood (night turns, intro after the lobby): never restart
+      return;
+    }
+    const loaded = await this.loadTrack(mood);
+    if (seq !== this.seq || this.deck !== deck) return; // the scene moved on, or the engine was disposed
+    if (loaded && deck.start(loaded.meta, mood, loaded.buffer, FADE_S)) {
+      this.setBed(null);
+    } else {
+      deck.stop(FADE_S);
+      this.setBed(fallback);
+    }
+    this.notify();
+  }
+
+  private async loadTrack(mood: MusicMood): Promise<{ meta: TrackMeta; buffer: AudioBuffer } | null> {
+    const ctx = this.graph?.ctx;
+    const library = this.library;
+    if (!ctx || !library) return null;
+    try {
+      const tried = new Set<string>();
+      for (;;) {
+        const track = await library.load(mood);
+        if (!track || tried.has(track.meta.file)) return null;
+        tried.add(track.meta.file);
+        let buffer = this.buffers.get(track.meta.file);
+        if (!buffer) {
+          try {
+            buffer = await ctx.decodeAudioData(track.data.slice(0)); // decoding detaches the bytes, so decode a copy
+            this.buffers.set(track.meta.file, buffer);
+          } catch {
+            library.fail?.(track.meta.file);
+            continue;
+          }
+        }
+        return { meta: track.meta, buffer };
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  private stopTrack(fadeS: number): void {
+    const had = this.deck?.meta;
+    this.deck?.stop(fadeS);
+    if (had) this.notify();
   }
 
   private fadeOut(bed: Bed, fadeS: number): void {
