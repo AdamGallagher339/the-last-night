@@ -52,7 +52,7 @@ beforeEach(() => {
 });
 
 const get = (q: string, key: string | null = KEY) => fetch(`${base}${q}`, { headers: key ? { 'x-host-key': key } : {} });
-const url = (text: string, voice = 'bf_emma') => `?voice=${voice}&text=${encodeURIComponent(text)}`;
+const url = (text: string, voice = 'bf_lily') => `?voice=${voice}&text=${encodeURIComponent(text)}`;
 
 describe('GET /api/tts', () => {
   it('rejects a missing or wrong host key with 403 and never synthesises', async () => {
@@ -66,14 +66,15 @@ describe('GET /api/tts', () => {
     const res = await get(url('Hello there.'));
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toBe('audio/wav');
-    expect(Buffer.from(await res.arrayBuffer()).toString()).toBe('RIFF-bf_emma-Hello there.');
+    expect(Buffer.from(await res.arrayBuffer()).toString()).toBe('RIFF-bf_lily-Hello there.');
   });
 
   it('rejects unknown voices, empty text and over-long text with 400', async () => {
     expect((await get(url('Hi.', '../../etc'))).status).toBe(400);
     expect((await get(url('Hi.', 'am_adam'))).status).toBe(400);
+    expect((await get(url('Hi.', 'bf_emma'))).status).toBe(400); // the other voices were removed
     expect((await get(url(''))).status).toBe(400);
-    expect((await get('?voice=bf_emma')).status).toBe(400);
+    expect((await get('?voice=bf_lily')).status).toBe(400);
     expect((await get(url('x'.repeat(301)))).status).toBe(400);
     expect((await get(url('x'.repeat(300)))).status).toBe(200);
     expect(engine.calls).toHaveLength(1);
@@ -95,7 +96,6 @@ describe('GET /api/tts', () => {
     const res = await get(url('Same line.'));
     expect(res.status).toBe(200);
     expect(engine.calls).toHaveLength(1);
-    expect((await get(url('Same line.', 'af_heart'))).status).toBe(503); // other voice is not cached
   });
 
   it('shares one synthesis between identical concurrent requests and runs jobs one at a time', async () => {
@@ -111,6 +111,6 @@ describe('GET /api/tts', () => {
   it('rejects when synthesis throws (the route turns that into 503)', async () => {
     const bad: TtsEngine = { id: 'x', status: () => 'ready', synthesize: () => Promise.reject(new Error('boom')) };
     const svc = createTtsService({ engine: bad, cacheDir: dir });
-    await expect(svc.render('bf_emma', 'Hi.')).rejects.toThrow();
+    await expect(svc.render('bf_lily', 'Hi.')).rejects.toThrow();
   });
 });
