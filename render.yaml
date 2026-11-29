@@ -14,3 +14,7 @@ services:
         value: online
       - key: NODE_VERSION
         value: "22"
+      # onnxruntime-node (used by the laptop-only Kokoro voice) tries to download GPU binaries on Linux during
+      # npm install; that download 404s and fails the build. Online mode never uses Kokoro, so skip it.
+      - key: ONNXRUNTIME_NODE_INSTALL_CUDA
+        value: skip
