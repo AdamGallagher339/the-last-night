@@ -1,4 +1,5 @@
 import { fail, type EngineFail, type GameAction } from './actions';
+import { recordDay } from './history';
 import { enterPhase, findPlayer, livingPlayers, type GamePlayer, type GameState, type VoteOutcome } from './state';
 
 export const isVotingPhase = (s: GameState) => s.phase === 'voting' || s.phase === 'runoff';
@@ -59,5 +60,6 @@ export function closeVoting(s: GameState, now: number): void {
     const p = findPlayer(s, outcome.playerId);
     if (p) p.alive = false;
   }
+  recordDay(s);
   enterPhase(s, 'elimination', now);
 }

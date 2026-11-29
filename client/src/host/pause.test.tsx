@@ -26,7 +26,7 @@ describe('SceneDirector while paused', () => {
   it('shows "The story ends here." when the game is ended with no winner, and then the summary', async () => {
     const view = fixture('gameOver', 0, {
       winner: null,
-      summary: { players: [{ id: 'alice', name: 'Alice', role: 'civilian', team: 'town', alive: true }] },
+      summary: { players: [{ id: 'alice', name: 'Alice', role: 'civilian', team: 'town', alive: true }], history: [] },
     });
     render(<SceneDirector view={view} now={NOW} onReturnToLobby={noop} summaryDelayMs={0} />);
     expect(screen.getByTestId('scene').getAttribute('data-scene')).toBe('storyEnds');

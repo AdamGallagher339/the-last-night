@@ -4,6 +4,7 @@ import type { Team } from '../roles/types';
 import type { Difficulty } from '../views';
 import { PHASE_SECONDS } from './config';
 import { distribute, type Rng } from './distribute';
+import type { HistoryEvent } from './history';
 
 /**
  * Game state is plain JSON. Engine functions never mutate their input: they clone first, so a state value can be
@@ -103,6 +104,8 @@ export interface GameState {
   winner: Team | null;
   /** Dead players' chat (secret from the living and the TV; only ghosts' private views carry it). */
   ghostChat: GhostChatState;
+  /** Append-only record of the game; published only at game over (see history.ts). */
+  history: HistoryEvent[];
 }
 
 export interface GhostChatState {
@@ -159,6 +162,7 @@ export function createGame({ players, difficulty, now, rng, roles }: CreateGameI
     eliminatedId: null,
     winner: null,
     ghostChat: { messages: [], times: {}, seq: 0 },
+    history: [],
   };
   enterPhase(s, 'intro', now);
   return s;

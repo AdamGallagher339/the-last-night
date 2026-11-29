@@ -19,8 +19,13 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - [ ] A player removed by the host mid-game is sent to the join screen (their session is forgotten, as before), so a removed phone is not kept as a ghost; only the view is (tested).
 - [ ] Try it with real phones: does the ghost screen scroll comfortably with the keyboard open?
 
+## Blackwood Gazette (P2.3)
+- [x] `history` log, `summary.history`, `buildGazette`, TV newspaper + phone recap, privacy tests, e2e `qa-gazette.spec.ts`.
+- [ ] Look at the TV Gazette on the real TV: font size, the slow drift speed (`SCROLL_PX_PER_SEC`) and a 20-player, many-night game.
+- [ ] Nobody reads the Gazette aloud (no new Lily clips); ask the owner if wanted.
+
 ## Optional ideas (owner's call)
-- Lobby settings (timers, Mafia count); end-of-game newspaper recap; new roles from the spec; games that survive restarts online (free Render Key Value); uniform phone vibration on phase changes; an s&box version (deferred).
+- Lobby settings (timers, Mafia count); new roles from the spec; games that survive restarts online (free Render Key Value); uniform phone vibration on phase changes; an s&box version (deferred).
 
 ## Known limitations
 - All game and room state is in memory: restarting the server loses the game (decision #70). Server restart recovery is covered by unit tests only.

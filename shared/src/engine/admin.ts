@@ -1,6 +1,7 @@
 import { PHASE_SECONDS } from './config';
 import { fail, type EngineFail } from './actions';
 import { advance, isComplete } from './advance';
+import { recordEnded, recordRemoved } from './history';
 import { updateLock } from './night';
 import { clone, enterPhase, findPlayer, type GameState, type Phase } from './state';
 import { checkWin } from './win';
@@ -88,6 +89,7 @@ export function endGame(state: GameState, now: number): AdminResult {
   if (!isRunning(state)) return notRunning();
   const s = clone(state);
   s.winner = null;
+  recordEnded(s);
   s.paused = false;
   s.pausedAt = null;
   enterPhase(s, 'gameOver', now);
@@ -108,6 +110,7 @@ export function removePlayerFromGame(state: GameState, playerId: string, now: nu
   const died = me.alive;
   me.alive = false;
   if (!died) return { ok: true, state: s, name: me.name, died };
+  recordRemoved(s, playerId, me.name);
 
   const { night } = s;
   delete night.picks[playerId];
