@@ -1,6 +1,14 @@
 import { lanAddress } from './lan';
 
+export type Mode = 'local' | 'online';
+
 export interface Config {
+  /** `online` on a hosted service (TLN_MODE=online or Render's RENDER env); otherwise `local` (the laptop). */
+  mode: Mode;
+  /** Base URL phones use to join: the public https URL online, `http://<lan ip>:<port>` locally. */
+  joinBaseUrl: string;
+  /** Narrator voice (Kokoro). Off by default online: the model does not fit a free instance. */
+  ttsEnabled: boolean;
   port: number;
   host: string;
   publicHost: string;
@@ -18,10 +26,18 @@ function fastFactor(raw: string | undefined): number {
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const mode: Mode = env.TLN_MODE === 'online' || (env.TLN_MODE !== 'local' && !!env.RENDER) ? 'online' : 'local';
+  const port = Number(env.PORT) || 3000;
+  const publicHost = env.PUBLIC_HOST || lanAddress() || 'localhost';
+  const publicUrl = (env.PUBLIC_URL || env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
+  const online = mode === 'online';
   return {
-    port: Number(env.PORT) || 3000,
+    mode,
+    joinBaseUrl: online ? publicUrl || `http://localhost:${port}` : `http://${publicHost}:${port}`,
+    ttsEnabled: env.TLN_TTS ? env.TLN_TTS !== 'off' : !online,
+    port,
     host: env.HOST || '0.0.0.0',
-    publicHost: env.PUBLIC_HOST || lanAddress() || 'localhost',
+    publicHost,
     fast: fastFactor(env.TLN_FAST),
   };
 }

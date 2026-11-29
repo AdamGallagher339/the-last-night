@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 3100;
+const ONLINE_PORT = 3101;
 
 /**
  * Projects:
@@ -15,17 +16,28 @@ export default defineConfig({
   reporter: 'list',
   use: { baseURL: `http://localhost:${PORT}` },
   projects: [
-    { name: 'desktop', testIgnore: /qa-/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'desktop', testIgnore: /qa-|online\.spec/, use: { ...devices['Desktop Chrome'] } },
     { name: 'phone-webkit', testMatch: /qa-(?!tv).*\.spec\.ts/, use: { ...devices['iPhone 13'] } },
     { name: 'phone-chromium', testMatch: /qa-(?!tv).*\.spec\.ts/, use: { ...devices['Pixel 7'] } },
+    { name: 'online', testMatch: /online\.spec\.ts/, use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${ONLINE_PORT}` } },
     { name: 'tv', testMatch: /qa-tv\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
   ],
-  webServer: {
-    command: 'npm start',
-    port: PORT,
-    // TLN_FAST runs game timers 8x faster so a whole night + vote fits in a test (server-side, test-only).
-    env: { PORT: String(PORT), TLN_FAST: '8', TLN_TTS: 'off' },
-    reuseExistingServer: false,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: 'npm start',
+      port: PORT,
+      // TLN_FAST runs game timers 8x faster so a whole night + vote fits in a test (server-side, test-only).
+      env: { PORT: String(PORT), TLN_FAST: '8', TLN_TTS: 'off' },
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+    {
+      // Hosted mode (no loopback host key, one room per TV). Built by the first server's `npm start`, so just run it.
+      command: 'npm run start:online',
+      port: ONLINE_PORT,
+      env: { PORT: String(ONLINE_PORT), TLN_MODE: 'online', PUBLIC_URL: `http://localhost:${ONLINE_PORT}` },
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+  ],
 });

@@ -11,7 +11,8 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 
 ## Known limitations
 - All game and room state is in memory: restarting the server loses the game (decision #70). Server restart recovery is covered by unit tests only.
-- One game at a time per laptop.
+- One game at a time per laptop (online mode runs many rooms in parallel).
+- Online (Render free): state is in memory so a restart or the ~15 minute idle sleep ends games; Kokoro is off there (browser voice); not yet deployed or checked on a real Render account (the owner creates it, README section "Play online"); abandoned rooms linger until the 2 hour idle expiry; the host link controls the room for anyone who has it.
 - Timing side channel: the Mafia phase ends early when the kill locks (decision #29 explains why Doctor and Detective do not).
 - Phone countdowns trust the phone clock.
 - Esc/A are not announced to screen readers; ambient audio keeps playing while paused (only cue timing freezes); scene changes pass through black.

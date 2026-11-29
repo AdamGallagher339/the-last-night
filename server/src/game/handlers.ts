@@ -11,6 +11,7 @@ import { broadcastLobby, type LobbyHooks } from '../lobby/handlers';
 import { isRecord } from '../lobby/validate';
 import type { Room } from '../room/Room';
 import type { RoomManager } from '../room/RoomManager';
+import { hostChannel, playerChannel } from '../room/channels';
 import { systemClock, type Clock } from './clock';
 import { GameService, type AdminOutcome } from './GameService';
 
@@ -22,7 +23,7 @@ export interface GameWiringOptions {
   rng?: Rng;
 }
 
-const channel = (room: Room) => `room:${room.code}`;
+const channel = (room: Room) => playerChannel(room.code);
 const MAX_TEXT = 2000; // raw payload guard; the engine enforces the real chat limit
 
 const parseTarget = (v: unknown): string | null =>
@@ -41,11 +42,11 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
   manager.addOnStart((room) => {
     const sink = {
       publishPublic: (view: Parameters<ServerToClient['game:public']>[0]) => {
-        host.emit(EVENTS.gamePublic, view);
+        host.to(hostChannel(room.code)).emit(EVENTS.gamePublic, view);
         player.to(channel(room)).emit(EVENTS.gamePublic, view);
       },
       publishNotice: (text: string) => {
-        host.emit(EVENTS.gameNotice, { text });
+        host.to(hostChannel(room.code)).emit(EVENTS.gameNotice, { text });
         player.to(channel(room)).emit(EVENTS.gameNotice, { text });
       },
       publishPrivate: (playerId: string, view: Parameters<ServerToClient['game:private']>[0]) => {
@@ -63,6 +64,11 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
         sink,
       }).start(),
     );
+  });
+
+  manager.addOnRemove((room) => {
+    games.get(room.code)?.dispose();
+    games.delete(room.code);
   });
 
   const sendError = (socket: { emit: (e: 'error', p: { code: ErrorCode; message: string }) => unknown }, code: ErrorCode, message: string) =>
@@ -115,20 +121,21 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
   });
 
   host.on('connection', (socket) => {
-    const active = manager.active();
-    const game = active && games.get(active.code);
+    /** The room this host socket was authenticated for (set by the transport); undefined if it has since ended. */
+    const own = () => manager.get(String(socket.data.roomCode));
+    const game = games.get(String(socket.data.roomCode));
     if (game) socket.emit(EVENTS.gamePublic, game.publicView());
 
     /** Back to the lobby with the same players. `onlyWhenOver` is the gentle path; restartGame works from any phase. */
     const closeGame = (onlyWhenOver: boolean) => {
-      const room = manager.active();
+      const room = own();
       const current = room && games.get(room.code);
       if (!room || !current) return sendError(socket, 'no-game', 'There is no game to leave.');
       if (onlyWhenOver && !current.isOver) return sendError(socket, 'wrong-phase', 'The game is still in progress.');
       current.dispose();
       games.delete(room.code);
       room.reopen();
-      host.emit(EVENTS.gameClosed);
+      host.to(hostChannel(room.code)).emit(EVENTS.gameClosed);
       player.to(channel(room)).emit(EVENTS.gameClosed);
       broadcastLobby(host, player, room);
     };
@@ -138,7 +145,7 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
     /** Admin events: host namespace only (host-key auth), no payload; the engine validates phase and state. */
     const admin = (event: keyof ClientToServer, run: (game: GameService) => AdminOutcome) =>
       (socket as Socket).on(event as string, () => {
-        const room = manager.active();
+        const room = own();
         const current = room && games.get(room.code);
         if (!current) return sendError(socket, 'no-game', 'There is no game in progress.');
         const result = run(current);

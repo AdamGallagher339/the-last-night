@@ -118,4 +118,6 @@ export interface ClientToServer {
 export interface ServerInfo {
   joinBaseUrl: string;
   port: number;
+  /** Only present (as `online`) on a hosted server; absent means the laptop. */
+  mode?: 'online';
 }

@@ -9,12 +9,13 @@ import {
 } from '@tln/shared';
 import type { Room } from '../room/Room';
 import type { RoomManager } from '../room/RoomManager';
+import { hostChannel, playerChannel } from '../room/channels';
 import { parseDifficulty, parseJoin, parsePlayerId, parseToken } from './validate';
 
 type PlayerSocket = Socket<ClientToServer, ServerToClient>;
 type NS = Namespace<ClientToServer, ServerToClient>;
 
-const roomChannel = (room: Room) => `room:${room.code}`;
+const roomChannel = (room: Room) => playerChannel(room.code);
 
 function sendError(socket: PlayerSocket, code: ErrorCode, message: string) {
   socket.emit(EVENTS.error, { code, message });
@@ -23,7 +24,7 @@ function sendError(socket: PlayerSocket, code: ErrorCode, message: string) {
 /** Public lobby view to the host and to every *joined* player of that room. Never contains secrets. */
 export function broadcastLobby(host: NS, player: NS, room: Room) {
   const view = room.publicView();
-  host.emit(EVENTS.lobbyView, view);
+  host.to(hostChannel(room.code)).emit(EVENTS.lobbyView, view);
   player.to(roomChannel(room)).emit(EVENTS.lobbyView, view);
 }
 
@@ -44,11 +45,16 @@ export function attachLobby(host: NS, player: NS, manager: RoomManager, hooks: L
   const broadcast = (room: Room) => broadcastLobby(host, player, room);
 
   host.on('connection', (socket) => {
-    socket.emit(EVENTS.lobbyView, manager.ensureActive().publicView());
+    // The transport's auth middleware bound this host socket to exactly one room; every event acts on that room only.
+    const own = () => manager.get(String(socket.data.roomCode));
+    const first = own();
+    if (!first) return void socket.disconnect(true);
+    void socket.join(hostChannel(first.code));
+    socket.emit(EVENTS.lobbyView, first.publicView());
 
-    // The active room is looked up per event: the host controls whichever room is active.
     const act = (fn: (room: Room) => { ok: true } | { ok: false; code: ErrorCode; message: string }) => {
-      const room = manager.ensureActive();
+      const room = own();
+      if (!room) return void socket.emit(EVENTS.error, { code: 'no-game', message: 'This room has ended.' });
       const result = fn(room);
       if (result.ok) broadcast(room);
       else socket.emit(EVENTS.error, { code: result.code, message: result.message });
