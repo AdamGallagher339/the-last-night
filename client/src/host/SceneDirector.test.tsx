@@ -146,6 +146,7 @@ describe('SceneDirector game over', () => {
       { id: 'alice', name: 'Alice', role: 'mafia', team: 'mafia', alive: true },
       { id: 'bertie', name: 'Bertie', role: 'civilian', team: 'town', alive: false },
     ],
+    history: [],
   } as const;
 
   it('town and mafia endings are distinct', () => {

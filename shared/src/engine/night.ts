@@ -2,6 +2,7 @@ import { getRole } from '../roles/registry';
 import { MAFIA_CHAT, MAFIA_LOCK_GRACE_SECONDS } from './config';
 import { fail, type EngineFail, type GameAction } from './actions';
 import { investigate } from './clues';
+import { recordNight } from './history';
 import { findPlayer, isMafia, livingPlayers, type GamePlayer, type GameState } from './state';
 
 type Err = EngineFail | undefined;
@@ -106,4 +107,5 @@ export function resolveNight(s: GameState): void {
     if (p) p.alive = false;
     s.morning = { kind: 'killed', playerId: victim };
   }
+  recordNight(s);
 }

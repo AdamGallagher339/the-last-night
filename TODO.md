@@ -34,8 +34,13 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - [ ] **Owner:** create the free Key Value on Render and add `REDIS_URL` (README, "Games survive restarts"). Not verified against a real Render Key Value from here.
 - [ ] Phones that were mid-action when the server restarted must tap again (nothing is replayed); a phase whose timer ran out while the server was down advances immediately, without a grace period.
 
+## Blackwood Gazette (P2.3)
+- [x] `history` log, `summary.history` (also in persisted snapshots), `buildGazette`, TV newspaper + phone recap, privacy tests, e2e `qa-gazette.spec.ts`.
+- [ ] Look at the TV Gazette on the real TV: font size, the slow drift speed (`SCROLL_PX_PER_SEC`) and a 20-player, many-night game.
+- [ ] Nobody reads the Gazette aloud (no new Lily clips); ask the owner if wanted.
+
 ## Optional ideas (owner's call)
-- end-of-game newspaper recap; new roles from the spec; games that survive restarts online (free Render Key Value); an s&box version (deferred).
+- new roles from the spec; games that survive restarts online (free Render Key Value); an s&box version (deferred).
 
 ## Known limitations
 - All game and room state is in memory: restarting the server loses the game (decision #70). Server restart recovery is covered by unit tests only.

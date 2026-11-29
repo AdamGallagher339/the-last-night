@@ -57,7 +57,10 @@ export function parseSnapshot(raw: string | null): RoomSnapshot | undefined {
   if (!raw) return undefined;
   try {
     const value = JSON.parse(raw) as Partial<RoomSnapshot> | null;
-    return isSnapshot(value) ? value : undefined;
+    if (!isSnapshot(value)) return undefined;
+    // A game saved before the Gazette existed has no history; start it empty so the engine can append.
+    if (value.game && !Array.isArray(value.game.history)) value.game.history = [];
+    return value;
   } catch {
     return undefined;
   }

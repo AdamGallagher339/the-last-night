@@ -3,6 +3,7 @@ import type { RoleDefinition, Team } from '../roles/types';
 import type { GameSettings } from '../settings';
 import type { Difficulty } from '../views';
 import { ghostView } from './ghost';
+import type { HistoryEvent } from './history';
 import { mafiaOptions } from './night';
 import {
   findPlayer,
@@ -29,6 +30,8 @@ export interface PublicPlayer {
 
 export interface GameSummary {
   players: { id: string; name: string; role: RoleId; team: Team; alive: boolean }[];
+  /** Night-by-night record for the Gazette; exists only inside the game-over summary. */
+  history: HistoryEvent[];
 }
 
 export interface GamePublicView {
@@ -77,7 +80,7 @@ export function publicView(s: GameState): GamePublicView {
     elimination: s.phase === 'elimination' ? { playerId: s.eliminatedId } : null,
     winner: over ? s.winner : null,
     summary: over
-      ? { players: s.players.map((p) => ({ id: p.id, name: p.name, role: p.role, team: getRole(p.role).team, alive: p.alive })) }
+      ? { players: s.players.map((p) => ({ id: p.id, name: p.name, role: p.role, team: getRole(p.role).team, alive: p.alive })), history: s.history }
       : null,
   };
 }

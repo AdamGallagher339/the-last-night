@@ -1,4 +1,5 @@
 import { getRole, type GamePublicView, type RoleId } from '@tln/shared';
+import { GazetteRecap } from './GazetteRecap';
 
 /** Winner, every role, and a wait for the host (the phone returns to the lobby on `game:closed`). */
 export function GameOverScreen({ pub, selfId }: { pub: GamePublicView; selfId: string }) {
@@ -9,6 +10,7 @@ export function GameOverScreen({ pub, selfId }: { pub: GamePublicView; selfId: s
       <h2 data-testid="winner" className={`font-display text-ph-xl ${mafiaWon ? 'text-[#e0584f]' : 'text-gold'}`}>
         {mafiaWon ? 'The Mafia wins' : 'The Town wins'}
       </h2>
+      {pub.summary && <GazetteRecap summary={pub.summary} winner={pub.winner} />}
       <ul data-testid="summary" className="flex w-full flex-col gap-1 text-left">
         {pub.summary?.players.map((p) => (
           <li key={p.id} className={`flex justify-between gap-3 border-b border-gold/20 py-2 text-ph-md ${p.alive ? '' : 'opacity-60'}`}>
