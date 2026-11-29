@@ -75,6 +75,7 @@ describe('optional roles over the wire', () => {
       if (!p.privateView.alive) continue;
       await p.act('vote:cast', { targetId: p === jester ? h.players.find((x) => x !== jester && x.privateView.alive)!.playerId : jester!.playerId });
     }
+    await h.host.until(() => h.host.publicView.phase === 'elimination', 'the last ballot closes the vote');
     await h.advanceTo('gameOver');
     expect(h.host.publicView.winner).toBe('jester');
 
