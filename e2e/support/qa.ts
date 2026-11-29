@@ -25,6 +25,10 @@ export const NAMES = ['Alice', 'Bertie', 'Clara', 'Dmitri', 'Elsie', 'Freddie', 
 
 /** QA servers advertise a neutral join address, so committed screenshots never show the machine's LAN IP. */
 export async function startServer(port: number, env: Record<string, string> = {}): Promise<ChildProcess> {
+  // A stray server on this port (e.g. a manual smoke test left running) would answer /api/info and silently replace ours.
+  if (await fetch(`http://localhost:${port}/api/info`).then((r) => r.ok, () => false)) {
+    throw new Error(`Port ${port} is already in use by another server; stop it before running the QA specs.`);
+  }
   const server = spawn(process.execPath, ['--import', 'tsx', 'src/index.ts'], { cwd: 'server', env: { ...process.env, PORT: String(port), TLN_FAST: '2', PUBLIC_HOST: 'blackwood.local', ...env }, stdio: 'ignore' });
   for (let i = 0; i < 60; i++) {
     if (await fetch(`http://localhost:${port}/api/info`).then((r) => r.ok, () => false)) return server;
