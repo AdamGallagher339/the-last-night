@@ -9,7 +9,7 @@ const BASE = `http://localhost:${PORT}`;
 
 /** Own server (like host-game.spec): a started game cannot be reset by other specs. Real-time timers, so pausing is easy to see. */
 let server: ChildProcess;
-test.beforeAll(async () => void (server = await startServer(PORT, { TLN_FAST: '0' })));
+test.beforeAll(async () => void (server = await startServer(PORT, { TLN_FAST: '0', TLN_TTS: 'off' })));
 test.afterAll(() => void server?.kill());
 
 async function joinAs(browser: Browser, code: string, name: string): Promise<Page> {
@@ -33,16 +33,18 @@ test.describe.serial('host administration', () => {
     host = await (await browser.newContext({ viewport: { width: 1920, height: 1080 }, baseURL: BASE })).newPage();
     await host.goto('/host');
     await expect(host.getByTestId('enable-sound')).toBeVisible();
+    await expect(host.getByTestId('start')).toBeVisible(); // the lobby (and its connection status) is up before anything is measured
     for (const size of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
       await host.setViewportSize(size);
       const start = await box(host, 'start');
       const hint = await box(host, 'min-hint');
       for (const id of ['enable-sound', 'audio-toggle', 'connection']) {
+        if (!(await host.getByTestId(id).count())) continue; // the Enable sound button goes away once the browser lets audio start
         const b = await box(host, id);
         expect(overlaps(b, start), `${id} vs start at ${size.width}`).toBe(false);
         expect(overlaps(b, hint), `${id} vs hint at ${size.width}`).toBe(false);
       }
-      expect(overlaps(await box(host, 'enable-sound'), await box(host, 'connection')), `sound vs status at ${size.width}`).toBe(false);
+      if (await host.getByTestId('enable-sound').count()) expect(overlaps(await box(host, 'enable-sound'), await box(host, 'connection')), `sound vs status at ${size.width}`).toBe(false);
     }
 
     // Game settings (P2.1), at every TV size: the rules line and its button clear Difficulty, Start, the hint and the tray and stay inside

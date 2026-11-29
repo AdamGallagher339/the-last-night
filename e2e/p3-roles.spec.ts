@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { goTo, readRole, setupGame } from './support/qa';
+import { port } from './support/ports';
 
 test.setTimeout(150_000);
 
@@ -9,7 +10,7 @@ test.setTimeout(150_000);
  * Mayor's public reveal puts a plaque on the TV.
  */
 test('optional roles: toggles, night watch, Mayor reveal', async ({ browser }) => {
-  const qa = await setupGame(browser, 3960, 8, 'normal', false, '0');
+  const qa = await setupGame(browser, port(3960), 8, 'normal', false, '0');
   const tv = await (await browser.newContext({ viewport: { width: 1920, height: 1080 }, baseURL: qa.base })).newPage();
   try {
     await tv.goto('/host');
