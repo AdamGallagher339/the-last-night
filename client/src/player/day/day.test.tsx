@@ -116,7 +116,7 @@ describe('dead and game over', () => {
   });
 
   it('game over shows the winner, every role, and waits for the host', () => {
-    const summary = { players: players().map((p, i) => ({ id: p.id, name: p.name, alive: p.alive, role: (i === 0 ? 'mafia' : 'civilian') as 'mafia' | 'civilian', team: (i === 0 ? 'mafia' : 'town') as 'mafia' | 'town' })) };
+    const summary = { players: players().map((p, i) => ({ id: p.id, name: p.name, alive: p.alive, role: (i === 0 ? 'mafia' : 'civilian') as 'mafia' | 'civilian', team: (i === 0 ? 'mafia' : 'town') as 'mafia' | 'town' })), history: [] };
     render(<PlayerGame pub={pub({ phase: 'gameOver', winner: 'town', summary, endsAt: null })} priv={priv('civilian')} actions={fakeActions()} error={null} dismissError={() => {}} />);
     expect(screen.getByTestId('winner').textContent).toMatch(/town/i);
     expect(screen.getByTestId('summary').textContent).toMatch(/Ann.*Mafia/);
