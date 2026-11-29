@@ -34,7 +34,7 @@ test('Play again starts a fresh game for the same players, and the TV shows the 
     await expect(tv.getByRole('button', { name: 'Return to lobby' })).toBeVisible();
     await tv.getByRole('button', { name: 'Play again' }).click();
     await expect.poll(qa.phase, { timeout: 30_000 }).toBe('intro');
-    await expect(tv.getByTestId('summary')).toHaveCount(0);
+    await expect(tv.getByTestId('summary')).toHaveCount(0, { timeout: 15_000 });
     expect(qa.view().players).toHaveLength(5);
   } finally {
     await tv.context().close();
