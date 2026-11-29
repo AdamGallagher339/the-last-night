@@ -58,8 +58,8 @@ Defaults: port `3000`, and the laptop's Wi-Fi address is detected automatically.
 
 1. **Lobby** – players join; the host picks **Normal** or **Difficult** and begins.
 2. **Roles** – each phone privately reveals its role with a short cinematic. "My role" on a phone shows it again any time (tap to hide). Mafia see who their teammates are.
-3. **Night** – the TV announces whose turn it is, without saying who they are. The **Mafia** secretly chat and must *all* choose and confirm the same victim (if they disagree, nobody dies). The **Doctor** protects one player (themselves included). The **Detective** investigates one player. Everyone else sleeps (their phone looks the same as the sleepers).
-4. **Morning** – the town learns who died, or that the night was quiet, or that a shot was saved. Dead players keep watching.
+3. **Night** – the TV announces whose turn it is, without saying who they are. The **Mafia** have 60 seconds to chat secretly and *all* choose and confirm the same victim (if they disagree, nobody dies); once they all confirm, the choice is locked and their turn ends 10 seconds later. The **Doctor** (30 seconds) protects one player (themselves included). The **Detective** (30 seconds) investigates one player. The Doctor's and Detective's turns always run their full time, so the TV never hints whether they are alive. Everyone else sleeps (their phone looks the same as the sleepers).
+4. **Morning** – the TV tells the town who died, or that the night was quiet, or that a shot was saved (phones just say "Look to the screen"). Dead players keep watching.
 5. **Discussion, then vote** – everyone talks (out loud!); then each living player votes on their phone. A tie goes to a runoff between the tied players; a tie again means nobody is eliminated. People who do not vote abstain. The TV shows who was eliminated but **never their role** until the game ends.
 6. **Repeat** until the Mafia are all gone (**Town wins**) or the Mafia equal the Town (**Mafia wins**). The TV then reveals every role.
 

@@ -1,5 +1,5 @@
 import { getRole } from '../roles/registry';
-import { MAFIA_CHAT } from './config';
+import { MAFIA_CHAT, MAFIA_LOCK_GRACE_SECONDS } from './config';
 import { fail, type EngineFail, type GameAction } from './actions';
 import { investigate } from './clues';
 import { findPlayer, isMafia, livingPlayers, type GamePlayer, type GameState } from './state';
@@ -42,27 +42,36 @@ export function mafiaPick(s: GameState, me: GamePlayer, a: Action<'mafia:pick'>)
   if (typeof a.targetId !== 'string' || !mafiaOptions(s).includes(a.targetId)) {
     return fail('bad-target', 'Choose a living player who is not Mafia.');
   }
+  if (s.night.lockedTarget) return fail('already-acted', 'The family has decided.');
   s.night.picks[me.id] = a.targetId;
   // Changing your mind withdraws only your own confirmation.
   s.night.confirmed = s.night.confirmed.filter((id) => id !== me.id);
   return undefined;
 }
 
-export function mafiaConfirm(s: GameState, me: GamePlayer): Err {
+export function mafiaConfirm(s: GameState, me: GamePlayer, now: number): Err {
   const bad = guard(s, me, 'kill', 'mafia');
   if (bad) return bad;
+  if (s.night.lockedTarget) return fail('already-acted', 'The family has decided.');
   if (!s.night.picks[me.id]) return fail('bad-request', 'Pick a victim first.');
   if (!s.night.confirmed.includes(me.id)) s.night.confirmed.push(me.id);
-  updateLock(s);
+  updateLock(s, now);
   return undefined;
 }
 
-/** Lock only on unanimity among LIVING mafia; anything else leaves the kill open until the timer ends. */
-export function updateLock(s: GameState): void {
+/**
+ * Lock only on unanimity among LIVING mafia; anything else leaves the kill open until the timer ends. When the
+ * kill locks, the phase clock is cut to `MAFIA_LOCK_GRACE_SECONDS` if more time than that was left.
+ */
+export function updateLock(s: GameState, now: number): void {
+  if (s.night.lockedTarget) return;
   const living = livingMafia(s);
   if (!living.length) return;
   const first = s.night.picks[living[0]!.id];
-  if (first && living.every((m) => s.night.confirmed.includes(m.id) && s.night.picks[m.id] === first)) s.night.lockedTarget = first;
+  if (!first || !living.every((m) => s.night.confirmed.includes(m.id) && s.night.picks[m.id] === first)) return;
+  s.night.lockedTarget = first;
+  const graceEnd = now + MAFIA_LOCK_GRACE_SECONDS * 1000;
+  if (s.endsAt !== null && s.endsAt > graceEnd) s.endsAt = graceEnd;
 }
 
 export function doctorProtect(s: GameState, me: GamePlayer, a: Action<'doctor:protect'>): Err {

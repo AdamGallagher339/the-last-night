@@ -131,6 +131,6 @@ export function removePlayerFromGame(state: GameState, playerId: string, now: nu
     enterPhase(s, 'gameOver', now);
     return { ok: true, state: s, name: me.name, died };
   }
-  if (s.phase === 'mafia') updateLock(s);
+  if (s.phase === 'mafia') updateLock(s, s.pausedAt ?? now);
   return { ok: true, state: s.paused || !isComplete(s) ? s : advance(s, now), name: me.name, died };
 }

@@ -95,7 +95,7 @@ function apply(s: GameState, id: string, a: GameAction, now: number): EngineFail
     case 'mafia:pick':
       return mafiaPick(s, me, a);
     case 'mafia:confirm':
-      return mafiaConfirm(s, me);
+      return mafiaConfirm(s, me, now);
     case 'doctor:protect':
       return doctorProtect(s, me, a);
     case 'detective:investigate':

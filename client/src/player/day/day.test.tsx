@@ -25,13 +25,23 @@ const round = {
 };
 
 describe('morning / discussion', () => {
-  it('announces who died, who was saved, or a quiet night', () => {
-    const { rerender } = render(<MorningScreen morning={{ kind: 'killed', playerId: 'cy' }} players={players()} endsAt={endsAt} />);
-    expect(screen.getByTestId('morning').textContent).toContain('Cy');
-    rerender(<MorningScreen morning={{ kind: 'saved' }} players={players()} endsAt={endsAt} />);
-    expect(screen.getByTestId('morning').textContent).toMatch(/everyone|alive/i);
-    rerender(<MorningScreen morning={{ kind: 'quiet' }} players={players()} endsAt={endsAt} />);
-    expect(screen.getByTestId('morning').textContent).toMatch(/quiet/i);
+  it('never tells the phones what happened in the night: same neutral screen for a kill, a save and a quiet night', () => {
+    const texts = (['killed', 'saved', 'quiet'] as const).map((kind) => {
+      const morning = kind === 'killed' ? { kind, playerId: 'cy' } : { kind };
+      const { unmount } = render(
+        <PlayerGame pub={pub({ phase: 'morning', endsAt, morning, players: players(kind === 'killed' ? ['cy'] : []) })} priv={priv('civilian')} actions={fakeActions()} error={null} dismissError={() => {}} />,
+      );
+      const text = screen.getByTestId('morning').textContent ?? '';
+      unmount();
+      return text.replace(/\d+:\d+/, '');
+    });
+    expect(new Set(texts).size).toBe(1);
+    expect(texts[0]).toContain('Look to the screen');
+    expect(texts[0]).not.toMatch(/Cy|dead|alive|quiet|saved|spared/i);
+  });
+  it('the morning screen has only the neutral line and a timer', () => {
+    render(<MorningScreen endsAt={endsAt} />);
+    expect(screen.getByTestId('morning')).toHaveTextContent('The sun rises over Blackwood.');
   });
   it('reminds players to talk it over, with the timer', () => {
     render(<DiscussionScreen endsAt={endsAt} />);

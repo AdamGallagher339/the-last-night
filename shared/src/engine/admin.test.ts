@@ -84,7 +84,7 @@ describe('restartPhase', () => {
     expect(r.night.chat).toEqual([]);
     expect(r.night.confirmed).toEqual([]);
     expect(r.night.lockedTarget).toBeNull();
-    expect(r.endsAt).toBe(80_000);
+    expect(r.endsAt).toBe(110_000); // 60 s Mafia phase
   });
   it('clears a locked kill (even though the phase had ended early in practice, a locked state resets)', () => {
     let s = to(makeGame(R7, 'normal', 0), 'mafia');
@@ -225,7 +225,8 @@ describe('removePlayerFromGame', () => {
     const r = ok(removePlayerFromGame(s, 'p2', 0)).state;
     expect(r.night.picks).toEqual({ p1: 'p5' });
     expect(r.night.lockedTarget).toBe('p5'); // p1 is the only living Mafia and had confirmed
-    expect(r.phase).toBe('doctor'); // the kill is locked → the phase completes as usual
+    expect(r.phase).toBe('mafia'); // the kill is locked → the clock is cut to the 10 s grace
+    expect(r.endsAt).toBe(10_000);
   });
   it('removing a player the Mafia targeted clears that pick and any lock on them', () => {
     let s = to(makeGame(R7, 'normal', 0), 'mafia');

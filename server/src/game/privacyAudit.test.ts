@@ -38,8 +38,10 @@ describe('privacy audit: admin actions never leak to the host', () => {
     await mafia.until(() => mafia.privateView.mafia!.chat.length === 0, 'chat wiped');
     await mafia.act('mafia:chat', { text: CHAT });
     await mafia.act('mafia:pick', { targetId: victim.playerId });
-    await mafia.act('mafia:confirm'); // locks → doctor
-    expect(h.host.publicView.phase).toBe('doctor');
+    await mafia.act('mafia:confirm'); // locks; the clock is cut to 10 s
+    expect(h.host.publicView.phase).toBe('mafia');
+    await hostDo('host:cancelAction'); // mafia → doctor (the locked kill stands)
+    await h.host.until(() => h.host.publicView.phase === 'doctor', 'doctor turn');
     await hostDo('host:cancelAction'); // doctor → detective
     await detective.until(() => !!detective.privateView.detective?.canAct, 'detective turn');
     await detective.act('detective:investigate', { targetId: mafia.playerId });

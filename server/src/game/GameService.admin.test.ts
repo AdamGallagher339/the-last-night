@@ -139,7 +139,7 @@ describe('GameService reliability', () => {
     expect(svc.phase).toBe('mafia');
     expect(logger).toHaveBeenCalled();
     boom = false;
-    clock.advance(30_000);
+    clock.advance(60_000);
     expect(svc.phase).toBe('doctor');
   });
   it('an admin call survives a throwing publish too', () => {

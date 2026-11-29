@@ -48,14 +48,14 @@ describe('SceneDirector scenes and narration', () => {
   });
 
   it.each([
-    ['mafia', 'THE MAFIA ARE DECIDING...'],
-    ['doctor', 'THE DOCTOR IS MAKING THEIR ROUNDS...'],
-    ['detective', 'THE DETECTIVE IS INVESTIGATING...'],
-  ] as const)('%s turn narration and a countdown', (phase, text) => {
+    ['mafia', 'THE MAFIA ARE DECIDING...', '1:00'],
+    ['doctor', 'THE DOCTOR IS MAKING THEIR ROUNDS...', '0:30'],
+    ['detective', 'THE DETECTIVE IS INVESTIGATING...', '0:30'],
+  ] as const)('%s turn narration and a countdown', (phase, text, clock) => {
     show(phase, 0);
     expect(scene()).toBe(phase);
     expect(screen.getByText(text)).toBeInTheDocument();
-    expect(screen.getByTestId('countdown')).toHaveTextContent('0:30');
+    expect(screen.getByTestId('countdown')).toHaveTextContent(clock);
   });
 
   it('night scenes look the same whether or not anyone is dead', () => {

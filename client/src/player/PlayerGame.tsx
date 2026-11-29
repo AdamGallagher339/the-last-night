@@ -79,7 +79,7 @@ function Screen({ screen, pub, priv, actions }: { screen: ReturnType<typeof pick
     case 'detective':
       return <DetectivePanel detective={priv.detective!} players={pub.players} endsAt={pub.endsAt} actions={actions} />;
     case 'morning':
-      return <MorningScreen morning={pub.morning} players={pub.players} endsAt={pub.endsAt} />;
+      return <MorningScreen endsAt={pub.endsAt} />;
     case 'discussion':
       return <DiscussionScreen endsAt={pub.endsAt} />;
     case 'vote':

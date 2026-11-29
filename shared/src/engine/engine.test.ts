@@ -48,12 +48,53 @@ describe('phase machine', () => {
     expect(seen).toEqual(['intro', 'nightfall', 'mafia', 'doctor', 'detective', 'morning', 'discussion', 'voting', 'elimination', 'nightfall']);
     expect(s.endsAt).toBeGreaterThan(t);
   });
-  it('does not end doctor phase early (no alive-leak), but ends mafia early on lock', () => {
-    let s = step(makeGame(R7), 'mafia');
-    s = lock(s, 'p5');
+  it('does not end the doctor phase early (no alive-leak)', () => {
+    let s = advance(step(makeGame(R7), 'mafia'), (t += 1000));
     expect(s.phase).toBe('doctor');
     s = act(s, 'p4', { type: 'doctor:protect', targetId: 'p5' });
     expect(s.phase).toBe('doctor');
+  });
+});
+
+describe('mafia timer', () => {
+  it('gives the mafia 60 seconds and the doctor and detective 30', () => {
+    let s = step(makeGame(R7), 'mafia');
+    expect(s.endsAt! - t).toBe(60_000);
+    s = advance(s, (t += 1000));
+    expect(s.endsAt! - t).toBe(30_000);
+    s = advance(s, (t += 1000));
+    expect(s.phase).toBe('detective');
+    expect(s.endsAt! - t).toBe(30_000);
+  });
+  it('cuts the clock to 10 seconds when every living mafia confirms, staying in the mafia phase', () => {
+    let s = step(makeGame(R7), 'mafia');
+    t += 5_000; // 55 s left
+    s = lock(s, 'p5');
+    expect(s.phase).toBe('mafia');
+    expect(s.night.lockedTarget).toBe('p5');
+    expect(s.endsAt).toBe(t + 10_000);
+  });
+  it('leaves the clock alone when 10 seconds or less remain', () => {
+    let s = step(makeGame(R7), 'mafia');
+    const endsAt = s.endsAt!;
+    t = endsAt - 7_000;
+    s = lock(s, 'p5');
+    expect(s.phase).toBe('mafia');
+    expect(s.endsAt).toBe(endsAt);
+  });
+  it('does not cut the clock before everyone agrees', () => {
+    let s = step(makeGame(R7), 'mafia');
+    const endsAt = s.endsAt!;
+    s = act(s, 'p1', { type: 'mafia:pick', targetId: 'p5' });
+    s = act(s, 'p1', { type: 'mafia:confirm' });
+    expect(s.endsAt).toBe(endsAt);
+  });
+  it('locks picks once the family has decided, but chat stays open', () => {
+    let s = lock(step(makeGame(R7), 'mafia'), 'p5');
+    expect(fail(s, 'p1', { type: 'mafia:pick', targetId: 'p6' })).toBe('already-acted');
+    expect(fail(s, 'p2', { type: 'mafia:confirm' })).toBe('already-acted');
+    s = act(s, 'p1', { type: 'mafia:chat', text: 'Done.' });
+    expect(s.night.lockedTarget).toBe('p5');
   });
 });
 
@@ -77,7 +118,7 @@ describe('mafia', () => {
     s = act(s, 'p2', { type: 'mafia:pick', targetId: 'p5' });
     expect(s.night.confirmed).toEqual(['p1']);
     s = act(s, 'p2', { type: 'mafia:confirm' });
-    expect(s.phase).toBe('doctor');
+    expect(s.phase).toBe('mafia'); // locked: the clock is cut to 10 s, not ended
     expect(s.night.lockedTarget).toBe('p5');
   });
   it('timer expiry without unanimity → no kill', () => {
