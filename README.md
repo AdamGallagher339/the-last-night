@@ -71,6 +71,7 @@ A cinematic Mafia party game for 5–20 players. The TV tells the story; every p
 - **Lily, a pre-recorded 1920s narrator.** Her lines ship with the game, so she speaks offline and on the online site too.
 - **Private phone roles.** Each phone shows only its player's secrets. "My role" brings them back at any time, and the Detective's casebook keeps every result.
 - **Server-authoritative secrecy.** The server decides everything. The TV never receives roles, Mafia chat, or private results before the game ends, and a privacy test plays full games to check this.
+- **Ghosts.** Dead players move to "From the other side": they see everyone's role, watch the night as it happens (the Mafia's pick and chat, the Doctor's protection, the Detective's search) and chat with the other dead. The living and the TV never see any of it.
 - **Host admin menu** (press **A** or **Esc**): pause, restart phase, skip scene, advance, remove a player, end game, or restart.
 - **Reconnects.** A phone that reloads or drops out returns to its seat with its role. A TV reload carries on with the same game.
 - **Online or on a laptop.** Play on the free Render site from anywhere, or run it on one laptop over local Wi-Fi.

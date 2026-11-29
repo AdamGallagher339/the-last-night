@@ -34,11 +34,13 @@ export const priv = (role: RoleId, over: Partial<GamePrivateView> = {}): GamePri
   doctor: null,
   detective: null,
   vote: null,
+  ghost: null,
   ...over,
 });
 
 export const fakeActions = (): PlayerActions => ({
   chat: vi.fn(),
+  ghostChat: vi.fn(),
   pick: vi.fn(),
   confirm: vi.fn(),
   protect: vi.fn(),

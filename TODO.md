@@ -14,8 +14,13 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - [ ] **Listen on real speakers:** the owner liked Midnight on Mulberry Street and The Long Table; the three newer pieces (lobby, day, Town win) are untested by ear. Knobs: `scripts/music/pieces.mjs` (score, tempo, levels).
 - [ ] Safari/iOS decoding of the MP3 loops was not tried; Chrome/Edge are the target for the TV.
 
+## Ghost chat (P2.2)
+- [x] Ghost view (roles, live night, casebook), `ghost:chat` (dead only, rate limited), "From the other side" phone screen, privacy tests, e2e `qa-ghost.spec.ts`.
+- [ ] A player removed by the host mid-game is sent to the join screen (their session is forgotten, as before), so a removed phone is not kept as a ghost; only the view is (tested).
+- [ ] Try it with real phones: does the ghost screen scroll comfortably with the keyboard open?
+
 ## Optional ideas (owner's call)
-- Lobby settings (timers, Mafia count); dead players' ghost chat; end-of-game newspaper recap; new roles from the spec; games that survive restarts online (free Render Key Value); uniform phone vibration on phase changes; an s&box version (deferred).
+- Lobby settings (timers, Mafia count); end-of-game newspaper recap; new roles from the spec; games that survive restarts online (free Render Key Value); uniform phone vibration on phase changes; an s&box version (deferred).
 
 ## Known limitations
 - All game and room state is in memory: restarting the server loses the game (decision #70). Server restart recovery is covered by unit tests only.

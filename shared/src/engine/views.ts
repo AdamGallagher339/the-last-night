@@ -1,6 +1,7 @@
 import { getRole, type RoleId } from '../roles/registry';
 import type { RoleDefinition, Team } from '../roles/types';
 import type { Difficulty } from '../views';
+import { ghostView } from './ghost';
 import { mafiaOptions } from './night';
 import {
   findPlayer,
@@ -105,6 +106,20 @@ export interface VotePrivate {
   canVote: boolean;
 }
 
+/** A ghost's private extras: everything the living cannot know. Built only for dead players, never sent to the TV. */
+export interface GhostPrivate {
+  roles: { playerId: string; roleId: string; roleName: string; team: Team }[];
+  /** Ghost chat history for this game. */
+  chat: ChatMessage[];
+  casebook: CasebookEntry[];
+  /** The night as it happens (night phases only). */
+  tonight: {
+    mafia: { picks: { playerId: string; targetId: string | null; confirmed: boolean }[]; lockedTargetId: string | null; chat: ChatMessage[] };
+    protectingId: string | null;
+    investigation: DetectiveResult | null;
+  } | null;
+}
+
 export interface GamePrivateView {
   playerId: string;
   alive: boolean;
@@ -115,6 +130,8 @@ export interface GamePrivateView {
   doctor: DoctorPrivate | null;
   detective: DetectivePrivate | null;
   vote: VotePrivate | null;
+  /** Non-null for a dead player while the game runs. */
+  ghost: GhostPrivate | null;
 }
 
 /** Dead players and finished games get their own role only; everything else is in the public view. */
@@ -130,10 +147,12 @@ export function privateView(s: GameState, playerId: string): GamePrivateView {
     doctor: null,
     detective: null,
     vote: null,
+    ghost: null,
   };
   if (getRole(me.role).nightAction === 'investigate') {
     view.detective = { casebook: s.casebook, result: null, options: [], canAct: false };
   }
+  if (!me.alive && s.phase !== 'gameOver') view.ghost = ghostView(s);
   if (!me.alive || s.phase === 'gameOver') return view;
 
   const role = getRole(me.role);

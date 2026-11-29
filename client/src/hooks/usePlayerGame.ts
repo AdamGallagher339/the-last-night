@@ -6,6 +6,8 @@ import type { AppSocket } from './useSocket';
 /** Everything a phone can do during a game. Each maps to exactly one socket event; the server validates it. */
 export interface PlayerActions {
   chat(text: string): void;
+  /** Dead players only; the server refuses it from the living. */
+  ghostChat(text: string): void;
   pick(targetId: string): void;
   confirm(): void;
   protect(targetId: string): void;
@@ -56,6 +58,7 @@ export function usePlayerGame(socket: AppSocket | null) {
   const actions = useMemo<PlayerActions>(
     () => ({
       chat: (text) => socket?.emit(EVENTS.mafiaChat, { text }),
+      ghostChat: (text) => socket?.emit(EVENTS.ghostChat, { text }),
       pick: (targetId) => socket?.emit(EVENTS.mafiaPick, { targetId }),
       confirm: () => socket?.emit(EVENTS.mafiaConfirm),
       protect: (targetId) => socket?.emit(EVENTS.doctorProtect, { targetId }),

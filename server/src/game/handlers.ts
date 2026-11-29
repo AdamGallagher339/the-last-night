@@ -101,6 +101,10 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
       const text = parseText(p);
       return text === null ? null : { type: 'mafia:chat', text };
     });
+    on(EVENTS.ghostChat, (p) => {
+      const text = parseText(p);
+      return text === null ? null : { type: 'ghost:chat', text };
+    });
     on(EVENTS.mafiaPick, (p) => {
       const targetId = parseTarget(p);
       return targetId ? { type: 'mafia:pick', targetId } : null;

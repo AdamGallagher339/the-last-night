@@ -91,7 +91,7 @@ function Screen({ screen, pub, priv, actions }: { screen: ReturnType<typeof pick
     case 'elimination':
       return <EliminationScreen elimination={pub.elimination ?? { playerId: null }} rounds={pub.voteRounds} players={pub.players} />;
     case 'dead':
-      return <DeadScreen pub={pub} />;
+      return <DeadScreen pub={pub} priv={priv} actions={actions} />;
     case 'gameOver':
       return <GameOverScreen pub={pub} selfId={selfId} />;
     case 'sleep':
