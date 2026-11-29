@@ -1,0 +1,16 @@
+# Render Blueprint: New -> Blueprint -> pick this repository -> Apply. Free plan, no card.
+services:
+  - type: web
+    name: the-last-night
+    runtime: node
+    plan: free
+    # Vite and TypeScript are devDependencies, so install them even if Render sets NODE_ENV=production.
+    buildCommand: npm ci --include=dev && npm run build
+    # Runs the server through tsx (a normal dependency in server/package.json) without rebuilding.
+    startCommand: npm run start:online
+    healthCheckPath: /api/info
+    envVars:
+      - key: TLN_MODE
+        value: online
+      - key: NODE_VERSION
+        value: "22"
