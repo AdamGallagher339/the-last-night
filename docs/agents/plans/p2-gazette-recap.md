@@ -3,7 +3,7 @@
 ## Summary
 The engine keeps an append-only `history` (night, day, removal and end-game events). It reaches views only through `summary.history` at game over. A pure builder (`shared/src/engine/gazette.ts`) turns summary + winner into masthead, headline and one text item per night/day; the TV (`client/src/host/gazette/*`) and phones render that one structure, so wording cannot diverge.
 
-## Decisions (logged as #99)
+## Decisions (logged as #101)
 - `GameState.history: HistoryEvent[]` (one appended field; types live in `engine/history.ts` to keep `state.ts` edits to one line each).
   - `night`: recorded by `resolveNight` — night number, Mafia's locked target (or null), Doctor's protection, Detective result, morning outcome.
   - `day`: recorded when voting closes into `elimination` — closed `VoteRound`s and the eliminated id (or null).

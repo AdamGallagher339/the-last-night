@@ -1,5 +1,6 @@
 /** Socket.IO contract shared by server and client. */
 import type { GamePrivateView, GamePublicView } from './engine/views';
+import type { GameSettings } from './settings';
 import type { Difficulty, LobbyPublicView, PlayerSelfView } from './views';
 
 export const NAMESPACES = { host: '/host', player: '/player' } as const;
@@ -13,6 +14,7 @@ export const EVENTS = {
   lobbyJoin: 'lobby:join',
   lobbyResume: 'lobby:resume',
   hostSetDifficulty: 'host:setDifficulty',
+  hostSetSettings: 'host:setSettings',
   hostStartGame: 'host:startGame',
   hostRemovePlayer: 'host:removePlayer',
   hostReturnToLobby: 'host:returnToLobby',
@@ -97,6 +99,8 @@ export interface ClientToServer {
   'lobby:join': (payload: { code: string; name: string }) => void;
   'lobby:resume': (payload: { token: string }) => void;
   'host:setDifficulty': (payload: { difficulty: Difficulty }) => void;
+  /** Lobby only; a partial patch of known keys, validated and clamped by the server. */
+  'host:setSettings': (payload: Partial<GameSettings>) => void;
   'host:startGame': () => void;
   'host:removePlayer': (payload: { playerId: string }) => void;
   'host:returnToLobby': () => void;

@@ -1,5 +1,6 @@
 import { LOBBY } from '../lobby';
 import type { RoleId } from '../roles/registry';
+import { maxFixedMafia } from '../settings';
 import { ROLE_BALANCE, type RoleBalance } from './config';
 
 export type Rng = () => number;
@@ -10,8 +11,12 @@ export const secureRandom: Rng = () => {
   return ((hi! >>> 11) * 2 ** 32 + lo!) / 2 ** 53;
 };
 
-export function roleCounts(n: number, balance: RoleBalance = ROLE_BALANCE): Record<RoleId, number> {
-  const mafia = Math.max(balance.minMafia, Math.floor(n / balance.playersPerMafia));
+/** `mafiaOverride` (from the lobby settings) replaces the formula; it is kept below parity (floor((n-1)/2)). */
+export function roleCounts(n: number, balance: RoleBalance = ROLE_BALANCE, mafiaOverride?: number): Record<RoleId, number> {
+  const mafia =
+    mafiaOverride === undefined
+      ? Math.max(balance.minMafia, Math.floor(n / balance.playersPerMafia))
+      : Math.min(maxFixedMafia(n), Math.max(1, Math.round(mafiaOverride)));
   const detective = balance.detectives;
   const doctor = balance.doctors;
   return { mafia, detective, doctor, civilian: n - mafia - detective - doctor };
@@ -22,13 +27,14 @@ export function distribute(
   playerIds: readonly string[],
   rng: Rng = secureRandom,
   balance: RoleBalance = ROLE_BALANCE,
+  mafiaCount?: number,
 ): Record<string, RoleId> {
   const n = playerIds.length;
   if (n < LOBBY.MIN_PLAYERS || n > LOBBY.MAX_PLAYERS) {
     throw new Error(`A game needs ${LOBBY.MIN_PLAYERS}–${LOBBY.MAX_PLAYERS} players (got ${n}).`);
   }
   if (new Set(playerIds).size !== n) throw new Error('Duplicate player ids.');
-  const counts = roleCounts(n, balance);
+  const counts = roleCounts(n, balance, mafiaCount);
   if (counts.civilian < 0) throw new Error('Role balance needs more players than the room has.');
   const deck: RoleId[] = [];
   for (const [role, count] of Object.entries(counts) as [RoleId, number][]) for (let i = 0; i < count; i++) deck.push(role);

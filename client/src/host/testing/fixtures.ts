@@ -1,4 +1,4 @@
-import { PHASE_SECONDS, type GamePublicView, type Phase, type PublicPlayer } from '@tln/shared';
+import { DEFAULT_SETTINGS, PHASE_SECONDS, type GamePublicView, type Phase, type PublicPlayer } from '@tln/shared';
 
 export const NOW = 1_000_000;
 
@@ -17,6 +17,7 @@ export function fixture(phase: Phase, elapsedMs = 0, extra: Partial<GamePublicVi
     pausedAt: null,
     nightNumber: 1,
     difficulty: 'normal',
+    settings: DEFAULT_SETTINGS,
     players: players(),
     morning: null,
     voting: null,

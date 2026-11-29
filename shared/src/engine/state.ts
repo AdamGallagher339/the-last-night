@@ -2,7 +2,7 @@ import type { RoleId } from '../roles/registry';
 import { getRole } from '../roles/registry';
 import type { Team } from '../roles/types';
 import type { Difficulty } from '../views';
-import { PHASE_SECONDS } from './config';
+import { DEFAULT_SETTINGS, phaseSeconds, resolveMafiaCount, type GameSettings } from '../settings';
 import { distribute, type Rng } from './distribute';
 import type { HistoryEvent } from './history';
 
@@ -82,6 +82,8 @@ export interface VoteRound {
 
 export interface GameState {
   difficulty: Difficulty;
+  /** Host-chosen timers and Mafia count, fixed for the whole game (public). */
+  settings: GameSettings;
   nightNumber: number;
   phase: Phase;
   /** Epoch ms when the phase ends; null at gameOver. */
@@ -130,12 +132,14 @@ export const clone = <T>(v: T): T => structuredClone(v);
 
 export function enterPhase(s: GameState, phase: Phase, now: number): void {
   s.phase = phase;
-  s.endsAt = phase === 'gameOver' || phase === 'lobby' ? null : now + PHASE_SECONDS[phase] * 1000;
+  s.endsAt = phase === 'gameOver' || phase === 'lobby' ? null : now + phaseSeconds(s.settings, phase) * 1000;
 }
 
 export interface CreateGameInput {
   players: { id: string; name: string }[];
   difficulty: Difficulty;
+  /** Omit for the defaults. */
+  settings?: GameSettings;
   now: number;
   rng?: Rng;
   /** Fixed roles (tests). Omit to distribute randomly. */
@@ -143,10 +147,11 @@ export interface CreateGameInput {
 }
 
 /** Starts a game in the `intro` phase. Throws if the player count is outside 5–20. */
-export function createGame({ players, difficulty, now, rng, roles }: CreateGameInput): GameState {
-  const assigned = roles ?? distribute(players.map((p) => p.id), rng);
+export function createGame({ players, difficulty, now, rng, roles, settings = DEFAULT_SETTINGS }: CreateGameInput): GameState {
+  const assigned = roles ?? distribute(players.map((p) => p.id), rng, undefined, resolveMafiaCount(settings, players.length));
   const s: GameState = {
     difficulty,
+    settings: { ...settings },
     nightNumber: 0,
     phase: 'intro',
     endsAt: null,
