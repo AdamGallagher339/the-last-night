@@ -24,6 +24,28 @@
       "loopEnd": 80.0501
     },
     {
+      "id": "waltz-serenade",
+      "file": "waltz-serenade.mp3",
+      "title": "Lamplight Serenade",
+      "performer": "The Last Night house band (original, synthesised)",
+      "year": 2026,
+      "kind": "original",
+      "moods": [
+        "night"
+      ],
+      "composers": [
+        {
+          "name": "Original composition for The Last Night",
+          "died": null
+        }
+      ],
+      "source": "https://github.com/AdamGallagher339/the-last-night/blob/main/scripts/music/pieces.mjs",
+      "licence": "Original work for this project (no third-party material); score in scripts/music/pieces.mjs",
+      "reasoning": "Written and rendered from code for this game (mandolin, accordion, bass and strings built from sine partials in scripts/music/dsp.mjs). No sample, recording or melody of any other work is used or quoted.",
+      "loopStart": 0.0501,
+      "loopEnd": 83.126
+    },
+    {
       "id": "waltz-mafia",
       "file": "waltz-mafia.mp3",
       "title": "The Long Table",

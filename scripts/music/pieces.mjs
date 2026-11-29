@@ -114,6 +114,28 @@ const townB = [
   bar('C', [0,72,3]),
 ];
 
+/** A slow, romantic waltz for the night (B minor): long singing notes, wide leaps, then a stepwise climb. Original tune. A B A, 24 bars at 52 bpm. */
+const loveA = [
+  bar('Bm', [0,78,2], [2,74,1]),
+  bar('G', [0,79,1.5], [1.5,78,0.5], [2,74,1]),
+  bar('Em', [0,76,2], [2,71,1]),
+  bar('F#7', [0,73,1], [1,76,1], [2,78,1]),
+  bar('Bm', [0,83,2], [2,81,1]),
+  bar('Em', [0,79,1], [1,76,1], [2,79,1]),
+  bar('F#7', [0,78,1.5], [1.5,76,0.5], [2,73,1]),
+  bar('Bm', [0,74,3]),
+];
+const loveB = [
+  bar('D', [0,81,2], [2,78,1]),
+  bar('A', [0,76,1], [1,81,1], [2,85,1]),
+  bar('G', [0,83,2], [2,79,1]),
+  bar('F#7', [0,81,1.5], [1.5,78,0.5], [2,76,1]),
+  bar('Em', [0,79,1], [1,76,1], [2,71,1]),
+  bar('Bm', [0,74,2], [2,78,1]),
+  bar('F#7', [0,76,1], [1,73,1], [2,70,1]),
+  bar('Bm', [0,71,3]),
+];
+
 export const PIECES = [
   {
     id: 'night',
@@ -127,6 +149,20 @@ export const PIECES = [
       { bars: nightA, lead: 'mandolin' },
       { bars: nightB, lead: 'both' },
       { bars: nightA, lead: 'accordion' },
+    ],
+  },
+  {
+    id: 'serenade',
+    title: 'Lamplight Serenade',
+    bpm: 52,
+    seed: 61,
+    stabs: 0.08,
+    levels: { lead: 0.58, accordion: 0.32, pad: 0.24, bass: 0.5 },
+    moods: ['night'],
+    sections: [
+      { bars: loveA, lead: 'mandolin' },
+      { bars: loveB, lead: 'both' },
+      { bars: loveA, lead: 'accordion' },
     ],
   },
   {
