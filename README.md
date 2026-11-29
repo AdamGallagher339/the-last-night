@@ -126,6 +126,9 @@ Workspaces `shared/` (the pure game engine, role registry and the socket contrac
 
 For contributors, `npm ci`, `npm run dev`, `npm test` and `npm run e2e` cover development and testing. Rules for contributors and AI agents are in `CLAUDE.md`.
 
+### Automatic deploys (GitHub Actions)
+`.github/workflows/ci-deploy.yml` runs typecheck and the unit tests on every pull request and every push to `main`; after a push to `main` passes, it calls a Render **Deploy Hook**. One-time setup: in Render open the service, **Settings**, copy the **Deploy Hook** URL, and turn **Auto-Deploy** to **Off** (so only passing builds deploy); in GitHub open **Settings, Secrets and variables, Actions** and add a repository secret named `RENDER_DEPLOY_HOOK` with that URL. The Playwright e2e suite is not part of CI (about 15 minutes, needs browsers); run `npm run e2e` locally for UI changes.
+
 ## Credits and licences
 
 All art, sound and visuals are original to this project or openly licensed. Fonts are *Limelight* and *Cormorant Garamond* (SIL Open Font Licence 1.1). Sound effects are synthesised in the browser. The audio files are the narrator's clips (generated with Kokoro-82M, Apache-2.0, voice *Lily*) and six original waltzes written for the game. Full list in [`docs/ASSETS.md`](docs/ASSETS.md).
