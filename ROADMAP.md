@@ -12,3 +12,15 @@ Each stage is one session → one PR → manager review → merge. Details per s
 | 6 | Audio and polish: Web Audio engine, volume controls, transitions | Sonnet | done (#6) |
 | 7 | Admin and reliability: admin panel, pause/skip/restart, recovery, privacy audit | Sonnet | done (#7) |
 | 8 | Final QA: full test matrix, README, start scripts, testing report | Sonnet + Opus review | done (#8) |
+
+## Phase 2 — features and polish
+
+Plan and file ownership: `docs/agents/graphs/phase2.md`.
+
+| # | Feature | Status |
+|---|---------|--------|
+| P2.1 | Lobby game settings (timers, Mafia count) | in progress |
+| P2.2 | Ghost chat for dead players | in progress |
+| P2.3 | End-of-game Blackwood Gazette recap | pending |
+| P2.4 | Phone polish (vibration, turn cue, wake lock) | pending |
+| P2.5 | Online games survive restarts | pending |
