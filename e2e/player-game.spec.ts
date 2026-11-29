@@ -3,7 +3,7 @@ import { io, type Socket } from 'socket.io-client';
 
 // Phones: iPhone 13 geometry/touch, run on the installed Chromium (the descriptor's default browser is WebKit).
 const { defaultBrowserType: _ignored, ...iphone } = devices['iPhone 13'];
-const BASE = 'http://localhost:3100';
+const BASE = `http://localhost:${process.env.E2E_PORT ?? 3100}`;
 
 /** A host socket authenticated with the loopback-only host key; collects every public view it is sent. */
 async function connectHost(request: import('@playwright/test').APIRequestContext) {
