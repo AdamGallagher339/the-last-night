@@ -145,7 +145,7 @@ export interface CreateGameInput {
 
 /** Starts a game in the `intro` phase. Throws if the player count is outside 5–20. */
 export function createGame({ players, difficulty, now, rng, roles, settings = DEFAULT_SETTINGS }: CreateGameInput): GameState {
-  const assigned = roles ?? distribute(players.map((p) => p.id), rng);
+  const assigned = roles ?? distribute(players.map((p) => p.id), rng, undefined, resolveMafiaCount(settings, players.length));
   const s: GameState = {
     difficulty,
     settings: { ...settings },
