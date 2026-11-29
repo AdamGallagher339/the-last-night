@@ -7,6 +7,7 @@ import { DifficultyToggle } from './DifficultyToggle';
 import { SettingsSummary } from './SettingsSummary';
 import { JoinPanel } from './JoinPanel';
 import { PlayerList } from './PlayerList';
+import { ScoreboardPanel } from './ScoreboardPanel';
 
 export interface LobbyScreenProps {
   /** null until the first `lobby:view` arrives. */
@@ -19,6 +20,8 @@ export interface LobbyScreenProps {
   onSettings: (patch: Partial<GameSettings>) => void;
   onStart: () => void;
   onRemove: (id: string) => void;
+  /** Forget the evening's results; the button shows only when there are some. */
+  onNewEvening?: () => void;
 }
 
 /** In-theme wait: a gently pulsing lamp, shown until the server has sent something to draw. */
@@ -37,7 +40,7 @@ export function LobbyLoading() {
 }
 
 /** The TV lobby: fills the 16:9 frame (vw/vh units) with the join panel on the left and the guest list on the right. */
-export function LobbyScreen({ view, connection, error, canStart, needed, onDifficulty, onSettings, onStart, onRemove }: LobbyScreenProps) {
+export function LobbyScreen({ view, connection, error, canStart, needed, onDifficulty, onSettings, onStart, onRemove, onNewEvening }: LobbyScreenProps) {
   return (
     <main className="relative z-10 flex h-screen w-screen flex-col overflow-hidden px-[4vw] py-[1.6vw]">
       <LobbyBackdrop />
@@ -63,6 +66,16 @@ export function LobbyScreen({ view, connection, error, canStart, needed, onDiffi
               </span>
             </p>
             <PlayerList players={view.players} onRemove={onRemove} canRemove={!view.locked} />
+            {view.scoreboard.games > 0 && (
+              <div className="flex min-h-0 flex-col gap-[0.4vw]">
+                <ScoreboardPanel board={view.scoreboard} />
+                {onNewEvening && !view.locked && (
+                  <button type="button" data-testid="new-evening" onClick={onNewEvening} className="self-end text-[1.4vw] italic text-cream/60 underline hover:text-cream">
+                    New evening
+                  </button>
+                )}
+              </div>
+            )}
             <div className="mt-auto flex flex-col gap-[1vw]">
               {error && (
                 <p role="alert" className="text-[2vw] text-blood" data-testid="host-error">

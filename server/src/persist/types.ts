@@ -1,4 +1,4 @@
-import type { GameState } from '@tln/shared';
+import type { GameState, Scoreboard } from '@tln/shared';
 import type { RoomStatus } from '../room/Room';
 
 /**
@@ -15,6 +15,9 @@ export interface RoomSnapshot {
   /** The lobby's game settings (timers, Mafia count). Absent in snapshots saved before P2.1. */
   gameSettings?: Record<string, unknown>;
   hostTokenHash: string;
+  /** The evening scoreboard and whether the current game is already on it. Absent in snapshots saved before P3. */
+  scoreboard?: Scoreboard;
+  scored?: boolean;
   players: { id: string; name: string; tokenHash: string }[];
   /** The full engine state of the running (or finished) game; null in the lobby. */
   game: GameState | null;
