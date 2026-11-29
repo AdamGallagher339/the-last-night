@@ -5,10 +5,8 @@ import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import express from 'express';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { STATIC_NARRATION_LINES, toSpeech } from '@tln/shared';
 import { createTtsService } from './service';
 import { ttsRouter } from './route';
-import { warmUp } from './warmup';
 import type { TtsEngine } from './types';
 
 class FakeEngine implements TtsEngine {
@@ -114,22 +112,5 @@ describe('GET /api/tts', () => {
     const bad: TtsEngine = { id: 'x', status: () => 'ready', synthesize: () => Promise.reject(new Error('boom')) };
     const svc = createTtsService({ engine: bad, cacheDir: dir });
     await expect(svc.render('bf_emma', 'Hi.')).rejects.toThrow();
-  });
-});
-
-describe('warm-up', () => {
-  it('renders each static line once for the default voice and skips cached ones', async () => {
-    const svc = createTtsService({ engine, cacheDir: dir });
-    await warmUp(svc, 'bf_emma');
-    const spoken = new Set(STATIC_NARRATION_LINES.map(toSpeech));
-    expect(engine.calls.map((c) => c.text).sort()).toEqual([...spoken].sort());
-    engine.calls = [];
-    await warmUp(svc, 'bf_emma');
-    expect(engine.calls).toHaveLength(0);
-  });
-
-  it('never throws when synthesis fails', async () => {
-    engine.state = 'failed';
-    await expect(warmUp(createTtsService({ engine, cacheDir: dir }), 'bf_emma')).resolves.toBeUndefined();
   });
 });

@@ -86,7 +86,7 @@ export function AudioControls({ engine, narrator }: { engine: AudioEngine; narra
               />
             </label>
           ))}
-          {narrator && (voices.length > 0 || kokoro !== 'unavailable') && (
+          {narrator && (voices.length > 0 || kokoro !== 'unavailable' || narrator.hasRecorded()) && (
             <>
               <label className="flex items-center justify-between gap-[1vw]">
                 <span>Narrator</span>
@@ -105,7 +105,7 @@ export function AudioControls({ engine, narrator }: { engine: AudioEngine; narra
                     onChange={(e) => set({ voice: e.target.value || null })}
                     className="w-full border border-gold/40 bg-noir px-[0.4vw] py-[0.2vw] text-cream"
                   >
-                    <option value="">Automatic (female)</option>
+                    <option value="">Lily (1920s narrator)</option>
                     {kokoro !== 'unavailable' && (
                       <optgroup label="Kokoro (natural)">
                         {KOKORO_VOICES.map((v) => (
