@@ -27,7 +27,7 @@ export const NAMES = ['Alice', 'Bertie', 'Clara', 'Dmitri', 'Elsie', 'Freddie', 
 export async function startServer(port: number, env: Record<string, string> = {}): Promise<ChildProcess> {
   // A stray server on this port (e.g. a manual smoke test left running) would answer /api/info and silently replace ours.
   if (await fetch(`http://localhost:${port}/api/info`).then((r) => r.ok, () => false)) {
-    throw new Error(`Port ${port} is already in use by another server; stop it before running the QA specs.`);
+    throw new Error(`Port ${port} is already in use by another server; stop it, or run with a different E2E_PORT (at least 1000 apart from any other running suite).`);
   }
   const server = spawn(process.execPath, ['--import', 'tsx', 'src/index.ts'], { cwd: 'server', env: { ...process.env, PORT: String(port), TLN_FAST: '2', PUBLIC_HOST: 'blackwood.local', ...env }, stdio: 'ignore' });
   for (let i = 0; i < 60; i++) {
