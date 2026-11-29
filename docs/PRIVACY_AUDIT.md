@@ -6,7 +6,7 @@ Rule: the host/TV socket never receives roles, Mafia ids, night actions, detecti
 
 | Event | Recipients | Content | Why it is safe |
 |---|---|---|---|
-| `devices:count` | host + all player sockets | counts of connected sockets | numbers only |
+| `devices:count` | host + all player sockets (online: only the host and phones of one room) | counts of connected sockets | numbers only; online a room never learns another room's size |
 | `lobby:view` | host + room | room code, join URL, player `{id, name, connected}`, counts, difficulty, locked | no tokens, no socket ids, no roles (`Room.publicView`) |
 | `lobby:joined` | the joining socket only | own id, name, **session token** | emitted to one socket (`socket.emit`), never broadcast; never sent to the host |
 | `lobby:removed` | the removed player's socket | none | no payload |
@@ -23,7 +23,8 @@ Client → server admin events (`host:pause`, `host:resume`, `host:restartPhase`
 | Route | Notes |
 |---|---|
 | `/api/info` | join URL and port |
-| `/api/host-key` | **loopback only**; phones get 403 |
+| `POST /api/rooms` (online only) | returns `{code, hostToken}` to the caller that created the room and nobody else; `no-store`; 5 per 10 min per IP, 50 rooms max. The token is never in a socket payload or view (test: `online.test.ts`, no payload to any host or phone contains it). Local mode: the route does not exist |
+| `/api/host-key` | **loopback only**; phones get 403; always 403 online (hosts use their room token) |
 | `/api/qr` | renders the text it is given |
 | static client | public assets only |
 
@@ -43,3 +44,9 @@ Client → server admin events (`host:pause`, `host:resume`, `host:restartPhase`
 ## Known side channel
 
 The Mafia phase ends early when the kill locks (decision #29): a TV watcher can tell the Mafia agreed. Doctor and Detective always run their full timer so their liveness is not revealed.
+
+## Online mode (hosted, many rooms)
+
+- `/host` sockets authenticate with `{code, hostToken}`; a wrong code, a wrong token, another room's token or the loopback key is refused (`unauthorized`).
+- A host socket is bound to one room and joins only that room's `host:<code>` channel. Lobby views, public views, notices, `game:closed` and device counts reach that room's host and that room's phones only. Tests run two games in parallel and assert no payload of room A (host or phones) contains room B's code or player names, that host streams only carry the allowed events and pass `assertNoSecrets`, and that host A's admin events and `removePlayer` cannot touch room B.
+- Host token exposure: it exists in the creator's HTTP response, the creator's localStorage and the `#host=` link the host chooses to copy. It is never sent to phones. The link uses the URL fragment, so it is not sent in requests or logs.

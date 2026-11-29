@@ -6,6 +6,9 @@ import type { ServerInfo } from '@tln/shared';
 import { isLoopback } from './hostKey';
 import { ttsRouter, type TtsService } from './tts';
 import { NotReadyError } from './tts/service';
+import type { RoomManager } from './room/RoomManager';
+import { roomsRouter } from './online/roomsRouter';
+import type { createRateLimiter } from './online/rateLimit';
 
 export interface AppOptions {
   publicHost: string;
@@ -15,20 +18,25 @@ export interface AppOptions {
   hostKey: string;
   /** Narrator voice (Kokoro). Optional: without it /api/tts answers 503 and the TV uses the browser voice. */
   tts?: TtsService;
+  /** Online (hosted) mode: public URL, room creation and no loopback host key. Omit for the laptop. */
+  online?: { manager: RoomManager; limiter: ReturnType<typeof createRateLimiter>; baseUrl: string };
 }
 
 const unavailableTts: TtsService = { status: () => 'failed', cached: () => null, render: () => Promise.reject(new NotReadyError('off')) };
 
-export function createApp({ publicHost, port, clientDir, hostKey, tts }: AppOptions): Express {
+export function createApp({ publicHost, port, clientDir, hostKey, tts, online }: AppOptions): Express {
   const app = express();
+  if (online) app.set('trust proxy', 1); // one proxy (Render) in front: the room rate limit needs the real client IP
 
   app.get('/api/info', (_req, res) => {
-    const info: ServerInfo = { joinBaseUrl: `http://${publicHost}:${port}`, port };
+    const info: ServerInfo = online
+      ? { joinBaseUrl: online.baseUrl, port, mode: 'online' }
+      : { joinBaseUrl: `http://${publicHost}:${port}`, port };
     res.json(info);
   });
   // The TV is plugged into the laptop, so only the laptop itself may fetch the host key (phones get 403).
   app.get('/api/host-key', (req, res) => {
-    if (!isLoopback(req.socket.remoteAddress)) {
+    if (online || !isLoopback(req.socket.remoteAddress)) {
       res.status(403).json({ error: 'The host screen must be opened on the laptop running the game.' });
       return;
     }
@@ -48,6 +56,7 @@ export function createApp({ publicHost, port, clientDir, hostKey, tts }: AppOpti
       next(error);
     }
   });
+  if (online) app.use('/api/rooms', roomsRouter(online));
   app.use('/api/tts', ttsRouter({ service: tts ?? unavailableTts, hostKey }));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'not found' }));
 

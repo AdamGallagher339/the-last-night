@@ -54,6 +54,27 @@ Defaults: port `3000`, and the laptop's Wi-Fi address is detected automatically.
 - Windows (Command Prompt): `set PORT=4000` then `start.bat`; for the address shown on the QR: `set PUBLIC_HOST=192.168.1.50`.
 - macOS/Linux: `PORT=4000 PUBLIC_HOST=192.168.1.50 ./start.sh`.
 
+## Play online (free, Render)
+
+Instead of the laptop you can run the game on the internet for free, so players can join from anywhere. The laptop way above keeps working exactly as before; this is an extra.
+
+You need a free [GitHub](https://github.com) account (the one that holds this project) and a free [Render](https://render.com) account.
+
+1. Go to <https://render.com> and choose **Get Started**, then **Sign in with GitHub**. A private repository works too: when Render asks, allow its GitHub app to see the `the-last-night` repository.
+2. In the Render dashboard click **New +**, then **Blueprint**, and pick the **the-last-night** repository. Render reads the file `render.yaml` and shows one free web service named `the-last-night`.
+3. Click **Apply** (no card needed for the free plan). Wait for the build to finish (a few minutes the first time); the service then says **Live**.
+4. Open `https://<your-service-name>.onrender.com/host` on the TV (or the laptop plugged into the TV). The name is shown at the top of the service page in Render.
+5. The TV shows a QR code and a room code. Players scan the QR code with their phone from anywhere, enter a name, and you press **Begin the Night** as usual.
+
+Things to know about the free plan:
+
+- **It sleeps** after about 15 minutes without visitors. The first visit afterwards takes about a minute to wake it up; open the `/host` page a few minutes before guests arrive.
+- **A restart loses a game in progress.** The game lives in memory (decision #70). Render restarts the service when it is redeployed and now and then on its own, so do not rely on a game surviving that. The lobby code changes too.
+- **The narrator uses your browser's voice.** The natural Kokoro voice needs a large download and more memory than a free instance has, so it is off online (`TLN_TTS=on` turns it on if you pay for a bigger instance).
+- **Each TV gets its own room**, so several groups can play at once (up to 50 rooms; creating more than 5 rooms in 10 minutes from one network is refused). Rooms nobody has been in for 2 hours are removed.
+- **The host link.** Your TV page remembers its room, so a reload carries on with the same game. To show the same game on another screen, press the small **Room** button at the top right of the host screen, then **Show** or **Copy host link**, and open that link on the other device. Treat the link like a password: anyone who has it can control your game. **New game room** in the same menu abandons the game and starts a fresh room.
+- Settings (all optional, in the Render dashboard under **Environment**): `PUBLIC_URL` if you add your own domain; the others are set by `render.yaml`.
+
 ## How a game flows
 
 1. **Lobby** – players join; the host picks **Normal** or **Difficult** and begins.
@@ -110,7 +131,7 @@ What was tested, how, and what could not be tested here is in [`docs/TESTING_REP
 
 - Not yet verified on **real phones over real Wi-Fi**, a **real TV** or **real speakers**; only automated browsers (Chromium, WebKit with iPhone and Pixel profiles) were used. The sound mix has not been listened to on real hardware.
 - A game lives in the server's memory: closing the start window or restarting the computer ends it.
-- One game at a time per laptop.
+- One game at a time per laptop (online, one per TV, many in parallel).
 - Phones play no sound by design; countdowns on phones trust the phone's own clock.
 - The Mafia phase ends the moment the kill is locked, so a sharp-eyed player could notice the TV moving on quickly (decision #29).
 - The admin menu keys (A/Esc) are not announced to screen readers.

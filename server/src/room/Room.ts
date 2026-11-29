@@ -43,6 +43,8 @@ export class Room {
   readonly settings: { difficulty: Difficulty } = { difficulty: 'normal' };
   locked = false;
   status: RoomStatus = 'lobby';
+  /** Online mode: secret that authorises this room's host socket. Never put this in a view. */
+  readonly hostToken = randomBytes(32).toString('hex');
 
   constructor(
     readonly code: string,

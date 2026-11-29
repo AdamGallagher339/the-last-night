@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { NAMESPACES } from '@tln/shared';
 import { AudioHost } from '../audio/AudioHost';
 import { LobbyScreen } from '../components/host/LobbyScreen';
@@ -6,7 +6,9 @@ import { AdminMenu } from '../host/admin/AdminMenu';
 import { SceneDirector } from '../host/SceneDirector';
 import { useHostGame } from '../hooks/useHostGame';
 import { useHostLobby } from '../hooks/useHostLobby';
+import { useOnlineRoom } from '../hooks/useOnlineRoom';
 import { useSocket } from '../hooks/useSocket';
+import { OnlineRoomMenu } from '../host/OnlineRoomMenu';
 import { ReconnectBanner } from '../player/ReconnectBanner';
 
 type KeyState = { status: 'loading' } | { status: 'forbidden' } | { status: 'ready'; hostKey: string };
@@ -41,10 +43,50 @@ function useHostKey(): { key: KeyState; refresh: () => void } {
   return { key, refresh };
 }
 
+/** `/api/info` says `online` on a hosted server; anything else (including an unreachable server) is the laptop flow. */
 export function Host() {
+  const [online, setOnline] = useState<boolean | null>(null);
+  useEffect(() => {
+    fetch('/api/info')
+      .then((r) => r.json())
+      .then((info: { mode?: string }) => setOnline(info.mode === 'online'))
+      .catch(() => setOnline(false));
+  }, []);
+  if (online === null) return null;
+  return online ? <OnlineHost /> : <LocalHost />;
+}
+
+function LocalHost() {
   const { key, refresh } = useHostKey();
   if (key.status === 'forbidden') return <LaptopOnly />;
-  return <HostLobby hostKey={key.status === 'ready' ? key.hostKey : null} onUnauthorized={refresh} />;
+  return <HostLobby auth={key.status === 'ready' ? { hostKey: key.hostKey } : null} onUnauthorized={refresh} />;
+}
+
+/** Hosted: each TV owns one room (its token is kept in this browser); a stale token means the room is gone, so start another. */
+function OnlineHost() {
+  const { state, fresh } = useOnlineRoom();
+  if (state.status === 'error') {
+    return (
+      <main className="relative z-10 flex min-h-screen flex-col items-center justify-center gap-6 p-10 text-center">
+        <h1 className="font-display text-ph-xl">THE LAST NIGHT</h1>
+        <p role="alert" className="panel max-w-md p-6 text-ph-md italic text-blood" data-testid="room-error">
+          {state.message}
+        </p>
+        <button type="button" className="border-2 border-gold bg-burgundy px-6 py-3 font-display text-cream" onClick={fresh}>
+          Try again
+        </button>
+      </main>
+    );
+  }
+  const room = state.status === 'ready' ? state.room : null;
+  return (
+    <HostLobby
+      key={room?.code}
+      auth={room ? { code: room.code, hostToken: room.hostToken } : null}
+      onUnauthorized={fresh}
+      tray={room && <OnlineRoomMenu room={room} onNewRoom={fresh} />}
+    />
+  );
 }
 
 function LaptopOnly() {
@@ -59,10 +101,10 @@ function LaptopOnly() {
   );
 }
 
-function HostLobby({ hostKey, onUnauthorized }: { hostKey: string | null; onUnauthorized: () => void }) {
+function HostLobby({ auth, onUnauthorized, tray }: { auth: Record<string, string> | null; onUnauthorized: () => void; tray?: ReactNode }) {
   const socket = useSocket(NAMESPACES.host, {
-    auth: hostKey ? { hostKey } : undefined,
-    enabled: hostKey !== null,
+    auth: auth ?? undefined,
+    enabled: auth !== null,
     onConnectError: (error) => error.message === 'unauthorized' && onUnauthorized(),
   });
   const { view, error, setDifficulty, start, removePlayer } = useHostLobby(socket.socket);
@@ -87,6 +129,7 @@ function HostLobby({ hostKey, onUnauthorized }: { hostKey: string | null; onUnau
       <div className="fixed right-[1.2vw] top-[1.2vw] z-50 flex items-start gap-[0.8vw]" data-testid="host-tray">
         {/* Subscribed before SceneDirector mounts, so the first scene's cues are heard. */}
         <AudioHost view={game} />
+        {tray}
         {game && <AdminMenu view={game} actions={actions} error={error} />}
       </div>
       {notice && (
