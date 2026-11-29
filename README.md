@@ -128,13 +128,13 @@ For contributors, `npm ci`, `npm run dev`, `npm test` and `npm run e2e` cover de
 
 ## Credits and licences
 
-All art, sound and visuals are original to this project or openly licensed. Fonts are *Limelight* and *Cormorant Garamond* (SIL Open Font Licence 1.1). Sound is synthesised in the browser, so there are no audio files. The narrator's clips are generated with Kokoro-82M (Apache-2.0). Full list in [`docs/ASSETS.md`](docs/ASSETS.md).
+All art, sound and visuals are original to this project or openly licensed. Fonts are *Limelight* and *Cormorant Garamond* (SIL Open Font Licence 1.1). Music and sound effects are synthesised in the browser. The only audio files are the narrator's clips, generated with Kokoro-82M (Apache-2.0) in the voice *Lily*. Full list in [`docs/ASSETS.md`](docs/ASSETS.md).
 
 ## Known limitations
 
 - Not yet tested on **real phones over real Wi-Fi**, a **real TV** or **real speakers**. The sound mix has not been listened to on real hardware.
 - Games live in server memory. Closing the laptop's start window, restarting the computer, or a Render restart or idle sleep ends the game.
 - One game at a time per laptop; online, each TV gets its own room.
-- The Mafia phase ends early once the kill is locked, which a sharp-eyed player could notice (see decision #29 in `docs/DECISIONS.md`).
+- The Mafia turn ends 10 seconds after the Mafia all confirm, so a sharp-eyed player could notice they agreed quickly (see decisions #29 and #84 in `docs/DECISIONS.md`).
 - Esc and A are not announced to screen readers, and ambient audio keeps playing while the game is paused.
 - Start-up takes a few seconds, because the server runs TypeScript through `tsx`.
