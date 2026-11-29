@@ -103,6 +103,15 @@ export interface GameState {
   /** Set while in `elimination`; null = nobody eliminated. */
   eliminatedId: string | null;
   winner: Team | null;
+  /** Dead players' chat (secret from the living and the TV; only ghosts' private views carry it). */
+  ghostChat: GhostChatState;
+}
+
+export interface GhostChatState {
+  messages: ChatMessage[];
+  /** Per-player timestamps of recent messages (rate limit). */
+  times: Record<string, number[]>;
+  seq: number;
 }
 
 export const emptyNight = (): NightState => ({
@@ -126,17 +135,17 @@ export function enterPhase(s: GameState, phase: Phase, now: number): void {
 export interface CreateGameInput {
   players: { id: string; name: string }[];
   difficulty: Difficulty;
-  now: number;
-  rng?: Rng;
   /** Omit for the defaults. */
   settings?: GameSettings;
+  now: number;
+  rng?: Rng;
   /** Fixed roles (tests). Omit to distribute randomly. */
   roles?: Record<string, RoleId>;
 }
 
 /** Starts a game in the `intro` phase. Throws if the player count is outside 5–20. */
 export function createGame({ players, difficulty, now, rng, roles, settings = DEFAULT_SETTINGS }: CreateGameInput): GameState {
-  const assigned = roles ?? distribute(players.map((p) => p.id), rng, undefined, resolveMafiaCount(settings, players.length));
+  const assigned = roles ?? distribute(players.map((p) => p.id), rng);
   const s: GameState = {
     difficulty,
     settings: { ...settings },
@@ -154,6 +163,7 @@ export function createGame({ players, difficulty, now, rng, roles, settings = DE
     voteRounds: [],
     eliminatedId: null,
     winner: null,
+    ghostChat: { messages: [], times: {}, seq: 0 },
   };
   enterPhase(s, 'intro', now);
   return s;
