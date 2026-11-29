@@ -80,7 +80,8 @@ describe('optional roles over the wire', () => {
 
     // The host stream before game over carries no role names, no guard choice, nothing private.
     const secrets = [...h.players.map((p) => p.token)];
-    const beforeOver = h.host.received.filter((r) => !(r.event === 'game:public' && (r.payload as GamePublicView).phase === 'gameOver'));
+    const overAt = h.host.received.findIndex((r) => r.event === 'game:public' && (r.payload as GamePublicView).phase === 'gameOver');
+    const beforeOver = h.host.received.slice(0, overAt); // the scoreboard and summary may name roles once the game is over
     for (const r of h.host.received) expect(HOST_EVENTS.has(r.event), `host received ${r.event}`).toBe(true);
     for (const r of beforeOver) {
       expect(() => assertNoSecrets(r.payload, secrets), r.event).not.toThrow();

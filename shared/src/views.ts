@@ -1,5 +1,6 @@
 /** Views are built per recipient. PublicView-style objects go to the TV and everyone; private ones to one socket. */
 
+import type { Scoreboard } from './scoreboard';
 import type { GameSettings } from './settings';
 
 export type Difficulty = 'normal' | 'difficult';
@@ -21,6 +22,8 @@ export interface LobbyPublicView {
   difficulty: Difficulty;
   /** Timers and Mafia count chosen by the host; public. */
   settings: GameSettings;
+  /** The evening's results so far. Changes only when a game ends, so it never describes the game being played. */
+  scoreboard: Scoreboard;
   locked: boolean;
 }
 

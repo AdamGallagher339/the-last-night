@@ -53,6 +53,12 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - Playwright uses ports 3100/3101 (plus 32xx-37xx for the QA specs): concurrent `npm run e2e` runs in two worktrees collide. A QA spec now fails at once with "Port N is already in use" if a stray server holds its port (this was the cause of the old WebKit vote-tie failure: a manual online-mode smoke server left on port 3300).
 - Narrator: Lily (Kokoro `bf_lily`) is the only voice, pre-recorded for every fixed line (decisions #92-93). **Still to hear on real TV speakers**, online and on the laptop. Possible later: start reading the current scene when sound is enabled mid-scene.
 
+## P3 Play again and evening scoreboard
+- [x] Scoreboard (wins, points, one superlative per game), `host:playAgain`, `host:newEvening`, TV board in lobby and Gazette screen, compact phone board, persisted with the room, privacy tests, `e2e/qa-scoreboard.spec.ts`.
+- [ ] Look at the board on the real TV at 1080p/4K and on real phones (layout is tested at 1920x1080 only).
+- [ ] A phone that was only briefly offline when the host presses Play again is dropped and must rejoin; consider a short grace or a confirmation listing who will be dropped.
+- [ ] The scoreboard keeps the last 10 highlights and 40 players; a very long evening forgets the oldest superlatives.
+
 ## P3.1 optional roles (Bodyguard, Mayor, Jester)
 - [x] Three role files + registry, lobby toggles (off by default) with rule text and a too-few-players warning, `watch` phase, weighted votes, Jester ending, ghost/Gazette lines, Lily clips, privacy tests.
 - [ ] Try the three roles with real phones: is the two-tap Mayor reveal clear? Does the Bodyguard's extra night turn feel too long with `nightSeconds` at 30 s?

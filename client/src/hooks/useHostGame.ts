@@ -38,6 +38,8 @@ export function useHostGame(socket: AppSocket | null) {
   }, [socket]);
 
   const returnToLobby = useCallback(() => void socket?.emit(EVENTS.hostReturnToLobby), [socket]);
+  const playAgain = useCallback(() => void socket?.emit(EVENTS.hostPlayAgain), [socket]);
+  const newEvening = useCallback(() => void socket?.emit(EVENTS.hostNewEvening), [socket]);
   const admin = useMemo<AdminActions>(
     () => ({
       pause: () => void socket?.emit(EVENTS.hostPause),
@@ -53,5 +55,5 @@ export function useHostGame(socket: AppSocket | null) {
     [socket],
   );
 
-  return { game, returnToLobby, admin, notice };
+  return { game, returnToLobby, playAgain, newEvening, admin, notice };
 }

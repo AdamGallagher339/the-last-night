@@ -1,10 +1,14 @@
 import type { Namespace, Socket } from 'socket.io';
 import {
   EVENTS,
+  LOBBY,
+  publicView,
   type ClientToServer,
   type ErrorCode,
   type GameAction,
   type Rng,
+  resolveMafiaCount,
+  rolesFit,
   type ServerToClient,
 } from '@tln/shared';
 import { broadcastLobby, type LobbyHooks } from '../lobby/handlers';
@@ -55,6 +59,12 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
       },
   });
 
+  /** At game over the result goes on the evening scoreboard (once) and everyone gets the new lobby view. */
+  const onGameOver = (room: Room) => (state: GameState) => {
+    const summary = publicView(state).summary;
+    if (summary && room.scoreGame(summary, state.winner)) broadcastLobby(host, player, room);
+  };
+
   manager.addOnStart((room) => {
     games.set(
       room.code,
@@ -65,6 +75,7 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
         clock,
         rng: options.rng,
         sink: sinkFor(room),
+        onGameOver: onGameOver(room),
       }).start(),
     );
   });
@@ -157,6 +168,33 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
       player.to(channel(room)).emit(EVENTS.gameClosed);
       broadcastLobby(host, player, room);
     };
+    /** Same players, same settings, new roles, straight to the intro. Nothing changes unless the new game can start. */
+    socket.on(EVENTS.hostPlayAgain, () => {
+      const room = own();
+      const current = room && games.get(room.code);
+      if (!room || !current) return sendError(socket, 'no-game', 'There is no game to repeat.');
+      if (!current.isOver) return sendError(socket, 'wrong-phase', 'The game is still in progress.');
+      const here = [...room.players.values()].filter((p) => p.connected).length;
+      if (here < LOBBY.MIN_PLAYERS) {
+        return sendError(socket, 'not-enough-players', `At least ${LOBBY.MIN_PLAYERS} connected players are needed (${here} here).`);
+      }
+      const fit = rolesFit(here, room.gameSettings, resolveMafiaCount(room.gameSettings, here)); // keep the role toggles; refuse before anything changes
+      if (!fit.ok) return sendError(socket, 'bad-request', fit.message);
+      for (const p of [...room.players.values()]) if (!p.connected) room.remove(p.id); // they left: their seat is gone
+      closeGame(true);
+      const started = room.start();
+      if (!started.ok) sendError(socket, started.code, started.message);
+      broadcastLobby(host, player, room);
+    });
+    /** Forget the evening's results. Never during a game. */
+    socket.on(EVENTS.hostNewEvening, () => {
+      const room = own();
+      const current = room && games.get(room.code);
+      if (!room) return sendError(socket, 'no-game', 'This room has ended.');
+      if (current && !current.isOver) return sendError(socket, 'wrong-phase', 'Wait for the game to end.');
+      room.newEvening();
+      broadcastLobby(host, player, room);
+    });
     socket.on(EVENTS.hostReturnToLobby, () => closeGame(true));
     socket.on(EVENTS.hostRestartGame, () => closeGame(false));
 
@@ -212,6 +250,7 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
           clock,
           initialState: state,
           sink: sinkFor(room),
+          onGameOver: onGameOver(room),
         }).start(),
       );
       room.resumedNotice = true;

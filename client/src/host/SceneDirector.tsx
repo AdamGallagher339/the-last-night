@@ -47,13 +47,14 @@ const SCENES: Record<SceneId, ComponentType<SceneProps>> = {
 export interface SceneDirectorProps {
   view: GamePublicView;
   onReturnToLobby: () => void;
+  ending?: SceneProps['ending'];
   /** Override the clock (tests). */
   now?: number;
   summaryDelayMs?: number;
 }
 
 /** Maps the public view to a scene and cross-fades between scenes. Public data only. */
-export function SceneDirector({ view, onReturnToLobby, now, summaryDelayMs = 9_000 }: SceneDirectorProps) {
+export function SceneDirector({ view, onReturnToLobby, ending, now, summaryDelayMs = 9_000 }: SceneDirectorProps) {
   const tick = useNow(250);
   const clock = viewClock(view, now ?? tick); // frozen at the pause moment while paused: countdown and beats stop
   const scene = sceneFor(view, clock);
@@ -85,7 +86,7 @@ export function SceneDirector({ view, onReturnToLobby, now, summaryDelayMs = 9_0
             exit={{ opacity: 0, transition: { duration: 0.6 } }}
             transition={{ duration: 0.9 }}
           >
-            <Scene view={view} step={scene.step} now={clock} onReturnToLobby={onReturnToLobby} summaryDelayMs={summaryDelayMs} />
+            <Scene view={view} step={scene.step} now={clock} onReturnToLobby={onReturnToLobby} ending={ending} summaryDelayMs={summaryDelayMs} />
           </motion.div>
         </AnimatePresence>
       </div>

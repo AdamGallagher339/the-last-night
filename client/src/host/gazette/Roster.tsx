@@ -7,7 +7,7 @@ export function Roster({ players }: { players: GameSummary['players'] }) {
   const list = useRef<HTMLUListElement>(null);
   useAutoScroll(list, [players.length]);
   return (
-    <aside className="flex min-h-0 w-[30vw] flex-col text-[#1d1710]">
+    <aside className="flex min-h-0 flex-1 flex-col text-[#1d1710]">
       <h3 className="border-b-[0.2vw] border-[#1d1710] pb-[0.4vw] text-center font-display text-[2.4vw]">The Final Account</h3>
       <ul ref={list} data-testid="summary-roster" className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]">
         {players.map((p) => (

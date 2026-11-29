@@ -12,6 +12,7 @@ const view = (over: Partial<LobbyPublicView> = {}): LobbyPublicView => ({
   max: 20,
   difficulty: 'normal',
   settings: DEFAULT_SETTINGS,
+  scoreboard: { games: 0, rows: [], highlights: [] },
   locked: false,
   ...over,
 });

@@ -77,3 +77,27 @@ describe('createStore', () => {
     expect(createStore({ REDIS_URL: '  ' }, true)).toBeUndefined();
   });
 });
+
+describe('scoreboard in snapshots', () => {
+  it('is saved with the room and comes back after a restore, without being counted twice', async () => {
+    const { Room } = await import('../room/Room');
+    const { recordGame, EMPTY_SCOREBOARD } = await import('@tln/shared');
+    const room = new Room('ABC234', { joinBaseUrl: 'http://x' });
+    const summary = { players: [{ id: 'p1', name: 'Sal', role: 'mafia' as const, team: 'mafia' as const, alive: true }], history: [] };
+    room.players.set('p1', { id: 'p1', name: 'Sal', token: '', tokenHash: 'h', connected: false });
+    expect(room.scoreGame(summary, 'mafia')).toBe(true);
+    const back = new Room('ABC234', { joinBaseUrl: 'http://x' }, JSON.parse(JSON.stringify(room.snapshot(null))));
+    expect(back.scoreboard).toEqual(recordGame(EMPTY_SCOREBOARD, summary, 'mafia', new Set(['p1'])));
+    expect(back.scoreGame(summary, 'mafia')).toBe(false);
+    expect(back.scoreboard.games).toBe(1);
+  });
+
+  it('restores an old snapshot without a scoreboard as an empty one', async () => {
+    const { Room } = await import('../room/Room');
+    const room = new Room('ABC234', { joinBaseUrl: 'http://x' });
+    const snap = JSON.parse(JSON.stringify(room.snapshot(null)));
+    delete snap.scoreboard;
+    delete snap.scored;
+    expect(new Room('ABC234', { joinBaseUrl: 'http://x' }, snap).scoreboard).toEqual({ games: 0, rows: [], highlights: [] });
+  });
+});

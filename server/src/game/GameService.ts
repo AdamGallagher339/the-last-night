@@ -53,6 +53,8 @@ export interface GameServiceOptions {
   rng?: Rng;
   /** Restart recovery: continue from this saved state instead of creating a new game. Everyone starts disconnected. */
   initialState?: GameState;
+  /** Called once when the game moves into gameOver (not for a game restored already over). */
+  onGameOver?: (state: GameState) => void;
   /** Where errors go (default `console.error`). */
   logger?: (message: string, error: unknown) => void;
 }
@@ -155,11 +157,13 @@ export class GameService {
 
   /** State and timer first, then publishing: a sink that throws can never stop the game. */
   private commit(next: GameState): void {
+    const wasOver = this.state.phase === 'gameOver';
     this.state = next;
     this.schedule();
     const { sink } = this.options;
     this.safely('publish public view', () => sink.publishPublic(publicView(next)));
     for (const p of next.players) this.safely('publish private view', () => sink.publishPrivate(p.id, privateView(next, p.id)));
+    if (next.phase === 'gameOver' && !wasOver) this.safely('game over hook', () => this.options.onGameOver?.(next));
   }
 
   private schedule(): void {

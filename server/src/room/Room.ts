@@ -1,18 +1,22 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import {
   DEFAULT_SETTINGS,
+  EMPTY_SCOREBOARD,
   LOBBY,
   nameKey,
   normalizeName,
+  parseScoreboard,
   parseSettingsPatch,
   resolveMafiaCount,
   rolesFit,
+  recordGame,
   type Difficulty,
   type ErrorCode,
   type GameSettings,
   type LobbyPublicView,
+  type Scoreboard,
 } from '@tln/shared';
-import type { GameState } from '@tln/shared';
+import type { GameState, GameSummary, Winner } from '@tln/shared';
 import type { RoomSnapshot } from '../persist/types';
 
 export interface Player {
@@ -56,6 +60,10 @@ export class Room {
   /** Timers and Mafia count for the next game; public, lobby-only, applied when the game starts. */
   readonly gameSettings: GameSettings = { ...DEFAULT_SETTINGS };
   locked = false;
+  /** The evening's results; changes only when a game ends or the host starts a new evening. */
+  scoreboard: Scoreboard = { ...EMPTY_SCOREBOARD };
+  /** True once the current game's result is on the scoreboard, so a restored finished game is never counted twice. */
+  gameScored = false;
   status: RoomStatus = 'lobby';
   /** Online mode: secret that authorises this room's host socket. Never put this in a view. */
   readonly hostToken: string;
@@ -76,6 +84,8 @@ export class Room {
       // Re-validated like a host patch, so a damaged entry cannot smuggle odd values into the next game.
       const patch = parseSettingsPatch(restored.gameSettings ?? {});
       if (patch.ok) Object.assign(this.gameSettings, patch.patch);
+      this.scoreboard = parseScoreboard(restored.scoreboard);
+      this.gameScored = restored.scored === true;
       this.locked = restored.locked;
       this.status = restored.status;
       for (const p of restored.players) {
@@ -104,6 +114,8 @@ export class Room {
       gameSettings: { ...this.gameSettings },
       hostTokenHash: this.hostTokenHash,
       players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, tokenHash: p.tokenHash })),
+      scoreboard: this.scoreboard,
+      scored: this.gameScored,
       game,
     };
   }
@@ -186,8 +198,22 @@ export class Room {
     }
     this.locked = true;
     this.status = 'starting';
+    this.gameScored = false;
     this.options.hooks?.onStart?.(this);
     return { ok: true };
+  }
+
+  /** Adds a finished game to the scoreboard, once. Players no longer in the room do not score. */
+  scoreGame(summary: GameSummary, winner: Winner | null): boolean {
+    if (this.gameScored) return false;
+    this.gameScored = true;
+    this.scoreboard = recordGame(this.scoreboard, summary, winner, new Set(this.players.keys()));
+    return true;
+  }
+
+  /** A fresh evening: forget every result so far. */
+  newEvening(): void {
+    this.scoreboard = { ...EMPTY_SCOREBOARD, rows: [], highlights: [] };
   }
 
   /** After a finished game: same players, doors open, a new game can be started. */
@@ -218,6 +244,7 @@ export class Room {
       max: LOBBY.MAX_PLAYERS,
       difficulty: this.settings.difficulty,
       settings: { ...this.gameSettings },
+      scoreboard: this.scoreboard,
       locked: this.locked,
     };
   }
