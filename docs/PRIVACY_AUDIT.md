@@ -61,3 +61,21 @@ Nothing new reaches any client: persistence adds **no socket event and no view f
 ## Evening scoreboard and Play again (P3)
 
 New public field: `LobbyPublicView.scoreboard` (`games`, `rows[id, name, games, wins, points]`, `highlights[game, winner, title, name, detail]`). It is built only from finished games and written only in the game-over hook, so it can reveal what the Gazette already revealed about earlier games and nothing about the one being played; roles are re-dealt every game. Field names avoid the forbidden-key list in `assertNoSecrets`. Tests (`server/src/game/scoreboard.test.ts`): the board stays empty and unchanged during a game, during game two every lobby and public payload to the TV and phones passes `assertNoSecrets` with all tokens as known secrets and keeps the old board unchanged, a phone cannot trigger `host:playAgain`, and `host:playAgain` / `host:newEvening` are host-namespace events refused mid-game. New events carry no payload.
+
+## Optional roles (P3.1)
+
+New fields and who can see them (tests: `server/src/game/extraRoles.test.ts`, `shared/src/engine/extraViews.test.ts`, `client/src/host/extraScenes.test.tsx`):
+
+| Field | Host/TV | Phones | Why |
+| --- | --- | --- | --- |
+| `settings.bodyguard / mayor / jester` | yes | yes | Public by design: a role is in the deck, not who holds it. |
+| `revealedMayorId` (public view) | yes | yes | The Mayor's reveal is public by design; null until they choose. |
+| `votes[].weight` (closed rounds) | yes | yes | A revealed Mayor's ballot; only after the round ended. |
+| `night.guard` / `bodyguard.guardingId` | never | only the Bodyguard | Secret night action; ghosts also see `tonight.guardingId`. |
+| `mayor { revealed, canReveal }` | never | only the Mayor | The Mayor's private view; `canReveal` is false at night. |
+| History `guard` and `reveal` entries | only in the game-over summary | same | Gazette only. |
+
+- The `watch` phase is public (a phase name, like `doctor`) but exists only when the toggle is on, runs a fixed `nightSeconds` and never ends early, so it does not say whether a Bodyguard lives. Its TV scene is generic.
+- A guard sacrifice reaches the TV as an ordinary `morning: killed`; the TV cannot tell it from a Mafia kill.
+- Phones that are not the Bodyguard get the same "Close your eyes" screen in the `watch` phase.
+- Test `plays a night watch, a Mayor reveal and a Jester win without leaking to the host` checks that no host payload before game over contains a role name or the guard choice (settings and `revealedMayorId` excepted).

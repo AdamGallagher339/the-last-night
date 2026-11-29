@@ -1,5 +1,5 @@
 import { getRole, type RoleId } from '../roles/registry';
-import type { RoleDefinition, Team } from '../roles/types';
+import type { RoleDefinition, Team, Winner } from '../roles/types';
 import type { GameSettings } from '../settings';
 import type { Difficulty } from '../views';
 import { ghostView } from './ghost';
@@ -52,7 +52,9 @@ export interface GamePublicView {
   /** Closed rounds only: who voted for whom, tally, outcome. */
   voteRounds: VoteRound[];
   elimination: { playerId: string | null } | null;
-  winner: Team | null;
+  winner: Winner | null;
+  /** The Mayor, once they revealed themselves to the town (public by design); null before. */
+  revealedMayorId: string | null;
   /** Roles of everyone — only at gameOver. */
   summary: GameSummary | null;
 }
@@ -79,6 +81,7 @@ export function publicView(s: GameState): GamePublicView {
     voteRounds: s.voteRounds,
     elimination: s.phase === 'elimination' ? { playerId: s.eliminatedId } : null,
     winner: over ? s.winner : null,
+    revealedMayorId: s.mayorRevealed ?? null,
     summary: over
       ? { players: s.players.map((p) => ({ id: p.id, name: p.name, role: p.role, team: getRole(p.role).team, alive: p.alive })), history: s.history }
       : null,
@@ -98,6 +101,15 @@ export interface DoctorPrivate {
   protectingId: string | null;
   options: string[];
   canAct: boolean;
+}
+export interface BodyguardPrivate {
+  guardingId: string | null;
+  options: string[];
+  canAct: boolean;
+}
+export interface MayorPrivate {
+  revealed: boolean;
+  canReveal: boolean;
 }
 export interface DetectivePrivate {
   /** Every past result, oldest first, for the whole game. */
@@ -123,6 +135,7 @@ export interface GhostPrivate {
   tonight: {
     mafia: { picks: { playerId: string; targetId: string | null; confirmed: boolean }[]; lockedTargetId: string | null; chat: ChatMessage[] };
     protectingId: string | null;
+    guardingId: string | null;
     investigation: DetectiveResult | null;
   } | null;
 }
@@ -136,6 +149,8 @@ export interface GamePrivateView {
   mafia: MafiaPrivate | null;
   doctor: DoctorPrivate | null;
   detective: DetectivePrivate | null;
+  bodyguard: BodyguardPrivate | null;
+  mayor: MayorPrivate | null;
   vote: VotePrivate | null;
   /** Non-null for a dead player while the game runs. */
   ghost: GhostPrivate | null;
@@ -153,6 +168,8 @@ export function privateView(s: GameState, playerId: string): GamePrivateView {
     mafia: null,
     doctor: null,
     detective: null,
+    bodyguard: null,
+    mayor: null,
     vote: null,
     ghost: null,
   };
@@ -187,6 +204,14 @@ export function privateView(s: GameState, playerId: string): GamePrivateView {
       options: canAct ? livingPlayers(s).filter((p) => p.id !== me.id).map((p) => p.id) : [],
       canAct,
     };
+  }
+  if (role.nightAction === 'guard') {
+    const canAct = s.phase === 'watch';
+    view.bodyguard = { guardingId: night.guard ?? null, options: canAct ? livingPlayers(s).filter((p) => p.id !== me.id).map((p) => p.id) : [], canAct };
+  }
+  if (role.dayAction === 'reveal') {
+    const dayPhase = s.phase === 'discussion' || isVotingPhase(s);
+    view.mayor = { revealed: s.mayorRevealed === me.id, canReveal: dayPhase && !s.mayorRevealed };
   }
   if (isVotingPhase(s)) {
     const myVote = s.ballots[me.id] ?? null;

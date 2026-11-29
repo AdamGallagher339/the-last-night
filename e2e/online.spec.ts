@@ -23,7 +23,7 @@ test('online: two TVs get separate rooms, phones stay in their own room, reload 
   const codeA = (await a.getByTestId('room-code').textContent())!.trim();
   const codeB = (await b.getByTestId('room-code').textContent())!.trim();
   expect(codeA).not.toBe(codeB);
-  await expect(a.getByTestId('join-url')).toContainText(`http://localhost:3101/join/${codeA}`);
+  await expect(a.getByTestId('join-url')).toContainText(`http://localhost:${Number(process.env.E2E_PORT ?? 3100) + 1}/join/${codeA}`);
 
   await joinAs(browser, codeA, 'Alice');
   await joinAs(browser, codeB, 'Bertie');

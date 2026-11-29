@@ -5,7 +5,7 @@
  * and nothing about the game now being played.
  */
 import type { GameSummary } from './engine/views';
-import type { Team } from './roles/types';
+import type { Winner } from './roles/types';
 
 /** Points: a win for your team, plus a bonus when you are still alive at the end. Losers get nothing. */
 export const POINTS = { win: 2, survivor: 1 } as const;
@@ -24,7 +24,7 @@ export interface ScoreRow {
 export interface Highlight {
   /** 1-based game number within the evening. */
   game: number;
-  winner: Team;
+  winner: Winner;
   title: string;
   name: string;
   detail: string;
@@ -47,10 +47,21 @@ const nights = (s: GameSummary): Night[] => s.history.filter((e): e is Night => 
 const nameOf = (s: GameSummary, id: string | null) => s.players.find((p) => p.id === id)?.name ?? 'someone';
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-function candidates(s: GameSummary): Candidate[] {
+function candidates(s: GameSummary, winner: Winner): Candidate[] {
   const out: Candidate[] = [];
   const detective = s.players.find((p) => p.role === 'detective');
   const doctor = s.players.find((p) => p.role === 'doctor');
+
+  const jester = s.players.find((p) => p.role === 'jester');
+  if (winner === 'jester' && jester) out.push({ title: 'Fool of Blackwood', name: jester.name, detail: 'Talked the town into voting them out.' });
+
+  const sacrifice = nights(s).find((n) => n.outcome.kind === 'killed' && n.target && n.outcome.playerId !== n.target);
+  if (sacrifice && sacrifice.outcome.kind === 'killed') {
+    out.push({ title: 'Ultimate Sacrifice', name: nameOf(s, sacrifice.outcome.playerId), detail: `Took the bullet for ${nameOf(s, sacrifice.target)} on Night ${sacrifice.night}.` });
+  }
+
+  const reveal = s.history.find((e) => e.kind === 'reveal');
+  if (reveal && reveal.kind === 'reveal') out.push({ title: 'Voice of the Town', name: nameOf(s, reveal.playerId), detail: 'Revealed themselves as Mayor, and their vote counted twice.' });
 
   const found = nights(s).filter((n) => {
     const r = n.investigation;
@@ -78,8 +89,8 @@ function candidates(s: GameSummary): Candidate[] {
 }
 
 /** One superlative for a finished game: the first candidate in priority order that differs from the previous title. */
-export function pickHighlight(summary: GameSummary, winner: Team, game: number, previousTitle?: string): Highlight {
-  const list = candidates(summary);
+export function pickHighlight(summary: GameSummary, winner: Winner, game: number, previousTitle?: string): Highlight {
+  const list = candidates(summary, winner);
   const pick = list.find((c) => c.title !== previousTitle) ?? list[0]!;
   return { game, winner, ...pick };
 }
@@ -88,7 +99,7 @@ export function pickHighlight(summary: GameSummary, winner: Team, game: number, 
  * Adds a finished game. Games without a winner (host ended them) change nothing. `present`, when given, limits
  * scoring to players still in the room, so a guest who left does not collect points.
  */
-export function recordGame(board: Scoreboard, summary: GameSummary, winner: Team | null, present?: ReadonlySet<string>): Scoreboard {
+export function recordGame(board: Scoreboard, summary: GameSummary, winner: Winner | null, present?: ReadonlySet<string>): Scoreboard {
   if (!winner) return board;
   const rows = new Map(board.rows.map((r) => [r.id, { ...r }]));
   for (const p of summary.players) {
@@ -96,7 +107,8 @@ export function recordGame(board: Scoreboard, summary: GameSummary, winner: Team
     const row = rows.get(p.id) ?? { id: p.id, name: p.name, games: 0, wins: 0, points: 0 };
     row.name = p.name;
     row.games += 1;
-    if (p.team === winner) {
+    // The Jester wins alone: a Jester win scores for the Jester only, and every other player is a loser.
+    if (winner === 'jester' ? p.role === 'jester' : p.team === winner) {
       row.wins += 1;
       row.points += POINTS.win + (p.alive ? POINTS.survivor : 0);
     }
@@ -131,7 +143,7 @@ export function parseScoreboard(raw: unknown): Scoreboard {
   });
   const highlights = (Array.isArray(r.highlights) ? r.highlights : []).flatMap((x): Highlight[] => {
     const h = x as Partial<Highlight> | null;
-    return h && count(h.game) && (h.winner === 'town' || h.winner === 'mafia') && text(h.title) && text(h.name) && text(h.detail)
+    return h && count(h.game) && (h.winner === 'town' || h.winner === 'mafia' || h.winner === 'jester') && text(h.title) && text(h.name) && text(h.detail)
       ? [{ game: h.game, winner: h.winner, title: h.title, name: h.name, detail: h.detail }]
       : [];
   });

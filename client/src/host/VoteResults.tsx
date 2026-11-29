@@ -30,6 +30,7 @@ export function VoteResults({ view, round }: { view: GamePublicView; round: Vote
             ) : (
               <>
                 {name(v.voterId)} <span className="text-gold">→</span> <strong className="font-semibold">{name(v.votedFor)}</strong>
+                {v.weight && v.weight > 1 && <span data-testid="vote-weight" className="ml-[0.6vw] text-gold">×{v.weight}</span>}
               </>
             )}
           </motion.li>

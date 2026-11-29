@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 3100;
-const ONLINE_PORT = 3101;
+// E2E_PORT lets two checkouts run the suite at once.
+const PORT = Number(process.env.E2E_PORT ?? 3100);
+const ONLINE_PORT = PORT + 1;
 
 /**
  * Projects:

@@ -14,6 +14,7 @@ export const SPOKEN: Record<string, string> = {
   'THE MAFIA ARE DECIDING...': 'In the shadows... the Mafia are deciding.',
   'THE DOCTOR IS MAKING THEIR ROUNDS...': 'The doctor is making their rounds...',
   'THE DETECTIVE IS INVESTIGATING...': 'The detective is investigating...',
+  'THE TOWN SLEEPS...': 'The town sleeps...',
   'THE SUN RISES OVER BLACKWOOD...': 'The sun rises over Blackwood...',
   'THE TOWN HAS AWAKENED TO TERRIBLE NEWS.': 'The town has awakened to terrible news.',
   'LAST NIGHT, SOMEONE WAS TARGETED...': 'Last night... someone was targeted.',
@@ -30,6 +31,8 @@ export const SPOKEN: Record<string, string> = {
   'The Mafia have been rooted out of Blackwood.': 'The Mafia... have been rooted out of Blackwood.',
   'THE MAFIA HAS TAKEN BLACKWOOD.': 'The Mafia has taken Blackwood.',
   'By dawn, no one was left to stop them.': 'By dawn... no one was left to stop them.',
+  'THE JESTER HAS WON.': 'The jester... has won.',
+  'The town was made a fool of.': 'And the town... was made a fool of.',
   'The story ends here.': 'The story ends here...',
 };
 

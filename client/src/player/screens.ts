@@ -7,6 +7,7 @@ export type Screen =
   | 'mafia'
   | 'doctor'
   | 'detective'
+  | 'bodyguard'
   | 'morning'
   | 'discussion'
   | 'vote'
@@ -30,6 +31,8 @@ export function pickScreen(pub: GamePublicView | null, priv: GamePrivateView | n
       return priv.doctor?.canAct ? 'doctor' : 'sleep';
     case 'detective':
       return priv.detective && (priv.detective.canAct || priv.detective.result) ? 'detective' : 'sleep';
+    case 'watch':
+      return priv.bodyguard?.canAct ? 'bodyguard' : 'sleep';
     case 'morning':
       return 'morning';
     case 'discussion':

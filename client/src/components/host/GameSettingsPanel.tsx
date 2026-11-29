@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { DEFAULT_SETTINGS, SETTINGS_PRESETS, SETTINGS_RANGES, formatSeconds, type GameSettings, type LobbyPublicView } from '@tln/shared';
-import { familyOptions, mafiaText } from './settingsText';
+import { DEFAULT_SETTINGS, SETTINGS_PRESETS, SETTINGS_RANGES, formatSeconds, type GameSettings, type LobbyPublicView, type RoleToggle } from '@tln/shared';
+import { RoleToggles } from './RoleToggles';
+import { familyOptions, mafiaText, timersOf } from './settingsText';
 
-type Numeric = Exclude<keyof GameSettings, 'familySize'>;
+type Numeric = Exclude<keyof GameSettings, 'familySize' | RoleToggle>;
 const ROWS: { key: Numeric; label: string; hint: string }[] = [
   { key: 'familySeconds', label: 'Mafia turn', hint: 'Ends 10 s after the Mafia agree.' },
-  { key: 'nightSeconds', label: 'Doctor & Detective', hint: 'The same for both, so the screen never gives them away.' },
+  { key: 'nightSeconds', label: 'Night turns', hint: 'Doctor, Detective and any other night role share one length, so the screen never gives them away.' },
   { key: 'discussionSeconds', label: 'Discussion', hint: 'Daytime debate.' },
   { key: 'voteSeconds', label: 'Vote and runoff', hint: 'Each voting round.' },
 ];
@@ -77,7 +78,7 @@ export function GameSettingsPanel({ view, onChange, onClose }: PanelProps) {
 
         <div className="flex flex-wrap items-center gap-[1vw]" role="group" aria-label="Presets">
           {SETTINGS_PRESETS.map((p) => {
-            const active = JSON.stringify(p.settings) === JSON.stringify(s);
+            const active = JSON.stringify(timersOf(p.settings)) === JSON.stringify(timersOf(s));
             return (
               <button
                 key={p.name}
@@ -86,7 +87,7 @@ export function GameSettingsPanel({ view, onChange, onClose }: PanelProps) {
                 aria-pressed={active}
                 title={p.blurb}
                 data-testid={`preset-${p.name.toLowerCase().replace(/\s+/g, '-')}`}
-                onClick={() => onChange(p.settings)}
+                onClick={() => onChange(timersOf(p.settings))}
                 className={`${btn} ${active ? 'bg-gold text-noir' : 'text-cream/80'}`}
               >
                 {p.name}
@@ -135,6 +136,7 @@ export function GameSettingsPanel({ view, onChange, onClose }: PanelProps) {
               onUp={() => onChange({ familySize: options[at + 1]! })}
             />
           </li>
+          <RoleToggles settings={s} guests={view.count} min={view.min} disabled={off} onChange={onChange} />
         </ul>
         <p data-testid="settings-mafia-effect" className="text-[1.6vw] italic text-cream/80">
           Mafia dealt: {mafiaText(s, view.count, view.min)}.

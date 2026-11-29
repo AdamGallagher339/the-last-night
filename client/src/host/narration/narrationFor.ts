@@ -32,6 +32,8 @@ export function narrationFor(scene: SceneState, view: GamePublicView): string[] 
       return ['THE DOCTOR IS MAKING THEIR ROUNDS...'];
     case 'detective':
       return ['THE DETECTIVE IS INVESTIGATING...'];
+    case 'watch':
+      return ['THE TOWN SLEEPS...']; // generic on purpose: the screen never says whose turn it is
     case 'sunrise':
       return ['THE SUN RISES OVER BLACKWOOD...'];
     case 'murder': {
@@ -65,6 +67,8 @@ export function narrationFor(scene: SceneState, view: GamePublicView): string[] 
       return ['THE TOWN HAS WON.', 'The Mafia have been rooted out of Blackwood.'];
     case 'mafiaVictory':
       return ['THE MAFIA HAS TAKEN BLACKWOOD.', 'By dawn, no one was left to stop them.'];
+    case 'jesterVictory':
+      return ['THE JESTER HAS WON.', 'The town was made a fool of.'];
     case 'storyEnds':
       return ['The story ends here.'];
     case 'sleeping':

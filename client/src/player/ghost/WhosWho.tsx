@@ -14,7 +14,7 @@ export function WhosWho({ roles, players, selfId }: { roles: GhostPrivate['roles
               {p.id === selfId && <span className="text-cream/50"> (you)</span>}
               {!p.alive && <span className="text-cream/50"> · dead</span>}
             </span>
-            <span className={`shrink-0 font-display ${role?.team === 'mafia' ? 'text-[#e0584f]' : 'text-gold'}`}>{role?.roleName ?? '?'}</span>
+            <span className={`shrink-0 font-display ${role?.team === 'mafia' ? 'text-[#e0584f]' : role?.team === 'neutral' ? 'text-cream' : 'text-gold'}`}>{role?.roleName ?? '?'}</span>
           </li>
         ))}
       </ul>

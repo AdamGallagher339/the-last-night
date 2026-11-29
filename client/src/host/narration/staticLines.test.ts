@@ -4,7 +4,7 @@ import { fixture } from '../testing/fixtures';
 import type { SceneState } from '../sceneFor';
 import { narrationFor } from './narrationFor';
 
-const IDS: SceneState['id'][] = ['intro', 'nightfall', 'mafia', 'doctor', 'detective', 'sunrise', 'murder', 'discussion', 'voting', 'elimination', 'townVictory', 'mafiaVictory', 'storyEnds', 'sleeping'];
+const IDS: SceneState['id'][] = ['intro', 'nightfall', 'mafia', 'doctor', 'detective', 'sunrise', 'murder', 'discussion', 'voting', 'elimination', 'townVictory', 'mafiaVictory', 'jesterVictory', 'watch', 'storyEnds', 'sleeping'];
 
 describe('STATIC_NARRATION_LINES', () => {
   it('contains every narration line that has no player name in it', () => {

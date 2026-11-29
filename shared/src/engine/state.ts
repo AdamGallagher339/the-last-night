@@ -1,6 +1,6 @@
 import type { RoleId } from '../roles/registry';
 import { getRole } from '../roles/registry';
-import type { Team } from '../roles/types';
+import type { Team, Winner } from '../roles/types';
 import type { Difficulty } from '../views';
 import { DEFAULT_SETTINGS, phaseSeconds, resolveMafiaCount, type GameSettings } from '../settings';
 import { distribute, type Rng } from './distribute';
@@ -17,6 +17,8 @@ export type Phase =
   | 'mafia'
   | 'doctor'
   | 'detective'
+  /** The Bodyguard turn; only exists when that role is enabled. Fixed length, never ends early. */
+  | 'watch'
   | 'resolution'
   | 'morning'
   | 'discussion'
@@ -65,9 +67,12 @@ export interface NightState {
   /** Set when every living mafia confirmed the same target. */
   lockedTarget: string | null;
   protect: string | null;
+  /** The Bodyguard's guarded player. */
+  guard: string | null;
   investigation: DetectiveResult | null;
 }
 
+export type { Winner };
 export type MorningOutcome = { kind: 'killed'; playerId: string } | { kind: 'saved' } | { kind: 'quiet' };
 
 export type VoteOutcome = { kind: 'eliminated'; playerId: string } | { kind: 'runoff'; candidates: string[] } | { kind: 'none' };
@@ -75,7 +80,8 @@ export type VoteOutcome = { kind: 'eliminated'; playerId: string } | { kind: 'ru
 /** One closed voting round. Published only after the round ends. `votedFor: null` = abstained. */
 export interface VoteRound {
   round: 'main' | 'runoff';
-  votes: { voterId: string; votedFor: string | null }[];
+  /** weight is present only when it is not 1 (a revealed Mayor). */
+  votes: { voterId: string; votedFor: string | null; weight?: number }[];
   tally: { playerId: string; count: number }[];
   outcome: VoteOutcome;
 }
@@ -103,7 +109,9 @@ export interface GameState {
   voteRounds: VoteRound[];
   /** Set while in `elimination`; null = nobody eliminated. */
   eliminatedId: string | null;
-  winner: Team | null;
+  winner: Winner | null;
+  /** Id of the Mayor once revealed (public); their ballot then weighs 2. */
+  mayorRevealed: string | null;
   /** Dead players' chat (secret from the living and the TV; only ghosts' private views carry it). */
   ghostChat: GhostChatState;
   /** Append-only record of the game; published only at game over (see history.ts). */
@@ -125,6 +133,7 @@ export const emptyNight = (): NightState => ({
   chatSeq: 0,
   lockedTarget: null,
   protect: null,
+  guard: null,
   investigation: null,
 });
 
@@ -148,7 +157,7 @@ export interface CreateGameInput {
 
 /** Starts a game in the `intro` phase. Throws if the player count is outside 5–20. */
 export function createGame({ players, difficulty, now, rng, roles, settings = DEFAULT_SETTINGS }: CreateGameInput): GameState {
-  const assigned = roles ?? distribute(players.map((p) => p.id), rng, undefined, resolveMafiaCount(settings, players.length));
+  const assigned = roles ?? distribute(players.map((p) => p.id), rng, undefined, resolveMafiaCount(settings, players.length), settings);
   const s: GameState = {
     difficulty,
     settings: { ...settings },
@@ -166,6 +175,7 @@ export function createGame({ players, difficulty, now, rng, roles, settings = DE
     voteRounds: [],
     eliminatedId: null,
     winner: null,
+    mayorRevealed: null,
     ghostChat: { messages: [], times: {}, seq: 0 },
     history: [],
   };
@@ -177,6 +187,7 @@ export const findPlayer = (s: GameState, id: string): GamePlayer | undefined => 
 export const livingPlayers = (s: GameState): GamePlayer[] => s.players.filter((p) => p.alive);
 export const teamOf = (p: GamePlayer): Team => getRole(p.role).team;
 export const isMafia = (p: GamePlayer): boolean => teamOf(p) === 'mafia';
+export const isNeutral = (p: GamePlayer): boolean => teamOf(p) === 'neutral';
 
 /** Updates a player's connection flag (for the public view only; the engine never reads it). */
 export function setConnected(state: GameState, playerId: string, connected: boolean): GameState {

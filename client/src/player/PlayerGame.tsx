@@ -8,10 +8,12 @@ import { EliminationScreen } from './day/EliminationScreen';
 import { MorningScreen } from './day/MorningScreen';
 import { VotePanel } from './day/VotePanel';
 import { GameOverScreen } from './GameOverScreen';
+import { BodyguardPanel } from './night/BodyguardPanel';
 import { DetectivePanel } from './night/DetectivePanel';
 import { DoctorPanel } from './night/DoctorPanel';
 import { MafiaPanel } from './night/MafiaPanel';
 import { SleepScreen } from './night/SleepScreen';
+import { MayorReveal } from './day/MayorReveal';
 import { MyRoleButton } from './role/MyRoleButton';
 import { RoleReveal } from './role/RoleReveal';
 import { PausedClock } from './Countdown';
@@ -60,6 +62,8 @@ export function PlayerGame({ pub, priv, actions, error, dismissError, notice = n
       confirm: () => (actions.confirm(), toast.show('Choice confirmed')),
       protect: (id) => (actions.protect(id), toast.show('Protection set')),
       investigate: (id) => (actions.investigate(id), toast.show('Investigation under way')),
+      guard: (id) => (actions.guard(id), toast.show('Guard set')),
+      revealMayor: () => (actions.revealMayor(), toast.show('You have revealed yourself')),
       vote: (id) => (actions.vote(id), toast.show('Vote cast')),
     }),
     [actions, toast.show],
@@ -81,6 +85,7 @@ export function PlayerGame({ pub, priv, actions, error, dismissError, notice = n
         </button>
       )}
       {pub && priv ? <Screen screen={screen} pub={pub} priv={priv} actions={confirmed} /> : <Waiting />}
+      {priv?.mayor && (screen === 'discussion' || screen === 'vote') && <MayorReveal mayor={priv.mayor} actions={confirmed} />}
       {showRoleButton && <MyRoleButton role={priv.role} casebook={priv.detective?.casebook} />}
       {showRoleButton && <VibrateToggle on={vibrate} onChange={setVibrate} />}
       <ActionToast text={toast.text} />
@@ -115,6 +120,12 @@ function Screen({ screen, pub, priv, actions }: { screen: ReturnType<typeof pick
       const panel = <DetectivePanel detective={priv.detective!} players={pub.players} endsAt={pub.endsAt} actions={actions} />;
       return priv.detective!.canAct ? <TurnCue>{panel}</TurnCue> : panel;
     }
+    case 'bodyguard':
+      return (
+        <TurnCue>
+          <BodyguardPanel bodyguard={priv.bodyguard!} players={pub.players} selfId={selfId} endsAt={pub.endsAt} actions={actions} />
+        </TurnCue>
+      );
     case 'morning':
       return <MorningScreen endsAt={pub.endsAt} />;
     case 'discussion':

@@ -7,6 +7,8 @@ import {
   type ErrorCode,
   type GameAction,
   type Rng,
+  resolveMafiaCount,
+  rolesFit,
   type ServerToClient,
 } from '@tln/shared';
 import { broadcastLobby, type LobbyHooks } from '../lobby/handlers';
@@ -130,6 +132,11 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
       const targetId = parseTarget(p);
       return targetId ? { type: 'detective:investigate', targetId } : null;
     });
+    on(EVENTS.bodyguardGuard, (p) => {
+      const targetId = parseTarget(p);
+      return targetId ? { type: 'bodyguard:guard', targetId } : null;
+    });
+    on(EVENTS.mayorReveal, () => ({ type: 'mayor:reveal' }));
     on(EVENTS.voteCast, (p) => {
       const targetId = parseTarget(p);
       return targetId ? { type: 'vote:cast', targetId } : null;
@@ -171,6 +178,8 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
       if (here < LOBBY.MIN_PLAYERS) {
         return sendError(socket, 'not-enough-players', `At least ${LOBBY.MIN_PLAYERS} connected players are needed (${here} here).`);
       }
+      const fit = rolesFit(here, room.gameSettings, resolveMafiaCount(room.gameSettings, here)); // keep the role toggles; refuse before anything changes
+      if (!fit.ok) return sendError(socket, 'bad-request', fit.message);
       for (const p of [...room.players.values()]) if (!p.connected) room.remove(p.id); // they left: their seat is gone
       closeGame(true);
       const started = room.start();

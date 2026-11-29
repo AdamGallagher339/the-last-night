@@ -1,11 +1,11 @@
 import { useMemo, useRef } from 'react';
-import { buildGazette, type GameSummary, type Team } from '@tln/shared';
+import { buildGazette, type GameSummary, type Winner } from '@tln/shared';
 import { useAutoScroll } from './useAutoScroll';
 
 const INK = 'text-[#1d1710]';
 
 /** The TV newspaper: masthead, date line, headline, then one item per night and day (drifts slowly when long). */
-export function Gazette({ summary, winner }: { summary: GameSummary; winner: Team | null }) {
+export function Gazette({ summary, winner }: { summary: GameSummary; winner: Winner | null }) {
   const gazette = useMemo(() => buildGazette(summary, winner), [summary, winner]);
   const list = useRef<HTMLOListElement>(null);
   useAutoScroll(list, [gazette.items.length]);

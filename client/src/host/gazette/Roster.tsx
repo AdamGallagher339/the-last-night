@@ -20,7 +20,7 @@ export function Roster({ players }: { players: GameSummary['players'] }) {
               {p.name}
               {!p.alive && ' †'}
             </span>
-            <span className={`font-bold ${p.team === 'mafia' ? 'text-[#7a1414]' : ''}`}>{getRole(p.role).name}</span>
+            <span className={`font-bold ${p.team === 'mafia' ? 'text-[#7a1414]' : p.team === 'neutral' ? 'italic' : ''}`}>{getRole(p.role).name}</span>
           </li>
         ))}
       </ul>

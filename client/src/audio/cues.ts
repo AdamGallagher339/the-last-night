@@ -29,6 +29,7 @@ export function cuesFor(scene: SceneState): CueSet {
     case 'mafia':
     case 'doctor':
     case 'detective':
+    case 'watch':
       return { bed: 'night', music: 'night' };
     case 'sunrise':
       return { bed: 'morning' };
@@ -45,6 +46,7 @@ export function cuesFor(scene: SceneState): CueSet {
       return { bed: 'victory', music: 'town' };
     case 'mafiaVictory':
       return { bed: 'defeat', music: 'mafia' };
+    case 'jesterVictory':
     case 'storyEnds':
       return { bed: 'ambience' };
   }

@@ -17,6 +17,9 @@ const idle: Record<RoleId, Partial<ReturnType<typeof priv>>> = {
   mafia: { teammates: [], mafia: { chat: [], picks: [], lockedTargetId: null, options: [], canAct: false } },
   doctor: { doctor: { protectingId: null, options: [], canAct: false } },
   detective: { detective: { casebook: [], result: null, options: [], canAct: false } },
+  bodyguard: { bodyguard: { guardingId: null, options: [], canAct: false } },
+  mayor: { mayor: { revealed: false, canReveal: false } },
+  jester: {},
 };
 
 beforeEach(() => {

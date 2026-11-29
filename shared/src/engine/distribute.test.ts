@@ -43,7 +43,7 @@ describe('distribute', () => {
   it('honours a custom balance', () => {
     expect(roleCounts(8, { playersPerMafia: 2, minMafia: 1, detectives: 1, doctors: 1 }).mafia).toBe(4);
   });
-  it('registry holds exactly the four roles', () => {
-    expect([...ROLE_IDS].sort()).toEqual(['civilian', 'detective', 'doctor', 'mafia']);
+  it('registry holds the four core roles plus the three opt-in extras', () => {
+    expect([...ROLE_IDS].sort()).toEqual(['bodyguard', 'civilian', 'detective', 'doctor', 'jester', 'mafia', 'mayor']);
   });
 });

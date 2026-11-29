@@ -4,7 +4,7 @@ import { MAFIA_CHAT } from './config';
 import { clone, isMafia, livingPlayers, type GamePlayer, type GameState, type Phase } from './state';
 import type { GhostPrivate } from './views';
 
-const NIGHT_PHASES: readonly Phase[] = ['nightfall', 'mafia', 'doctor', 'detective', 'resolution'];
+const NIGHT_PHASES: readonly Phase[] = ['nightfall', 'mafia', 'doctor', 'detective', 'watch', 'resolution'];
 
 /**
  * Ghost chat: a dead player talks to the other dead. Server-side rules: the sender must be dead, the game must be
@@ -52,6 +52,7 @@ export function ghostView(s: GameState): GhostPrivate {
             chat: night.chat,
           },
           protectingId: night.protect,
+          guardingId: night.guard ?? null,
           investigation: night.investigation,
         }
       : null,

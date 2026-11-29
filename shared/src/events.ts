@@ -38,6 +38,8 @@ export const EVENTS = {
   mafiaConfirm: 'mafia:confirm',
   doctorProtect: 'doctor:protect',
   detectiveInvestigate: 'detective:investigate',
+  bodyguardGuard: 'bodyguard:guard',
+  mayorReveal: 'mayor:reveal',
   voteCast: 'vote:cast',
 } as const;
 
@@ -123,6 +125,8 @@ export interface ClientToServer {
   'mafia:confirm': () => void;
   'doctor:protect': (payload: { targetId: string }) => void;
   'detective:investigate': (payload: { targetId: string }) => void;
+  'bodyguard:guard': (payload: { targetId: string }) => void;
+  'mayor:reveal': () => void;
   'vote:cast': (payload: { targetId: string }) => void;
 }
 

@@ -24,6 +24,7 @@ export function fixture(phase: Phase, elapsedMs = 0, extra: Partial<GamePublicVi
     voteRounds: [],
     elimination: null,
     winner: null,
+    revealedMayorId: null,
     summary: null,
     ...extra,
   };

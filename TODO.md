@@ -58,3 +58,10 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - [ ] Look at the board on the real TV at 1080p/4K and on real phones (layout is tested at 1920x1080 only).
 - [ ] A phone that was only briefly offline when the host presses Play again is dropped and must rejoin; consider a short grace or a confirmation listing who will be dropped.
 - [ ] The scoreboard keeps the last 10 highlights and 40 players; a very long evening forgets the oldest superlatives.
+
+## P3.1 optional roles (Bodyguard, Mayor, Jester)
+- [x] Three role files + registry, lobby toggles (off by default) with rule text and a too-few-players warning, `watch` phase, weighted votes, Jester ending, ghost/Gazette lines, Lily clips, privacy tests.
+- [ ] Try the three roles with real phones: is the two-tap Mayor reveal clear? Does the Bodyguard's extra night turn feel too long with `nightSeconds` at 30 s?
+- [ ] The Jester ending art reuses the story-ends skyline; give it its own art if wanted.
+- [ ] Phones' lobby does not list the enabled extra roles (only the TV does).
+- [ ] No role-specific Detective clues for the new roles (the Jester reads as NOT MAFIA / quiet night).

@@ -22,6 +22,7 @@ export const pub = (over: Partial<GamePublicView> = {}): GamePublicView => ({
   voteRounds: [],
   elimination: null,
   winner: null,
+  revealedMayorId: null,
   summary: null,
   ...over,
 });
@@ -34,6 +35,8 @@ export const priv = (role: RoleId, over: Partial<GamePrivateView> = {}): GamePri
   mafia: null,
   doctor: null,
   detective: null,
+  bodyguard: null,
+  mayor: null,
   vote: null,
   ghost: null,
   ...over,
@@ -46,5 +49,7 @@ export const fakeActions = (): PlayerActions => ({
   confirm: vi.fn(),
   protect: vi.fn(),
   investigate: vi.fn(),
+  guard: vi.fn(),
+  revealMayor: vi.fn(),
   vote: vi.fn(),
 });

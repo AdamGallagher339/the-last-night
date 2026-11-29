@@ -7,7 +7,7 @@ import { spoken, timerLines } from './timers';
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 const tick = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
-const custom: GameSettings = { familySeconds: 45, nightSeconds: 20, discussionSeconds: 150, voteSeconds: 60, familySize: 'auto' };
+const custom: GameSettings = { familySeconds: 45, nightSeconds: 20, discussionSeconds: 150, voteSeconds: 60, familySize: 'auto', bodyguard: false, mayor: false, jester: false };
 
 describe('timer wording', () => {
   it('speaks seconds and minutes', () => {

@@ -32,6 +32,12 @@ export function TonightPanel({ tonight, players }: { tonight: Tonight; players: 
         <span className="text-gold">Doctor: </span>
         {tonight.protectingId ? `guards ${name(tonight.protectingId)}.` : 'has not chosen.'}
       </p>
+      {tonight.guardingId && (
+        <p data-testid="tonight-guard" className="break-words text-cream">
+          <span className="text-gold">Bodyguard: </span>
+          {`guards ${name(tonight.guardingId)}.`}
+        </p>
+      )}
       <p className="break-words text-cream">
         <span className="text-gold">Detective: </span>
         {tonight.investigation ? `${tonight.investigation.targetName}: ${tonight.investigation.text}` : 'has not searched yet.'}

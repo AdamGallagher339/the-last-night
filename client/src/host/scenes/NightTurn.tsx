@@ -6,10 +6,10 @@ import { SKY } from '../art/palette';
 import { Frame } from '../layers/Frame';
 import type { SceneProps } from './types';
 
-type NightScene = 'mafia' | 'doctor' | 'detective';
+type NightScene = 'mafia' | 'doctor' | 'detective' | 'watch';
 
 /**
- * Shared shell for the three night turns. It deliberately reads nothing about who is alive, so the TV
+ * Shared shell for the night turns. It deliberately reads nothing about who is alive, so the TV
  * looks identical whether or not the Doctor/Detective is still in the game.
  */
 export function NightTurn({ scene, text, art, view, now, sky = SKY.indoor }: Pick<SceneProps, 'view' | 'now'> & { scene: NightScene; text: string; art: ReactNode; sky?: string }) {

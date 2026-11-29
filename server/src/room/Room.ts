@@ -7,6 +7,8 @@ import {
   normalizeName,
   parseScoreboard,
   parseSettingsPatch,
+  resolveMafiaCount,
+  rolesFit,
   recordGame,
   type Difficulty,
   type ErrorCode,
@@ -14,7 +16,7 @@ import {
   type LobbyPublicView,
   type Scoreboard,
 } from '@tln/shared';
-import type { GameState, GameSummary, Team } from '@tln/shared';
+import type { GameState, GameSummary, Winner } from '@tln/shared';
 import type { RoomSnapshot } from '../persist/types';
 
 export interface Player {
@@ -188,6 +190,8 @@ export class Room {
       return fail('not-enough-players', `At least ${LOBBY.MIN_PLAYERS} connected players are needed (${connected} here).`);
     }
     if (connected > LOBBY.MAX_PLAYERS) return fail('too-many-players', `At most ${LOBBY.MAX_PLAYERS} players.`);
+    const fit = rolesFit(connected, this.gameSettings, resolveMafiaCount(this.gameSettings, connected));
+    if (!fit.ok) return fail('bad-request', fit.message);
     const away = [...this.players.values()].filter((p) => !p.connected).map((p) => p.name);
     if (away.length) {
       return fail('disconnected-players', `Remove disconnected players before starting: ${away.join(', ')}.`);
@@ -200,7 +204,7 @@ export class Room {
   }
 
   /** Adds a finished game to the scoreboard, once. Players no longer in the room do not score. */
-  scoreGame(summary: GameSummary, winner: Team | null): boolean {
+  scoreGame(summary: GameSummary, winner: Winner | null): boolean {
     if (this.gameScored) return false;
     this.gameScored = true;
     this.scoreboard = recordGame(this.scoreboard, summary, winner, new Set(this.players.keys()));

@@ -9,6 +9,7 @@ import { Detective } from './scenes/Detective';
 import { Discussion } from './scenes/Discussion';
 import { Doctor } from './scenes/Doctor';
 import { Elimination } from './scenes/Elimination';
+import { JesterVictory } from './scenes/JesterVictory';
 import { Intro } from './scenes/Intro';
 import { Mafia } from './scenes/Mafia';
 import { MafiaVictory } from './scenes/MafiaVictory';
@@ -20,6 +21,8 @@ import { Sunrise } from './scenes/Sunrise';
 import { TownVictory } from './scenes/TownVictory';
 import type { SceneProps } from './scenes/types';
 import { Voting } from './scenes/Voting';
+import { Watch } from './scenes/Watch';
+import { MayorBanner } from './MayorBanner';
 import { useNow } from './useNow';
 
 const SCENES: Record<SceneId, ComponentType<SceneProps>> = {
@@ -29,6 +32,7 @@ const SCENES: Record<SceneId, ComponentType<SceneProps>> = {
   mafia: Mafia,
   doctor: Doctor,
   detective: Detective,
+  watch: Watch,
   sunrise: Sunrise,
   murder: Murder,
   discussion: Discussion,
@@ -36,6 +40,7 @@ const SCENES: Record<SceneId, ComponentType<SceneProps>> = {
   elimination: Elimination,
   townVictory: TownVictory,
   mafiaVictory: MafiaVictory,
+  jesterVictory: JesterVictory,
   storyEnds: StoryEnds,
 };
 
@@ -67,6 +72,7 @@ export function SceneDirector({ view, onReturnToLobby, ending, now, summaryDelay
   return (
     <MotionConfig reducedMotion="user">
       <PausedOverlay view={view} />
+      <MayorBanner view={view} />
       <div className="fixed inset-0 z-10 overflow-hidden bg-noir">
         {/* mode=wait: the outgoing scene fades fully out before the next scene's text fades in. */}
         <AnimatePresence mode="wait">
