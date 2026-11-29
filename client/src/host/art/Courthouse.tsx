@@ -27,7 +27,7 @@ export function Courthouse() {
             <stop offset="1" stopColor="#ffe3a8" stopOpacity="0.04" />
           </linearGradient>
         </defs>
-        <rect y="700" width="1600" height="200" fill="#100b0a" />
+        <rect y="650" width="1600" height="250" fill="#100b0a" />
         {/* building */}
         <path d="M250 320L800 130L1350 320Z" fill="url(#ch-stone)" />
         <path d="M310 316L800 160L1290 316Z" fill="#120d0c" opacity="0.5" />

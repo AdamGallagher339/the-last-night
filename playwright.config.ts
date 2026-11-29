@@ -6,7 +6,7 @@ const PORT = 3100;
  * Projects:
  *  - desktop: Chromium, the original specs (lobby, TV, admin, phone flows on an iPhone-sized viewport).
  *  - phone-webkit / phone-chromium: the QA matrix (`qa-*.spec.ts`) on iPhone 13 (WebKit) and Pixel 7 (Chromium) descriptors.
- *  - tv: screenshots of the host screen at 1920x1080 and 3840x2160.
+ *  - tv: screenshots of the host screen at 1280x720, 1920x1080 and 3840x2160.
  */
 export default defineConfig({
   testDir: 'e2e',

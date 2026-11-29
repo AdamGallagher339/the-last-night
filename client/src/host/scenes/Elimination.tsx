@@ -17,7 +17,7 @@ export function Elimination({ view }: SceneProps) {
       {id ? (
         <>
           <Narration lineKey={id ?? 'none'} text={headline ?? ''} className="tv-head" />
-          <p className="tv-body mt-[2vw] italic text-cream/60">{subline}</p>
+          <p className="tv-body mt-[2vw] italic text-cream/90 tv-glow">{subline}</p>
         </>
       ) : (
         <Narration lineKey="none" text={headline ?? ''} className="tv-head" />
