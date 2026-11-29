@@ -1,5 +1,7 @@
 /** Views are built per recipient. PublicView-style objects go to the TV and everyone; private ones to one socket. */
 
+import type { GameSettings } from './settings';
+
 export type Difficulty = 'normal' | 'difficult';
 
 export interface LobbyPlayerView {
@@ -17,6 +19,8 @@ export interface LobbyPublicView {
   min: number;
   max: number;
   difficulty: Difficulty;
+  /** Timers and Mafia count chosen by the host; public. */
+  settings: GameSettings;
   locked: boolean;
 }
 

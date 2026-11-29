@@ -12,6 +12,8 @@ export interface RoomSnapshot {
   locked: boolean;
   /** Copied generically, so settings added later are saved without touching this file. */
   settings: Record<string, unknown>;
+  /** The lobby's game settings (timers, Mafia count). Absent in snapshots saved before P2.1. */
+  gameSettings?: Record<string, unknown>;
   hostTokenHash: string;
   players: { id: string; name: string; tokenHash: string }[];
   /** The full engine state of the running (or finished) game; null in the lobby. */

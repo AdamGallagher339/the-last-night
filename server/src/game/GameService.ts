@@ -20,6 +20,7 @@ import {
   type GameAction,
   type GamePrivateView,
   type GamePublicView,
+  type GameSettings,
   type GameState,
   type Rng,
 } from '@tln/shared';
@@ -45,6 +46,8 @@ const RETRY_MS = 1000;
 export interface GameServiceOptions {
   players: { id: string; name: string }[];
   difficulty: Difficulty;
+  /** Timers and Mafia count; omit for the defaults. */
+  settings?: GameSettings;
   clock: Clock;
   sink: GameSink;
   rng?: Rng;
@@ -70,6 +73,7 @@ export class GameService {
       : createGame({
           players: options.players,
           difficulty: options.difficulty,
+          settings: options.settings,
           rng: options.rng,
           now: options.clock.now(),
         });

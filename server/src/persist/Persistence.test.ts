@@ -50,6 +50,18 @@ describe('Persistence', () => {
     expect(back.resume('wrong', 's3').ok).toBe(false);
   });
 
+  it('restores the lobby game settings (timers, Mafia count)', async () => {
+    const store = new MemoryRoomStore(clock);
+    const a = setup(store);
+    const room = a.manager.createHosted();
+    expect(room.setGameSettings({ familySeconds: 90, familySize: 2 }).ok).toBe(true);
+    expect(room.gameSettings).toMatchObject({ familySeconds: 90, familySize: 2 });
+    await a.persistence.flush();
+    const b = setup(store);
+    await b.persistence.restore();
+    expect(b.manager.get(room.code)!.gameSettings).toMatchObject({ familySeconds: 90, familySize: 2 });
+  });
+
   it('a restored player starts disconnected', async () => {
     const store = new MemoryRoomStore(clock);
     const a = setup(store);

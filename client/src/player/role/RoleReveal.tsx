@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { RoleDefinition } from '@tln/shared';
+import type { GameSettings, RoleDefinition, RoleId } from '@tln/shared';
 import { RoleCard } from './RoleCard';
+import { TimerNote } from './timers';
 
 type Stage = 'asleep' | 'black' | 'is' | 'card' | 'hidden';
 
@@ -12,7 +13,7 @@ const SCHEDULE: [number, Stage][] = [
 ];
 
 /** Private cinematic reveal at game start. Phones are visible to neighbours, so the card is tap-to-hide. */
-export function RoleReveal({ role }: { role: RoleDefinition }) {
+export function RoleReveal({ role, settings }: { role: RoleDefinition; settings?: GameSettings }) {
   const [stage, setStage] = useState<Stage>('asleep');
   useEffect(() => {
     const ids = SCHEDULE.map(([ms, next]) => setTimeout(() => setStage((cur) => (cur === 'hidden' ? cur : next)), ms));
@@ -25,6 +26,7 @@ export function RoleReveal({ role }: { role: RoleDefinition }) {
       {stage === 'black' && <div aria-hidden className="h-24" />}
       {stage === 'is' && <p className="tln-fadein font-display text-ph-lg text-cream">YOUR ROLE IS...</p>}
       {stage === 'card' && <RoleCard role={role} onHide={() => setStage('hidden')} />}
+      {stage === 'card' && settings && <TimerNote role={role.id as RoleId} settings={settings} />}
       {stage === 'hidden' && (
         <p data-testid="role-hidden" className="tln-fadein max-w-xs text-ph-md italic text-cream/70">
           Your secret is safe. Keep it close, and watch the host's screen.

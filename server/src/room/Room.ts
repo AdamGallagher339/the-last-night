@@ -1,10 +1,13 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import {
+  DEFAULT_SETTINGS,
   LOBBY,
   nameKey,
   normalizeName,
+  parseSettingsPatch,
   type Difficulty,
   type ErrorCode,
+  type GameSettings,
   type LobbyPublicView,
 } from '@tln/shared';
 import type { GameState } from '@tln/shared';
@@ -48,6 +51,8 @@ const fail = (code: ErrorCode, message: string): Fail => ({ ok: false, code, mes
 export class Room {
   readonly players = new Map<string, Player>();
   readonly settings: { difficulty: Difficulty } = { difficulty: 'normal' };
+  /** Timers and Mafia count for the next game; public, lobby-only, applied when the game starts. */
+  readonly gameSettings: GameSettings = { ...DEFAULT_SETTINGS };
   locked = false;
   status: RoomStatus = 'lobby';
   /** Online mode: secret that authorises this room's host socket. Never put this in a view. */
@@ -66,6 +71,9 @@ export class Room {
       this.hostToken = '';
       this.hostTokenHash = restored.hostTokenHash;
       Object.assign(this.settings, restored.settings);
+      // Re-validated like a host patch, so a damaged entry cannot smuggle odd values into the next game.
+      const patch = parseSettingsPatch(restored.gameSettings ?? {});
+      if (patch.ok) Object.assign(this.gameSettings, patch.patch);
       this.locked = restored.locked;
       this.status = restored.status;
       for (const p of restored.players) {
@@ -91,6 +99,7 @@ export class Room {
       status: this.status,
       locked: this.locked,
       settings: { ...this.settings },
+      gameSettings: { ...this.gameSettings },
       hostTokenHash: this.hostTokenHash,
       players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, tokenHash: p.tokenHash })),
       game,
@@ -150,6 +159,15 @@ export class Room {
     return { ok: true };
   }
 
+  /** Merges a validated, clamped patch. Unknown keys or wrong types change nothing. */
+  setGameSettings(raw: unknown): Result {
+    if (this.status !== 'lobby') return fail('wrong-phase', 'The game settings can only change in the lobby.');
+    const parsed = parseSettingsPatch(raw);
+    if (!parsed.ok) return fail('bad-request', parsed.message);
+    Object.assign(this.gameSettings, parsed.patch);
+    return { ok: true };
+  }
+
   /** Validates, locks the lobby and fires the `onStart` hook (Stage 3 starts the engine there). */
   start(): Result {
     if (this.status !== 'lobby') return fail('wrong-phase', 'The game has already started.');
@@ -195,6 +213,7 @@ export class Room {
       min: LOBBY.MIN_PLAYERS,
       max: LOBBY.MAX_PLAYERS,
       difficulty: this.settings.difficulty,
+      settings: { ...this.gameSettings },
       locked: this.locked,
     };
   }
