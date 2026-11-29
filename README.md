@@ -13,7 +13,7 @@ A cinematic Mafia party game for 5–20 players. The TV tells the story; every p
 [![Hosted on](https://img.shields.io/badge/hosted%20on-Render-46e3b7?style=flat-square)](#play-online)
 [![Assets](https://img.shields.io/badge/assets-original%20art-f2e8d0?style=flat-square)](docs/ASSETS.md)
 
-<img src="docs/testing/tv/1920x1080-1-lobby.jpg" alt="The Last Night lobby screen on a 1920x1080 TV" width="900">
+<img src="docs/images/lobby.jpg" alt="The Last Night lobby on the hosted site, with six guests waiting" width="900">
 
 </div>
 
