@@ -89,9 +89,17 @@ describe('AudioControls narrator voices', () => {
     await act(async () => void fireEvent.click(screen.getByTestId('audio-toggle')));
     const select = screen.getByTestId('narrator-voice') as HTMLSelectElement;
     const values = [...select.options].map((o) => o.value);
-    expect(values).toEqual(['', 'kokoro:bf_emma', 'kokoro:bf_isabella', 'kokoro:af_heart', 'kokoro:af_bella', 'Aria Online (Natural)']);
+    expect(values).toEqual(['', 'kokoro:bf_lily', 'kokoro:bf_emma', 'kokoro:bf_isabella', 'kokoro:af_heart', 'kokoro:af_bella', 'Aria Online (Natural)']);
     expect(select.querySelectorAll('optgroup')).toHaveLength(2);
     expect(screen.getByTestId('narrator-loading')).toBeInTheDocument();
+  });
+
+  it('online with no browser voices, the recorded Lily narrator still gets its controls', async () => {
+    const narrator = { voices: () => [], kokoroStatus: () => 'unavailable', hasRecorded: () => true, subscribe: () => () => undefined };
+    render(<AudioControls engine={engineWith(fakeContext())} narrator={narrator as never} />);
+    await act(async () => void fireEvent.click(screen.getByTestId('audio-toggle')));
+    const select = screen.getByTestId('narrator-voice') as HTMLSelectElement;
+    expect([...select.options].map((o) => [o.value, o.textContent])).toEqual([['', 'Lily (1920s narrator)']]);
   });
 
   it('hides Kokoro voices and the hint when the server voice is unavailable', async () => {

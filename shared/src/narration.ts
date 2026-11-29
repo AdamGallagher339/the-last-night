@@ -12,15 +12,16 @@ export function toSpeech(line: string): string {
 
 /** Kokoro female voices offered for the narrator. The server allow-list and the picker both read this. */
 export const KOKORO_VOICES = [
+  { id: 'bf_lily', label: 'Lily (1920s narrator)' },
   { id: 'bf_emma', label: 'Emma (British, calm)' },
   { id: 'bf_isabella', label: 'Isabella (British, warm)' },
   { id: 'af_heart', label: 'Heart (American, warm)' },
   { id: 'af_bella', label: 'Bella (American, smooth)' },
 ] as const;
 
-export const DEFAULT_KOKORO_VOICE = 'bf_emma';
-/** Noir delivery: a touch slower than default. */
-export const KOKORO_SPEED = 0.9;
+export const DEFAULT_KOKORO_VOICE = 'bf_lily';
+/** Slow, theatrical delivery; the owner-approved Lily sample was rendered at this speed. */
+export const KOKORO_SPEED = 0.85;
 export const TTS_MAX_CHARS = 300;
 export const isKokoroVoice = (id: unknown): id is (typeof KOKORO_VOICES)[number]['id'] => KOKORO_VOICES.some((v) => v.id === id);
 

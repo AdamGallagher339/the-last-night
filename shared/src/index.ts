@@ -4,3 +4,4 @@ export * from './views';
 export * from './roles';
 export * from './engine';
 export * from './narration';
+export * from './spoken';

@@ -81,6 +81,7 @@ function OnlineHost() {
   const room = state.status === 'ready' ? state.room : null;
   return (
     <HostLobby
+      online
       key={room?.code}
       auth={room ? { code: room.code, hostToken: room.hostToken } : null}
       onUnauthorized={fresh}
@@ -101,7 +102,7 @@ function LaptopOnly() {
   );
 }
 
-function HostLobby({ auth, onUnauthorized, tray }: { auth: Record<string, string> | null; onUnauthorized: () => void; tray?: ReactNode }) {
+function HostLobby({ auth, onUnauthorized, tray, online = false }: { auth: Record<string, string> | null; onUnauthorized: () => void; tray?: ReactNode; online?: boolean }) {
   const socket = useSocket(NAMESPACES.host, {
     auth: auth ?? undefined,
     enabled: auth !== null,
@@ -128,7 +129,7 @@ function HostLobby({ auth, onUnauthorized, tray }: { auth: Record<string, string
       {/* Sound and admin icons share one tray, top-right, clear of the lobby's start button and the scenes. */}
       <div className="fixed right-[1.2vw] top-[1.2vw] z-50 flex items-start gap-[0.8vw]" data-testid="host-tray">
         {/* Subscribed before SceneDirector mounts, so the first scene's cues are heard. */}
-        <AudioHost view={game} />
+        <AudioHost view={game} online={online} />
         {tray}
         {game && <AdminMenu view={game} actions={actions} error={error} />}
       </div>

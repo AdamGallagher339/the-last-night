@@ -27,7 +27,7 @@ The start window prints two addresses: `Host screen (this laptop)` and `Players 
 1. Plug the HDMI cable into the laptop and the TV, and pick that HDMI input on the TV.
 2. **Windows:** press `Win + P` and choose **Duplicate** (TV mirrors the laptop) or **Second screen only** (TV only, best picture). **macOS:** *System Settings → Displays* → choose the TV → *Use as* → **Mirror for…** (or extended display, then drag the browser window onto the TV).
 3. Make the host page full screen: **F11** (Windows) or **Ctrl + Cmd + F** (macOS). Press the same keys to leave.
-4. Click **Enable sound** on the host screen once (browsers block sound until you click). Use the speaker icon to set the volume; sound plays on the laptop/TV, not on phones. A **female narrator** reads the TV text aloud. Her default voice is **Kokoro** (a free, natural-sounding voice that runs on the laptop, no internet needed after setup). The **first start downloads it once (about 330 MB)** and then works offline; you can play right away meanwhile, because until it is ready the narrator uses your browser's built-in voice (the speaker panel says "Narrator voice loading"). Switch the narrator off, change its volume, or pick another Kokoro or browser voice in the speaker panel; the **M** key mutes it too.
+4. Click **Enable sound** on the host screen once (browsers block sound until you click). Use the speaker icon to set the volume; sound plays on the laptop/TV, not on phones. The narrator is **Lily**, a refined British voice speaking slowly in the manner of a 1920s newsreel. Her lines are **pre-recorded** and ship with the game (`client/public/narration/`), so she works straight away, offline, and on the online site too. On the laptop, lines that name a player ("... was found dead this morning") are spoken live by **Kokoro** (a free voice that runs on the laptop; the **first start downloads it once, about 330 MB**); until it is ready, and online, those lines are said without the name while the TV shows it, and anything not recorded falls back to your browser's built-in voice. Switch the narrator off, change its volume, or pick another Kokoro or browser voice in the speaker panel (other voices are spoken live, not from the recordings); the **M** key mutes it too.
 
 ## Players join
 
@@ -70,7 +70,7 @@ Things to know about the free plan:
 
 - **It sleeps** after about 15 minutes without visitors. The first visit afterwards takes about a minute to wake it up; open the `/host` page a few minutes before guests arrive.
 - **A restart loses a game in progress.** The game lives in memory (decision #70). Render restarts the service when it is redeployed and now and then on its own, so do not rely on a game surviving that. The lobby code changes too.
-- **The narrator uses your browser's voice.** The natural Kokoro voice needs a large download and more memory than a free instance has, so it is off online (`TLN_TTS=on` turns it on if you pay for a bigger instance).
+- **The narrator is pre-recorded.** Lily's recordings ship with the site, so she speaks online too. Live Kokoro needs a large download and more memory than a free instance has, so it is off online; lines that name a player are therefore spoken without the name (the TV still shows it).
 - **Each TV gets its own room**, so several groups can play at once (up to 50 rooms; creating more than 5 rooms in 10 minutes from one network is refused). Rooms nobody has been in for 2 hours are removed.
 - **The host link.** Your TV page remembers its room, so a reload carries on with the same game. To show the same game on another screen, press the small **Room** button at the top right of the host screen, then **Show** or **Copy host link**, and open that link on the other device. Treat the link like a password: anyone who has it can control your game. **New game room** in the same menu abandons the game and starts a fresh room.
 - Settings (all optional, in the Render dashboard under **Environment**): `PUBLIC_URL` if you add your own domain; the others are set by `render.yaml`.
@@ -150,3 +150,13 @@ npm run e2e          # Playwright: desktop, phone-webkit, phone-chromium, tv pro
 ```
 
 `TLN_FAST=8 npm start` runs game timers 8× faster (testing only; `npm run e2e` sets it; `0` or unset is real time). Rules for contributors and AI agents are in `CLAUDE.md`.
+
+### Re-recording the narrator
+
+The narrator's lines live in `shared/src/spoken.ts` (what she says) and `client/src/host/narration/narrationFor.ts` (what the TV shows). After changing any narration text, run:
+
+```powershell
+npm run narration:render
+```
+
+It renders each new or changed line with Kokoro (`bf_lily`, speed 0.85), writes `client/public/narration/*.mp3` and `manifest.json`, and removes clips that are no longer used. The first run downloads the model (about 330 MB) unless `KOKORO_CACHE` points at an existing model folder. Commit the result: a test fails if a spoken line has no clip.
