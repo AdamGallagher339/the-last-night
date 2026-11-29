@@ -7,6 +7,8 @@ import { loadConfig } from './config';
 import { systemClock } from './game/clock';
 import { scaledClock } from './game/fastClock';
 import { createRateLimiter } from './online/rateLimit';
+import { createPersistence } from './persist/Persistence';
+import { createStore } from './persist/createStore';
 import { RoomManager } from './room/RoomManager';
 import { installProcessGuards } from './safe';
 import { startTts } from './tts';
@@ -34,13 +36,26 @@ const http = createServer(
     online: online ? { manager, limiter, baseUrl: config.joinBaseUrl } : undefined,
   }),
 );
-attachTransport(http, {
+const transport = attachTransport(http, {
   manager,
   hostKey,
   online,
   clock: config.fast > 1 ? scaledClock(systemClock, config.fast) : undefined,
 });
 if (online) manager.startSweeper();
+
+// Optional: with REDIS_URL set (online only) rooms and games are saved, and restored here before anyone connects.
+const store = createStore(process.env, online);
+if (store) {
+  const persistence = createPersistence({ store, manager, games: transport.games, ttlMs: IDLE_ROOM_MS });
+  await persistence.restore();
+  persistence.start();
+  console.log('[persist] Room store enabled: games survive restarts.');
+  process.once('SIGTERM', () => {
+    const grace = new Promise((resolve) => setTimeout(resolve, 3000));
+    void Promise.race([persistence.stop(), grace]).finally(() => process.exit(0));
+  });
+}
 if (config.fast > 1) console.warn(`TLN_FAST: game timers run ${config.fast}x faster (testing only).`);
 
 http.listen(config.port, config.host, () => {

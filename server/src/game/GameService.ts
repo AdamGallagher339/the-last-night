@@ -51,6 +51,8 @@ export interface GameServiceOptions {
   clock: Clock;
   sink: GameSink;
   rng?: Rng;
+  /** Restart recovery: continue from this saved state instead of creating a new game. Everyone starts disconnected. */
+  initialState?: GameState;
   /** Where errors go (default `console.error`). */
   logger?: (message: string, error: unknown) => void;
 }
@@ -66,13 +68,20 @@ export class GameService {
   private failures = 0;
 
   constructor(private readonly options: GameServiceOptions) {
-    this.state = createGame({
-      players: options.players,
-      difficulty: options.difficulty,
-      settings: options.settings,
-      rng: options.rng,
-      now: options.clock.now(),
-    });
+    this.state = options.initialState
+      ? { ...options.initialState, players: options.initialState.players.map((p) => ({ ...p, connected: false })) }
+      : createGame({
+          players: options.players,
+          difficulty: options.difficulty,
+          settings: options.settings,
+          rng: options.rng,
+          now: options.clock.now(),
+        });
+  }
+
+  /** The full engine state (secret; server-side only). Saved to the room store, never sent to a client. */
+  get snapshot(): GameState {
+    return this.state;
   }
 
   start(): this {
