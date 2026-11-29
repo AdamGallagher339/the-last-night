@@ -1,5 +1,6 @@
 import { getRole, type RoleId } from '../roles/registry';
 import type { RoleDefinition, Team } from '../roles/types';
+import type { GameSettings } from '../settings';
 import type { Difficulty } from '../views';
 import { mafiaOptions } from './night';
 import {
@@ -38,6 +39,8 @@ export interface GamePublicView {
   pausedAt: number | null;
   nightNumber: number;
   difficulty: Difficulty;
+  /** The timers and Mafia count the host chose (public; reveals no roles). */
+  settings: GameSettings;
   players: PublicPlayer[];
   morning: MorningOutcome | null;
   /** Present while a vote is open: who may be voted for and who has voted (never for whom). */
@@ -63,6 +66,7 @@ export function publicView(s: GameState): GamePublicView {
     pausedAt: s.pausedAt,
     nightNumber: s.nightNumber,
     difficulty: s.difficulty,
+    settings: s.settings,
     players: s.players.map((p) => ({ id: p.id, name: p.name, alive: p.alive, connected: p.connected })),
     morning: s.morning,
     voting: isVotingPhase(s)

@@ -1,9 +1,10 @@
 import { motion } from 'framer-motion';
 import { LobbyBackdrop } from '../../host/art/LobbyBackdrop';
-import type { LobbyPublicView } from '@tln/shared';
+import type { GameSettings, LobbyPublicView } from '@tln/shared';
 import type { SocketState } from '../../hooks/useSocket';
 import { ConnectionStatus } from '../ConnectionStatus';
 import { DifficultyToggle } from './DifficultyToggle';
+import { SettingsSummary } from './SettingsSummary';
 import { JoinPanel } from './JoinPanel';
 import { PlayerList } from './PlayerList';
 
@@ -15,6 +16,7 @@ export interface LobbyScreenProps {
   canStart: boolean;
   needed: number;
   onDifficulty: (d: LobbyPublicView['difficulty']) => void;
+  onSettings: (patch: Partial<GameSettings>) => void;
   onStart: () => void;
   onRemove: (id: string) => void;
 }
@@ -35,7 +37,7 @@ export function LobbyLoading() {
 }
 
 /** The TV lobby: fills the 16:9 frame (vw/vh units) with the join panel on the left and the guest list on the right. */
-export function LobbyScreen({ view, connection, error, canStart, needed, onDifficulty, onStart, onRemove }: LobbyScreenProps) {
+export function LobbyScreen({ view, connection, error, canStart, needed, onDifficulty, onSettings, onStart, onRemove }: LobbyScreenProps) {
   return (
     <main className="relative z-10 flex h-screen w-screen flex-col overflow-hidden px-[4vw] py-[1.6vw]">
       <LobbyBackdrop />
@@ -67,6 +69,7 @@ export function LobbyScreen({ view, connection, error, canStart, needed, onDiffi
                   {error}
                 </p>
               )}
+              <SettingsSummary view={view} onChange={onSettings} />
               <div className="flex items-end justify-between gap-[1.5vw]">
                 <DifficultyToggle value={view.difficulty} onChange={onDifficulty} disabled={view.locked} />
                 <button

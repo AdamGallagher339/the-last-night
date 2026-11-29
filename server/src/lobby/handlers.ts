@@ -66,6 +66,8 @@ export function attachLobby(host: NS, player: NS, manager: RoomManager, hooks: L
       act((room) => room.setDifficulty(difficulty));
     });
 
+    socket.on(EVENTS.hostSetSettings, (payload) => act((room) => room.setGameSettings(payload)));
+
     socket.on(EVENTS.hostStartGame, () => act((room) => room.start()));
 
     socket.on(EVENTS.hostRemovePlayer, (payload) => {
