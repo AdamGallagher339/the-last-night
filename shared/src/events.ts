@@ -13,6 +13,7 @@ export const EVENTS = {
   error: 'error',
   lobbyJoin: 'lobby:join',
   lobbyResume: 'lobby:resume',
+  lobbySetPortrait: 'lobby:setPortrait',
   hostSetDifficulty: 'host:setDifficulty',
   hostSetSettings: 'host:setSettings',
   hostStartGame: 'host:startGame',
@@ -100,7 +101,10 @@ export interface ServerToClient {
 }
 
 export interface ClientToServer {
-  'lobby:join': (payload: { code: string; name: string }) => void;
+  /** `portrait` is optional; the server picks a free one when it is missing and rejects ids off the allow-list. */
+  'lobby:join': (payload: { code: string; name: string; portrait?: string }) => void;
+  /** Lobby only: change my own portrait. */
+  'lobby:setPortrait': (payload: { portrait: string }) => void;
   'lobby:resume': (payload: { token: string }) => void;
   'host:setDifficulty': (payload: { difficulty: Difficulty }) => void;
   /** Lobby only; a partial patch of known keys, validated and clamped by the server. */

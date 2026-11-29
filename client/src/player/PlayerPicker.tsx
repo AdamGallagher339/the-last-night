@@ -1,4 +1,5 @@
 import type { PublicPlayer } from '@tln/shared';
+import { PortraitThumb } from '../portraits/PortraitThumb';
 
 interface Props {
   /** Ids the server allows, in server order. */
@@ -15,6 +16,7 @@ interface Props {
 /** Big tap targets (min 56px) listing the players the server says may be chosen. */
 export function PlayerPicker({ options, players, selfId, selectedId, onSelect, marks = {}, disabled }: Props) {
   const name = (id: string) => players.find((p) => p.id === id)?.name ?? 'Unknown';
+  const portrait = (id: string) => players.find((p) => p.id === id)?.portrait;
   return (
     <ul className="flex w-full flex-col gap-2">
       {options.map((id) => {
@@ -31,9 +33,12 @@ export function PlayerPicker({ options, players, selfId, selectedId, onSelect, m
                 selected ? 'border-gold bg-burgundy text-cream' : 'border-gold/30 bg-charcoal/80 text-cream/90 active:bg-brown'
               }`}
             >
-              <span className="truncate">
+              <span className="flex min-w-0 items-center gap-3">
+                <PortraitThumb id={portrait(id)} className="h-10 w-[2rem]" />
+                <span className="truncate">
                 {name(id)}
                 {id === selfId && <span className="ml-2 text-ph-sm text-cream/50">(you)</span>}
+                </span>
               </span>
               {marks[id] && <span className="shrink-0 font-serif text-ph-sm italic text-gold">{marks[id]}</span>}
             </button>

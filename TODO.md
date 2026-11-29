@@ -65,3 +65,10 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - [ ] The Jester ending art reuses the story-ends skyline; give it its own art if wanted.
 - [ ] Phones' lobby does not list the enabled extra roles (only the TV does).
 - [ ] No role-specific Detective clues for the new roles (the Jester reads as NOT MAFIA / quiet night).
+
+## P3.3 character portraits
+- [x] 14 original SVG portraits, join-flow picker (swipeable), lobby change, server allow-list, persistence, TV chips/votes/WANTED elimination/Gazette/scoreboard, phone lists, privacy tests, `e2e/portraits.spec.ts`, 20-guest TV fit test.
+- [ ] Look at the portraits on a real TV and real phones (art was checked in screenshots at 1280x720 only by eye).
+- [ ] More portraits (only 14, so a table of 15+ must share some); a custom-drawn or photo avatar is out of scope.
+- [ ] The final Gazette column shows portraits only in the roster, not inside the story text.
+- [ ] The join form cannot tell which portraits are free before joining; the server deals a free one if the player skips the picker.

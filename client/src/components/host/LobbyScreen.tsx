@@ -8,6 +8,7 @@ import { SettingsSummary } from './SettingsSummary';
 import { JoinPanel } from './JoinPanel';
 import { PlayerList } from './PlayerList';
 import { ScoreboardPanel } from './ScoreboardPanel';
+import { facesOf } from '../../portraits/faces';
 
 export interface LobbyScreenProps {
   /** null until the first `lobby:view` arrives. */
@@ -68,7 +69,7 @@ export function LobbyScreen({ view, connection, error, canStart, needed, onDiffi
             <PlayerList players={view.players} onRemove={onRemove} canRemove={!view.locked} />
             {view.scoreboard.games > 0 && (
               <div className="flex min-h-0 flex-col gap-[0.4vw]">
-                <ScoreboardPanel board={view.scoreboard} />
+                <ScoreboardPanel board={view.scoreboard} faces={facesOf(view.players)} />
                 {onNewEvening && !view.locked && (
                   <button type="button" data-testid="new-evening" onClick={onNewEvening} className="self-end text-[1.4vw] italic text-cream/60 underline hover:text-cream">
                     New evening

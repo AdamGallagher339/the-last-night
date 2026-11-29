@@ -138,8 +138,8 @@ describe('Room settings and views', () => {
       code: 'ABCDEF',
       joinUrl: 'http://10.0.0.5:3000/join/ABCDEF',
       players: [
-        { id: expect.any(String), name: 'P0', connected: true },
-        { id: expect.any(String), name: 'P1', connected: true },
+        { id: expect.any(String), name: 'P0', connected: true, portrait: expect.any(String) },
+        { id: expect.any(String), name: 'P1', connected: true, portrait: expect.any(String) },
       ],
       count: 2,
       min: 5,

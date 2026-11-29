@@ -1,6 +1,7 @@
 import {
   advance,
   cancelAction,
+  type PortraitId,
   createGame,
   endGame,
   forceAdvance,
@@ -44,7 +45,7 @@ const MAX_TICK_FAILURES = 3;
 const RETRY_MS = 1000;
 
 export interface GameServiceOptions {
-  players: { id: string; name: string }[];
+  players: { id: string; name: string; portrait?: PortraitId }[];
   difficulty: Difficulty;
   /** Timers and Mafia count; omit for the defaults. */
   settings?: GameSettings;

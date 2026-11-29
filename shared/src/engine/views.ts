@@ -1,5 +1,6 @@
 import { getRole, type RoleId } from '../roles/registry';
 import type { RoleDefinition, Team, Winner } from '../roles/types';
+import type { PortraitId } from '../portraits';
 import type { GameSettings } from '../settings';
 import type { Difficulty } from '../views';
 import { ghostView } from './ghost';
@@ -24,6 +25,7 @@ import { isVotingPhase, voteOptions } from './vote';
 export interface PublicPlayer {
   id: string;
   name: string;
+  portrait: PortraitId;
   alive: boolean;
   connected: boolean;
 }
@@ -73,7 +75,7 @@ export function publicView(s: GameState): GamePublicView {
     nightNumber: s.nightNumber,
     difficulty: s.difficulty,
     settings: s.settings,
-    players: s.players.map((p) => ({ id: p.id, name: p.name, alive: p.alive, connected: p.connected })),
+    players: s.players.map((p) => ({ id: p.id, name: p.name, portrait: p.portrait, alive: p.alive, connected: p.connected })),
     morning: s.morning,
     voting: isVotingPhase(s)
       ? { round: s.phase === 'runoff' ? 'runoff' : 'main', candidates: s.voteCandidates, voted: Object.keys(s.ballots) }

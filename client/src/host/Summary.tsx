@@ -1,4 +1,5 @@
 import type { GamePublicView, Scoreboard } from '@tln/shared';
+import { facesOf } from '../portraits/faces';
 import { ScoreboardPanel } from '../components/host/ScoreboardPanel';
 import { Gazette } from './gazette/Gazette';
 import { Roster } from './gazette/Roster';
@@ -25,8 +26,8 @@ export function Summary({ view, onReturnToLobby, ending }: { view: GamePublicVie
       <div className="flex min-h-0 w-full flex-1 gap-[2.5vw] border-[0.25vw] border-[#1d1710] bg-[#e4d7b8] px-[2.5vw] py-[1.5vw] shadow-[0_0_4vw_rgba(0,0,0,0.9)]">
         <Gazette summary={view.summary} winner={view.winner} />
         <div className="flex min-h-0 w-[30vw] flex-col gap-[1vw]">
-          <Roster players={view.summary.players} />
-          {ending && <ScoreboardPanel board={ending.scoreboard} dark={false} />}
+          <Roster players={view.summary.players} faces={facesOf(view.players)} />
+          {ending && <ScoreboardPanel board={ending.scoreboard} dark={false} faces={facesOf(view.players)} />}
         </div>
       </div>
       {ending?.error && (

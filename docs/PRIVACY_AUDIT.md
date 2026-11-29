@@ -62,6 +62,10 @@ Nothing new reaches any client: persistence adds **no socket event and no view f
 
 New public field: `LobbyPublicView.scoreboard` (`games`, `rows[id, name, games, wins, points]`, `highlights[game, winner, title, name, detail]`). It is built only from finished games and written only in the game-over hook, so it can reveal what the Gazette already revealed about earlier games and nothing about the one being played; roles are re-dealt every game. Field names avoid the forbidden-key list in `assertNoSecrets`. Tests (`server/src/game/scoreboard.test.ts`): the board stays empty and unchanged during a game, during game two every lobby and public payload to the TV and phones passes `assertNoSecrets` with all tokens as known secrets and keeps the old board unchanged, a phone cannot trigger `host:playAgain`, and `host:playAgain` / `host:newEvening` are host-namespace events refused mid-game. New events carry no payload.
 
+## Character portraits (P3.3)
+
+New public field `portrait` on `LobbyPlayerView` and `PublicPlayer`: one of fourteen allow-listed ids, chosen by the player (or dealt by the server from the free ones) in the lobby. It is not derived from, and never read by, anything role-related, so it adds nothing to what the TV can learn; roles are dealt without looking at it. The server validates every id against the allow-list (join and `lobby:setPortrait`; changing is refused once the game starts). Tests: `shared/src/portraits.test.ts` (ids contain no role word), `shared/src/engine/portraits.test.ts` (public player objects keep `portrait` and no role/team key), `server/src/lobby/lobby.test.ts` (set/refuse over sockets; host payloads pass `assertNoSecrets`), `server/src/room/portraits.test.ts`, `client/src/portraits/*.test.tsx` (the WANTED bill shows only name; SVG markup has no role word). The eliminated player's bill never shows a role.
+
 ## Optional roles (P3.1)
 
 New fields and who can see them (tests: `server/src/game/extraRoles.test.ts`, `shared/src/engine/extraViews.test.ts`, `client/src/host/extraScenes.test.tsx`):

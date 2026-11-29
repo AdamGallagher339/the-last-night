@@ -1,7 +1,9 @@
 import { rankedRows, type Scoreboard } from '@tln/shared';
+import type { Faces } from '../../portraits/faces';
+import { PortraitThumb } from '../../portraits/PortraitThumb';
 
 /** Compact standings for a phone in the lobby; your own line is marked. Nothing before the first game ends. */
-export function PhoneScoreboard({ board, selfId }: { board: Scoreboard; selfId: string }) {
+export function PhoneScoreboard({ board, selfId, faces = {} }: { board: Scoreboard; selfId: string; faces?: Faces }) {
   if (board.games === 0) return null;
   const latest = board.highlights.at(-1);
   return (
@@ -15,6 +17,7 @@ export function PhoneScoreboard({ board, selfId }: { board: Scoreboard; selfId: 
       <ol className="flex flex-col gap-1">
         {rankedRows(board).map((r) => (
           <li key={r.id} data-testid="phone-score-row" className={`flex items-center gap-2 border-b border-gold/20 py-1 text-ph-md ${r.id === selfId ? 'text-gold' : ''}`}>
+            <PortraitThumb id={faces[r.id]} className="h-8 w-[1.65rem]" />
             <span className="min-w-0 flex-1 truncate">
               {r.name}
               {r.id === selfId && <span className="ml-2 text-ph-sm">(you)</span>}

@@ -42,3 +42,6 @@ They are written for this game in three-quarter time (E minor, G minor, A minor,
 | `ffmpeg` (dev tool, not shipped; only needed when records are listed) | https://ffmpeg.org | LGPL/GPL | Decodes source records in `npm run music:build` |
 
 **Room store (optional, server only):** npm package `ioredis` 5.x, **MIT** (its `package.json`/`LICENSE`, checked 2026-11-29), is the Redis client; `ioredis-mock` 8.x, **MIT**, is a dev-only fake used in tests. No data or media assets.
+
+## Character portraits (P3.3)
+All fourteen 1920s portraits (`client/src/portraits/art*.tsx`) are original to this project: hand-written inline SVG on a shared head-and-shoulders construction, drawn for this game. No image files, stock art, photographs, AI image services or fonts; nothing to licence.

@@ -318,3 +318,51 @@ describe('disconnect, resume and duplicates', () => {
     await nextError(host, 'forbidden'); // mid-game (Stage 7): only a disconnected player can be removed
   });
 });
+
+describe('portraits over the socket', () => {
+  const join2 = async (code: string, name: string, portrait?: unknown) => {
+    const p = probe(NAMESPACES.player);
+    await p.next('devices:count');
+    p.socket.emit('lobby:join', { code, name, portrait });
+    return p;
+  };
+
+  it('join with a chosen portrait shows it in the public lobby view to host and phones', async () => {
+    const { host, code } = await openHost();
+    const a = await join2(code, 'Alice', 'sailor');
+    const view = await host.next<LobbyPublicView>('lobby:view', (v) => v.count === 1);
+    expect(view.players[0]!.portrait).toBe('sailor');
+    await sleep(50);
+    const seen = a.last<LobbyPublicView>('lobby:view')!;
+    expect(seen.players[0]!.portrait).toBe('sailor');
+  });
+
+  it('rejects an unknown portrait id and joins nobody', async () => {
+    const { code } = await openHost();
+    const p = await join2(code, 'Alice', 'detective');
+    expect((await nextError(p)).code).toBe('bad-request');
+    expect(manager.active()!.players.size).toBe(0);
+  });
+
+  it('lets a joined player change theirs in the lobby; strangers and bad ids are refused', async () => {
+    const { host, code } = await openHost();
+    const a = await join(code, 'Alice');
+    a.p.socket.emit('lobby:setPortrait', { portrait: 'nurse' });
+    const view = await host.next<LobbyPublicView>('lobby:view', (v) => v.players[0]?.portrait === 'nurse');
+    expect(view.players).toHaveLength(1);
+    a.p.socket.emit('lobby:setPortrait', { portrait: 'mafia' });
+    expect((await nextError(a.p, 'bad-request')).code).toBe('bad-request');
+    const stranger = probe(NAMESPACES.player);
+    await stranger.next('devices:count');
+    stranger.socket.emit('lobby:setPortrait', { portrait: 'banker' });
+    expect((await nextError(stranger, 'forbidden')).code).toBe('forbidden');
+    expect(manager.active()!.publicView().players[0]!.portrait).toBe('nurse');
+  });
+
+  it('portrait ids never leak anything secret to the host', async () => {
+    const { host, code } = await openHost();
+    const a = await join(code, 'Alice');
+    await sleep(50);
+    for (const r of host.received) assertNoSecrets(r.payload, [a.joined.token]);
+  });
+});

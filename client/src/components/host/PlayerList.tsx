@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import type { LobbyPlayerView } from '@tln/shared';
+import { PortraitThumb } from '../../portraits/PortraitThumb';
 
 interface Props {
   players: LobbyPlayerView[];
@@ -31,6 +32,7 @@ export function PlayerList({ players, onRemove, canRemove }: Props) {
               className={`inline-block h-[0.9vw] w-[0.9vw] shrink-0 rounded-full ${p.connected ? 'bg-gold' : 'bg-blood'}`}
               title={p.connected ? 'Here' : 'Disconnected'}
             />
+            <PortraitThumb id={p.portrait} className="h-[3.4vw] w-[2.8vw]" />
             <span className="truncate">{p.name}</span>
             {!p.connected && (
               <>

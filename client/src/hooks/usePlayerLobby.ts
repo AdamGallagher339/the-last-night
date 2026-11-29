@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { EVENTS, type ErrorPayload, type JoinedPayload, type LobbyPublicView, type PlayerSelfView } from '@tln/shared';
+import { EVENTS, type ErrorPayload, type PortraitId, type JoinedPayload, type LobbyPublicView, type PlayerSelfView } from '@tln/shared';
 import type { AppSocket } from './useSocket';
 
 const TOKEN_KEY = 'tln.session';
@@ -82,12 +82,20 @@ export function usePlayerLobby(socket: AppSocket | null) {
   }, [socket]);
 
   const join = useCallback(
-    (code: string, name: string) => {
+    (code: string, name: string, portrait?: PortraitId) => {
       setError(null);
-      socket?.emit(EVENTS.lobbyJoin, { code, name });
+      socket?.emit(EVENTS.lobbyJoin, portrait ? { code, name, portrait } : { code, name });
     },
     [socket],
   );
 
-  return { self, view, error, removed, connected, resuming, restarted, join };
+  const setPortrait = useCallback(
+    (portrait: PortraitId) => {
+      setError(null);
+      socket?.emit(EVENTS.lobbySetPortrait, { portrait });
+    },
+    [socket],
+  );
+
+  return { self, view, error, removed, connected, resuming, restarted, join, setPortrait };
 }

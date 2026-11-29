@@ -42,7 +42,7 @@ export function Join() {
           The host has shown you the door.
         </p>
       ) : lobby.self ? (
-        <PlayerLobby self={lobby.self} view={lobby.view} connected={lobby.connected} />
+        <PlayerLobby self={lobby.self} view={lobby.view} connected={lobby.connected} onPortrait={lobby.setPortrait} />
       ) : lobby.resuming ? (
         <Loading testId="resuming" text="Finding your seat…" className="min-h-[8rem]" />
       ) : (
