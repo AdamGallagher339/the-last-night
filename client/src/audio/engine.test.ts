@@ -29,6 +29,22 @@ class FakeContext {
   resume = vi.fn(async () => void (this.state = 'running'));
   close = vi.fn(async () => void (this.closed = true));
   addEventListener = vi.fn();
+  sources: FakeSource[] = [];
+  decodeAudioData = vi.fn(async (b: ArrayBuffer) => ({ duration: 2, bytes: b.byteLength }));
+  createBufferSource() {
+    const src = new FakeSource();
+    this.sources.push(src);
+    return src;
+  }
+}
+class FakeSource {
+  buffer: unknown = null;
+  onended: (() => void) | null = null;
+  started: number[] = [];
+  connect = vi.fn();
+  disconnect = vi.fn();
+  start = (_when?: number, offset = 0) => void this.started.push(offset);
+  stop = vi.fn(() => this.onended?.());
 }
 
 function setup(opts: { fail?: boolean } = {}) {
@@ -188,5 +204,50 @@ describe('AudioEngine without audio', () => {
     engine.setSettings({ music: 0.2 });
     expect(cb.mock.calls.length).toBe(n);
     expect(n).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('AudioEngine narration clips', () => {
+  it('plays a decoded WAV on a narrator bus feeding master, level = narrator volume', async () => {
+    const { ctx, engine } = setup();
+    await engine.enable();
+    const clip = await engine.playNarration(new ArrayBuffer(8));
+    expect(clip).not.toBeNull();
+    const narrator = ctx.gains[3]!;
+    expect(narrator.target).toBe(ctx.gains[0]);
+    expect(narrator.gain.value).toBeCloseTo(DEFAULT_SETTINGS.narratorVolume);
+    expect(ctx.sources).toHaveLength(1);
+    engine.setSettings({ narratorVolume: 0.4 });
+    expect(narrator.gain.value).toBeCloseTo(0.4);
+  });
+
+  it('pause stops the source without finishing; resume restarts from the offset; the end resolves done', async () => {
+    const { ctx, engine } = setup();
+    await engine.enable();
+    const clip = (await engine.playNarration(new ArrayBuffer(8)))!;
+    let resolved = false;
+    void clip.done.then(() => (resolved = true));
+    ctx.currentTime = 0.5;
+    clip.pause();
+    expect(ctx.sources[0]!.stop).toHaveBeenCalled();
+    await Promise.resolve();
+    expect(resolved).toBe(false); // paused is not finished
+    ctx.currentTime = 10;
+    clip.resume();
+    expect(ctx.sources).toHaveLength(2);
+    expect(ctx.sources[1]!.started[0]).toBeCloseTo(0.5);
+    ctx.sources[1]!.onended!();
+    await clip.done;
+    expect(resolved).toBe(true);
+  });
+
+  it('stop ends the clip; returns null when audio is not running', async () => {
+    const { ctx, engine } = setup();
+    expect(await engine.playNarration(new ArrayBuffer(8))).toBeNull(); // suspended / no graph
+    await engine.enable();
+    const clip = (await engine.playNarration(new ArrayBuffer(8)))!;
+    clip.stop();
+    await clip.done;
+    expect(ctx.sources[0]!.stop).toHaveBeenCalled();
   });
 });

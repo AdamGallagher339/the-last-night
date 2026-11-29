@@ -37,6 +37,15 @@ interface Graph {
   master: GainNode;
   music: GainNode;
   sfx: GainNode;
+  narrator: GainNode;
+}
+
+/** One spoken line playing on the narrator bus. `done` resolves when it ends or is stopped (not when paused). */
+export interface NarrationClip {
+  done: Promise<void>;
+  pause(): void;
+  resume(): void;
+  stop(): void;
 }
 interface Bed {
   id: BedId;
@@ -120,6 +129,65 @@ export class AudioEngine {
     }
   }
 
+  /** Play a narrator WAV on its own bus (master and mute apply; music ducking is the caller's job). Null when sound is not running. */
+  async playNarration(wav: ArrayBuffer): Promise<NarrationClip | null> {
+    const g = this.graph;
+    if (!g || g.ctx.state !== 'running') return null;
+    try {
+      const buffer = await g.ctx.decodeAudioData(wav);
+      let source: AudioBufferSourceNode | null = null;
+      let startedAt = 0;
+      let offset = 0;
+      let finished = false;
+      let finish!: () => void;
+      const done = new Promise<void>((r) => (finish = r));
+      const begin = () => {
+        const s = g.ctx.createBufferSource();
+        s.buffer = buffer;
+        s.connect(g.narrator);
+        s.onended = () => {
+          if (source !== s) return; // replaced by pause/resume
+          finished = true;
+          finish();
+        };
+        source = s;
+        startedAt = g.ctx.currentTime;
+        s.start(0, offset);
+      };
+      const halt = () => {
+        const s = source;
+        source = null;
+        try {
+          s?.stop();
+          s?.disconnect();
+        } catch {
+          /* already stopped */
+        }
+      };
+      begin();
+      return {
+        done,
+        pause: () => {
+          if (!source || finished) return;
+          offset += g.ctx.currentTime - startedAt;
+          halt();
+        },
+        resume: () => {
+          if (source || finished) return;
+          begin();
+        },
+        stop: () => {
+          if (finished) return;
+          finished = true;
+          halt();
+          finish();
+        },
+      };
+    } catch {
+      return null;
+    }
+  }
+
   /** One-shot effect. Skipped while the context is suspended, because it would otherwise play late. */
   sting(id: StingId): void {
     const g = this.graph;
@@ -167,8 +235,10 @@ export class AudioEngine {
       const sfx = ctx.createGain();
       music.connect(master);
       sfx.connect(master);
+      const narrator = ctx.createGain();
+      narrator.connect(master);
       master.connect(ctx.destination);
-      this.graph = { ctx, master, music, sfx };
+      this.graph = { ctx, master, music, sfx, narrator };
       this.applyLevels(true);
       ctx.addEventListener?.('statechange', () => this.notify());
       return this.graph;
@@ -183,7 +253,7 @@ export class AudioEngine {
     if (!g) return;
     const lv = busLevels(this.settings);
     const t = g.ctx.currentTime;
-    for (const [node, v] of [[g.master, lv.master], [g.music, lv.music * (this.ducked ? DUCK_LEVEL : 1)], [g.sfx, lv.sfx]] as const) {
+    for (const [node, v] of [[g.master, lv.master], [g.music, lv.music * (this.ducked ? DUCK_LEVEL : 1)], [g.sfx, lv.sfx], [g.narrator, lv.narrator]] as const) {
       node.gain.cancelScheduledValues(t);
       if (immediate) node.gain.setValueAtTime(v, t);
       else node.gain.setTargetAtTime(v, t, 0.05);

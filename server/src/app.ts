@@ -4,6 +4,8 @@ import QRCode from 'qrcode';
 import express, { type ErrorRequestHandler, type Express } from 'express';
 import type { ServerInfo } from '@tln/shared';
 import { isLoopback } from './hostKey';
+import { ttsRouter, type TtsService } from './tts';
+import { NotReadyError } from './tts/service';
 
 export interface AppOptions {
   publicHost: string;
@@ -11,9 +13,13 @@ export interface AppOptions {
   clientDir: string;
   /** Secret that authorises /host sockets; only ever served to loopback callers. */
   hostKey: string;
+  /** Narrator voice (Kokoro). Optional: without it /api/tts answers 503 and the TV uses the browser voice. */
+  tts?: TtsService;
 }
 
-export function createApp({ publicHost, port, clientDir, hostKey }: AppOptions): Express {
+const unavailableTts: TtsService = { status: () => 'failed', cached: () => null, render: () => Promise.reject(new NotReadyError('off')) };
+
+export function createApp({ publicHost, port, clientDir, hostKey, tts }: AppOptions): Express {
   const app = express();
 
   app.get('/api/info', (_req, res) => {
@@ -42,6 +48,7 @@ export function createApp({ publicHost, port, clientDir, hostKey }: AppOptions):
       next(error);
     }
   });
+  app.use('/api/tts', ttsRouter({ service: tts ?? unavailableTts, hostKey }));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'not found' }));
 
   app.use(express.static(clientDir));

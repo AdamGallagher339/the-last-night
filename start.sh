@@ -32,6 +32,8 @@ export PORT
 echo
 echo "Opening the host screen. Keep this window open while you play."
 echo "The address for the players' phones is printed below."
+echo "First start only: the narrator voice (about 330 MB) downloads in the background."
+echo "You can play right away; the browser voice reads until the new one is ready."
 (sleep 4; (open "http://localhost:$PORT/host" || xdg-open "http://localhost:$PORT/host") >/dev/null 2>&1 || true) &
 npm run start -w server
 fail

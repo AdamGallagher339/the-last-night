@@ -37,6 +37,9 @@ echo  Opening the host screen in your browser. Keep this window open while you p
 echo  The address for the players' phones is printed below.
 echo  If Windows asks about the firewall, choose "Private networks" and press Allow.
 echo.
+echo  First start only: the narrator voice (about 330 MB) downloads in the background.
+echo  You can play right away; the browser voice reads until the new one is ready.
+echo.
 start "" /b cmd /c "timeout /t 4 /nobreak >nul & start http://localhost:%PORT%/host"
 call npm run start -w server
 echo.

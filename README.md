@@ -27,7 +27,7 @@ The start window prints two addresses: `Host screen (this laptop)` and `Players 
 1. Plug the HDMI cable into the laptop and the TV, and pick that HDMI input on the TV.
 2. **Windows:** press `Win + P` and choose **Duplicate** (TV mirrors the laptop) or **Second screen only** (TV only, best picture). **macOS:** *System Settings → Displays* → choose the TV → *Use as* → **Mirror for…** (or extended display, then drag the browser window onto the TV).
 3. Make the host page full screen: **F11** (Windows) or **Ctrl + Cmd + F** (macOS). Press the same keys to leave.
-4. Click **Enable sound** on the host screen once (browsers block sound until you click). Use the speaker icon to set the volume; sound plays on the laptop/TV, not on phones. A **female narrator** reads the TV text aloud using your browser's built-in voices (Edge has the nicest "Natural" ones); switch it off, change its volume or pick another voice in the speaker panel, and the **M** key mutes it too.
+4. Click **Enable sound** on the host screen once (browsers block sound until you click). Use the speaker icon to set the volume; sound plays on the laptop/TV, not on phones. A **female narrator** reads the TV text aloud. Her default voice is **Kokoro** (a free, natural-sounding voice that runs on the laptop, no internet needed after setup). The **first start downloads it once (about 330 MB)** and then works offline; you can play right away meanwhile, because until it is ready the narrator uses your browser's built-in voice (the speaker panel says "Narrator voice loading"). Switch the narrator off, change its volume, or pick another Kokoro or browser voice in the speaker panel; the **M** key mutes it too.
 
 ## Players join
 
@@ -89,7 +89,7 @@ Press **A** or **Esc** (or the small icon in the top corner) on the host screen.
 - **Phones cannot open the page:** same Wi-Fi? firewall allowed? guest network / client isolation? See above. Test by typing the printed address into the laptop's own browser.
 - **"Address already in use":** another program uses port 3000 (or a game is still running in another window). Close it or use another `PORT`.
 - **A player's phone went blank or reloaded:** just reopen the join page in the same browser: they return to their seat with their role. If they join from a second tab, the older tab is replaced.
-- **No narrator voice:** it needs voices installed in the browser (Edge or Chrome on Windows have them) and starts after you click **Enable sound**; check the Narrator box in the speaker panel.
+- **No narrator voice:** it starts after you click **Enable sound**; check the Narrator box in the speaker panel. If the Kokoro voice could not download (no internet on first start), the browser's own voice is used (Edge or Chrome on Windows have them); restart with internet to retry. `TLN_TTS=off` turns Kokoro off; `TLN_TTS_DTYPE=q8` picks the smaller (about 90 MB), slower voice file.
 - **No sound:** click **Enable sound**, check the TV/laptop volume, and the speaker icon volume.
 - **Someone left and the game waits:** open the admin menu and use **Remove player**.
 - **The Windows firewall question never appeared:** see [Firewall](#firewall).

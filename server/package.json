@@ -12,6 +12,7 @@
   "dependencies": {
     "@tln/shared": "*",
     "express": "^4.21.0",
+    "kokoro-js": "^1.2.1",
     "qrcode": "^1.5.4",
     "socket.io": "^4.8.0",
     "tsx": "^4.19.0"

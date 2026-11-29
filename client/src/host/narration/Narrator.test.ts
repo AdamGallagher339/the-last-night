@@ -82,13 +82,14 @@ describe('Narrator', () => {
     expect(synth.resume).toHaveBeenCalled();
   });
 
-  it('ducks the music while speaking and restores at the end', () => {
+  it('ducks the music while speaking and restores at the end', async () => {
     const { n, engine, spoken } = setup();
     n.speak(['A.', 'B.']);
     expect(engine.duck).toHaveBeenLastCalledWith(true);
     spoken[0]!.onend?.();
     expect(engine.duck).toHaveBeenLastCalledWith(true);
     spoken[1]!.onend?.();
+    await new Promise((r) => setTimeout(r, 0));
     expect(engine.duck).toHaveBeenLastCalledWith(false);
   });
 
@@ -101,5 +102,99 @@ describe('Narrator', () => {
       n.dispose();
     }).not.toThrow();
     expect(n.voices()).toEqual([]);
+  });
+});
+
+describe('Narrator with Kokoro', () => {
+  const flush = () => new Promise((r) => setTimeout(r, 0));
+  function kokoroSetup(over: { voice?: string | null; status?: 'ready' | 'loading' | 'unavailable' | 'unknown'; wav?: (t: string) => Promise<ArrayBuffer | null> } = {}) {
+    const base = setup();
+    const clips: Array<{ done: Promise<void>; finish: () => void; pause: ReturnType<typeof vi.fn>; resume: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn> }> = [];
+    (base.engine as { playNarration?: unknown }).playNarration = vi.fn(async () => {
+      let finish!: () => void;
+      const done = new Promise<void>((r) => (finish = r));
+      const clip = { done, finish, pause: vi.fn(), resume: vi.fn(), stop: vi.fn(() => finish()) };
+      clips.push(clip);
+      return clip;
+    });
+    base.engine.settings.voice = over.voice === undefined ? null : over.voice;
+    const kokoro = {
+      status: vi.fn(() => over.status ?? 'ready'),
+      subscribe: vi.fn(() => () => undefined),
+      fetchWav: vi.fn<(t: string, v: string) => Promise<ArrayBuffer | null>>(over.wav ?? (async () => new ArrayBuffer(4))),
+      dispose: vi.fn(),
+    };
+    const n = new Narrator(base.engine as never, base.synth as never, FakeUtterance as never, kokoro as never);
+    return { ...base, n, kokoro, clips };
+  }
+
+  it('fetches every line of the scene up front (prefetch) with the default British voice, then plays them in order', async () => {
+    const { n, kokoro, clips, engine } = kokoroSetup();
+    n.speak(['ONE.', 'TWO.']);
+    expect(kokoro.fetchWav.mock.calls.map((c) => [c[0], c[1]])).toEqual([['One.', 'bf_emma'], ['Two.', 'bf_emma']]);
+    await flush();
+    expect(clips).toHaveLength(1); // second line waits for the first
+    expect(engine.duck).toHaveBeenCalledWith(true);
+    clips[0]!.finish();
+    await flush();
+    expect(clips).toHaveLength(2);
+    clips[1]!.finish();
+    await flush();
+    expect(engine.duck).toHaveBeenLastCalledWith(false);
+  });
+
+  it('uses the Kokoro voice chosen in settings', async () => {
+    const { n, kokoro } = kokoroSetup({ voice: 'kokoro:af_heart' });
+    n.speak(['ONE.']);
+    expect(kokoro.fetchWav.mock.calls[0]![1]).toBe('af_heart');
+  });
+
+  it('falls back to the browser voice for a line the server cannot render (503, error)', async () => {
+    const { n, spoken, clips } = kokoroSetup({ wav: async () => null });
+    n.speak(['ONE.']);
+    await flush();
+    expect(clips).toHaveLength(0);
+    expect(spoken.map((u) => u.text)).toEqual(['One.']);
+    const rej = kokoroSetup({ wav: () => Promise.reject(new Error('net')) });
+    rej.n.speak(['TWO.']);
+    await flush();
+    expect(rej.spoken.map((u) => u.text)).toEqual(['Two.']);
+  });
+
+  it('uses only the browser voice when a browser voice is chosen, or Kokoro is unavailable', () => {
+    const chosen = kokoroSetup({ voice: 'Aria Online (Natural)' });
+    chosen.n.speak(['ONE.']);
+    expect(chosen.kokoro.fetchWav).not.toHaveBeenCalled();
+    expect(chosen.spoken).toHaveLength(1);
+    const off = kokoroSetup({ status: 'unavailable' });
+    off.n.speak(['ONE.']);
+    expect(off.kokoro.fetchWav).not.toHaveBeenCalled();
+    expect(off.spoken).toHaveLength(1);
+  });
+
+  it('a new scene cancels the playing clip and never plays the old pending lines', async () => {
+    const { n, clips, kokoro } = kokoroSetup();
+    n.speak(['ONE.', 'TWO.']);
+    await flush();
+    n.speak(['THREE.']);
+    expect(clips[0]!.stop).toHaveBeenCalled();
+    clips[0]!.finish();
+    await flush();
+    expect(clips).toHaveLength(2); // only the new scene's line started
+    expect(kokoro.fetchWav.mock.calls.at(-1)![0]).toBe('Three.');
+  });
+
+  it('stays silent when sound is not running or the narrator is off, and pauses the clip', async () => {
+    const quiet = kokoroSetup();
+    quiet.engine.state = 'suspended';
+    quiet.n.speak(['ONE.']);
+    expect(quiet.kokoro.fetchWav).not.toHaveBeenCalled();
+    const { n, clips } = kokoroSetup();
+    n.speak(['ONE.']);
+    await flush();
+    n.setPaused(true);
+    expect(clips[0]!.pause).toHaveBeenCalled();
+    n.setPaused(false);
+    expect(clips[0]!.resume).toHaveBeenCalled();
   });
 });
