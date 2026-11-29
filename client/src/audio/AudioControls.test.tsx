@@ -72,42 +72,26 @@ describe('AudioControls', () => {
   });
 });
 
-describe('AudioControls narrator voices', () => {
-  const narratorWith = (status: 'loading' | 'ready' | 'unavailable') => {
-    let cb = () => undefined as void;
-    const narrator = {
-      voices: () => [{ name: 'Aria Online (Natural)' }],
-      kokoroStatus: () => status,
-      subscribe: (f: () => void) => ((cb = f), () => undefined),
-    };
-    return { narrator: narrator as never, cb: () => cb() };
-  };
+describe('AudioControls narrator', () => {
+  const narratorWith = (status: 'loading' | 'ready' | 'unavailable') => ({
+    kokoroStatus: () => status,
+    hasRecorded: () => true,
+    subscribe: () => () => undefined,
+  });
 
-  it('offers Kokoro voices in their own group, plus browser voices, and a loading hint while the model loads', async () => {
-    const { narrator } = narratorWith('loading');
-    render(<AudioControls engine={engineWith(fakeContext())} narrator={narrator} />);
+  it('offers no voice choice (the narrator is always Lily) and shows a loading hint while the live voice loads', async () => {
+    render(<AudioControls engine={engineWith(fakeContext())} narrator={narratorWith('loading') as never} />);
     await act(async () => void fireEvent.click(screen.getByTestId('audio-toggle')));
-    const select = screen.getByTestId('narrator-voice') as HTMLSelectElement;
-    const values = [...select.options].map((o) => o.value);
-    expect(values).toEqual(['', 'kokoro:bf_lily', 'kokoro:bf_emma', 'kokoro:bf_isabella', 'kokoro:af_heart', 'kokoro:af_bella', 'Aria Online (Natural)']);
-    expect(select.querySelectorAll('optgroup')).toHaveLength(2);
+    expect(screen.getByTestId('narrator-toggle')).toBeInTheDocument();
+    expect(screen.queryByTestId('narrator-voice')).toBeNull();
     expect(screen.getByTestId('narrator-loading')).toBeInTheDocument();
   });
 
-  it('online with no browser voices, the recorded Lily narrator still gets its controls', async () => {
-    const narrator = { voices: () => [], kokoroStatus: () => 'unavailable', hasRecorded: () => true, subscribe: () => () => undefined };
-    render(<AudioControls engine={engineWith(fakeContext())} narrator={narrator as never} />);
+  it('online (no live voice) the recorded narrator still gets its controls, without the hint', async () => {
+    render(<AudioControls engine={engineWith(fakeContext())} narrator={narratorWith('unavailable') as never} />);
     await act(async () => void fireEvent.click(screen.getByTestId('audio-toggle')));
-    const select = screen.getByTestId('narrator-voice') as HTMLSelectElement;
-    expect([...select.options].map((o) => [o.value, o.textContent])).toEqual([['', 'Lily (1920s narrator)']]);
-  });
-
-  it('hides Kokoro voices and the hint when the server voice is unavailable', async () => {
-    const { narrator } = narratorWith('unavailable');
-    render(<AudioControls engine={engineWith(fakeContext())} narrator={narrator} />);
-    await act(async () => void fireEvent.click(screen.getByTestId('audio-toggle')));
-    const select = screen.getByTestId('narrator-voice') as HTMLSelectElement;
-    expect([...select.options].map((o) => o.value)).toEqual(['', 'Aria Online (Natural)']);
+    expect(screen.getByTestId('narrator-toggle')).toBeInTheDocument();
+    expect(screen.queryByTestId('narrator-voice')).toBeNull();
     expect(screen.queryByTestId('narrator-loading')).toBeNull();
   });
 });

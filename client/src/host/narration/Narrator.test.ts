@@ -31,7 +31,7 @@ function setup(over: Partial<{ state: string; narrator: boolean; muted: boolean 
   };
   const engine = {
     state: over.state ?? 'running',
-    settings: { master: 1, muted: over.muted ?? false, narrator: over.narrator ?? true, narratorVolume: 0.5, voice: null as string | null },
+    settings: { master: 1, muted: over.muted ?? false, narrator: over.narrator ?? true, narratorVolume: 0.5 },
     subscribe: vi.fn(() => () => undefined),
     duck: vi.fn(),
   };
@@ -51,6 +51,8 @@ describe('Narrator', () => {
     const { n, spoken } = setup();
     n.speak(['One.', 'Two.']);
     await later();
+    spoken[0]!.onend?.();
+    await later(2000);
     expect(spoken).toHaveLength(2);
     expect((spoken[0]!.voice as { name: string }).name).toContain('Aria');
     expect(spoken[0]!.rate).toBeLessThan(1);
@@ -95,10 +97,22 @@ describe('Narrator', () => {
     await later();
     expect(engine.duck).toHaveBeenLastCalledWith(true);
     spoken[0]!.onend?.();
+    await later(2000);
     expect(engine.duck).toHaveBeenLastCalledWith(true);
     spoken[1]!.onend?.();
     await later();
     expect(engine.duck).toHaveBeenLastCalledWith(false);
+  });
+
+  it('leaves a pause of silence between lines, not after the last one', async () => {
+    const { n, spoken } = setup();
+    n.speak(['One.', 'Two.']);
+    await later();
+    spoken[0]!.onend?.();
+    await later(1000);
+    expect(spoken).toHaveLength(1); // still in the pause
+    await later(1000);
+    expect(spoken).toHaveLength(2);
   });
 
   // Regression: online the narrator was silent. Every scene runs stop() (speechSynthesis.cancel()) and then speaks in
@@ -134,20 +148,19 @@ describe('Narrator', () => {
   });
 
   it('is inert without speechSynthesis', () => {
-    const engine = { state: 'running', settings: { master: 1, muted: false, narrator: true, narratorVolume: 1, voice: null }, subscribe: () => () => undefined, duck: vi.fn() };
+    const engine = { state: 'running', settings: { master: 1, muted: false, narrator: true, narratorVolume: 1 }, subscribe: () => () => undefined, duck: vi.fn() };
     const n = new Narrator(engine as never, null, null);
     expect(() => {
       n.speak(['A.']);
       n.setPaused(true);
       n.dispose();
     }).not.toThrow();
-    expect(n.voices()).toEqual([]);
   });
 });
 
 describe('Narrator with Kokoro', () => {
   const flush = (ms = 0) => new Promise((r) => setTimeout(r, ms));
-  function kokoroSetup(over: { voice?: string | null; status?: 'ready' | 'loading' | 'unavailable' | 'unknown'; wav?: (t: string) => Promise<ArrayBuffer | null> } = {}) {
+  function kokoroSetup(over: { status?: 'ready' | 'loading' | 'unavailable' | 'unknown'; wav?: (t: string) => Promise<ArrayBuffer | null> } = {}) {
     const base = setup();
     const clips: Array<{ done: Promise<void>; finish: () => void; pause: ReturnType<typeof vi.fn>; resume: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn> }> = [];
     (base.engine as { playNarration?: unknown }).playNarration = vi.fn(async () => {
@@ -157,7 +170,6 @@ describe('Narrator with Kokoro', () => {
       clips.push(clip);
       return clip;
     });
-    base.engine.settings.voice = over.voice === undefined ? null : over.voice;
     const kokoro = {
       status: vi.fn(() => over.status ?? 'ready'),
       subscribe: vi.fn(() => () => undefined),
@@ -165,6 +177,7 @@ describe('Narrator with Kokoro', () => {
       dispose: vi.fn(),
     };
     const n = new Narrator(base.engine as never, base.synth as never, FakeUtterance as never, kokoro as never);
+    n.gapMs = 0;
     return { ...base, n, kokoro, clips };
   }
 
@@ -183,12 +196,6 @@ describe('Narrator with Kokoro', () => {
     expect(engine.duck).toHaveBeenLastCalledWith(false);
   });
 
-  it('uses the Kokoro voice chosen in settings', async () => {
-    const { n, kokoro } = kokoroSetup({ voice: 'kokoro:af_heart' });
-    n.speak(['One.']);
-    expect(kokoro.fetchWav.mock.calls[0]![1]).toBe('af_heart');
-  });
-
   it('falls back to the browser voice for a line the server cannot render (503, error)', async () => {
     const { n, spoken, clips } = kokoroSetup({ wav: async () => null });
     n.speak(['One.']);
@@ -201,12 +208,7 @@ describe('Narrator with Kokoro', () => {
     expect(rej.spoken.map((u) => u.text)).toEqual(['Two.']);
   });
 
-  it('uses only the browser voice when a browser voice is chosen, or Kokoro is unavailable', async () => {
-    const chosen = kokoroSetup({ voice: 'Aria Online (Natural)' });
-    chosen.n.speak(['One.']);
-    await flush(200);
-    expect(chosen.kokoro.fetchWav).not.toHaveBeenCalled();
-    expect(chosen.spoken).toHaveLength(1);
+  it('uses only the browser voice when Kokoro is unavailable', async () => {
     const off = kokoroSetup({ status: 'unavailable' });
     off.n.speak(['One.']);
     await flush(200);
@@ -244,14 +246,13 @@ describe('Narrator with Kokoro', () => {
 describe('Narrator source order: recorded clip, then live Kokoro, then browser voice', () => {
   const flush = (ms = 0) => new Promise((r) => setTimeout(r, ms));
   const wav = (n: number) => new ArrayBuffer(n);
-  function build(opts: { recorded?: Record<string, number>; kokoro?: 'ready' | 'unavailable' | null; voice?: string | null }) {
+  function build(opts: { recorded?: Record<string, number>; kokoro?: 'ready' | 'unavailable' | null }) {
     const base = setup();
     const played: number[] = [];
     (base.engine as { playNarration?: unknown }).playNarration = vi.fn(async (b: ArrayBuffer) => {
       played.push(b.byteLength);
       return { done: Promise.resolve(), pause: vi.fn(), resume: vi.fn(), stop: vi.fn() };
     });
-    base.engine.settings.voice = opts.voice ?? null;
     const clips = {
       hasRecorded: !!opts.recorded,
       fetch: vi.fn(async (text: string, voice: string) => (voice === 'bf_lily' && opts.recorded?.[text] ? wav(opts.recorded[text]!) : null)),
@@ -261,6 +262,7 @@ describe('Narrator source order: recorded clip, then live Kokoro, then browser v
         ? null
         : { status: () => opts.kokoro!, subscribe: () => () => undefined, fetchWav: vi.fn(async () => wav(99)), dispose: vi.fn() };
     const n = new Narrator(base.engine as never, base.synth as never, FakeUtterance as never, kokoro as never, opts.recorded ? (clips as never) : null);
+    n.gapMs = 0;
     return { ...base, n, clips, kokoro, played };
   }
 
@@ -296,16 +298,4 @@ describe('Narrator source order: recorded clip, then live Kokoro, then browser v
     expect(t.heard.map((u) => u.text)).toEqual(['Ann was found dead.']);
   });
 
-  it('another Kokoro voice or a browser voice never uses the Lily clips', async () => {
-    const emma = build({ recorded: { 'One.': 11 }, kokoro: 'ready', voice: 'kokoro:bf_emma' });
-    emma.n.speak(['One.']);
-    await flush(20);
-    expect(emma.played).toEqual([99]); // live Emma, not the Lily clip
-    expect(emma.kokoro!.fetchWav).toHaveBeenCalledWith('One.', 'bf_emma', expect.anything());
-    const web = build({ recorded: { 'One.': 11 }, voice: 'Aria Online (Natural)' });
-    web.n.speak(['One.']);
-    await flush(200);
-    expect(web.played).toEqual([]);
-    expect(web.heard).toHaveLength(1);
-  });
 });

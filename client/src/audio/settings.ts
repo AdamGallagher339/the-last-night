@@ -4,16 +4,15 @@ export interface AudioSettings {
   music: number;
   sfx: number;
   muted: boolean;
-  /** Host narrator: on/off, its own volume, and the chosen voice: `kokoro:<id>` or a browser voice name (null = automatic). */
+  /** Host narrator: on/off and its own volume (the voice is always Lily). */
   narrator: boolean;
   narratorVolume: number;
-  voice: string | null;
 }
 
 export const STORAGE_KEY = 'tln.audio.v1';
 
 /** Quiet by default: the party is in one room and the TV is usually close to people. */
-export const DEFAULT_SETTINGS: AudioSettings = { master: 0.7, music: 0.6, sfx: 0.8, muted: false, narrator: true, narratorVolume: 0.9, voice: null };
+export const DEFAULT_SETTINGS: AudioSettings = { master: 0.7, music: 0.6, sfx: 0.8, muted: false, narrator: true, narratorVolume: 0.9 };
 
 type ReadStore = Pick<Storage, 'getItem'>;
 type WriteStore = Pick<Storage, 'setItem'>;
@@ -45,7 +44,6 @@ export function loadSettings(storage?: ReadStore | null): AudioSettings {
       muted: typeof o.muted === 'boolean' ? o.muted : DEFAULT_SETTINGS.muted,
       narrator: typeof o.narrator === 'boolean' ? o.narrator : DEFAULT_SETTINGS.narrator,
       narratorVolume: volume(o.narratorVolume, DEFAULT_SETTINGS.narratorVolume),
-      voice: typeof o.voice === 'string' && o.voice ? o.voice : null,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };
