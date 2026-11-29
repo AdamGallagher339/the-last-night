@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { LobbyBackdrop } from '../../host/art/LobbyBackdrop';
 import type { LobbyPublicView } from '@tln/shared';
 import type { SocketState } from '../../hooks/useSocket';
 import { ConnectionStatus } from '../ConnectionStatus';
@@ -37,6 +38,7 @@ export function LobbyLoading() {
 export function LobbyScreen({ view, connection, error, canStart, needed, onDifficulty, onStart, onRemove }: LobbyScreenProps) {
   return (
     <main className="relative z-10 flex h-screen w-screen flex-col overflow-hidden px-[4vw] py-[1.6vw]">
+      <LobbyBackdrop />
       <header className="flex items-start justify-between">
         <div>
           <h1 className="font-display text-[3.8vw] leading-none">THE LAST NIGHT</h1>

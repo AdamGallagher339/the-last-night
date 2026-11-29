@@ -2,6 +2,9 @@ import { Countdown } from '../Countdown';
 import { narrationFor } from '../narration/narrationFor';
 import { Narration } from '../Narration';
 import { isDense, VoteResults } from '../VoteResults';
+import { SKY } from '../art/palette';
+import { ART_FOR_SCENE } from '../art/sceneArt';
+import { TownSquare } from '../art/TownSquare';
 import { Frame } from '../layers/Frame';
 import type { SceneProps } from './types';
 
@@ -16,7 +19,7 @@ export function Voting({ view, step, now }: SceneProps) {
   const lines = narrationFor({ id: 'voting', step: results ? 0 : 1 }, view);
 
   return (
-    <Frame sky="radial-gradient(ellipse at 50% 30%, #3a2216, #0a0807 75%)" smoke>
+    <Frame sky={SKY.dusk} set={ART_FOR_SCENE.voting} drift="pan" scrim={0.62} art={<TownSquare dusk remainingMs={view.endsAt === null ? null : Math.max(0, view.endsAt - now)} />}>
       {results ? (
         <>
           <Narration lineKey="results" text={lines[0] ?? ''} className={isDense(round) ? 'text-[4.2vw] font-display leading-tight' : 'tv-head'} />

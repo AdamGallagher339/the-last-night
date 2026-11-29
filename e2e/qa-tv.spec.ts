@@ -16,8 +16,9 @@ for (const size of SIZES) {
     mkdirSync(OUT, { recursive: true });
     const qa = await setupGame(browser, 3700 + SIZES.indexOf(size), 5, 'normal', false, '0');
     const tv = await (await browser.newContext({ viewport: { width: size.width, height: size.height }, baseURL: qa.base })).newPage();
-    const shot = async (label: string) => {
-      await tv.waitForTimeout(3000); // let the scene fade in
+    const shot = async (label: string, scene?: string) => {
+      if (scene) await tv.locator(`[data-scene="${scene}"]`).waitFor(); // the right scene, not the outgoing one
+      await tv.waitForTimeout(3500); // cross-fade (~1.5 s) plus the text fade-in, fully settled
       const overflow = await tv.evaluate(() => ({ x: document.documentElement.scrollWidth > innerWidth, y: document.documentElement.scrollHeight > innerHeight }));
       expect(overflow, `${label} must not scroll`).toEqual({ x: false, y: false });
       await tv.screenshot({ path: `${OUT}/${size.name}-${label}.jpg`, type: 'jpeg', quality: 72 });
@@ -41,6 +42,10 @@ for (const size of SIZES) {
       await goTo(qa, 'mafia');
       await shot('4-mafia-turn');
       await mafiaKill(qa, ofRole(qa, 'civilian')[0]!.id);
+      await goTo(qa, 'doctor');
+      await shot('4b-doctor-turn');
+      await goTo(qa, 'detective');
+      await shot('4c-detective-turn');
       await goTo(qa, 'morning');
       await shot('5-morning');
       await goTo(qa, 'discussion');
@@ -53,11 +58,10 @@ for (const size of SIZES) {
       await castVotes(qa, votes);
       await expect.poll(qa.phase).toBe('elimination');
       await shot('7-vote-results');
-      await tv.waitForTimeout(5000);
-      await shot('8-elimination');
+      await shot('8-elimination', 'elimination');
       await goTo(qa, 'gameOver');
       {
-        await shot('9-ending');
+        await shot('9-ending', 'townVictory');
         await tv.waitForTimeout(9500); // the summary appears after the victory scene
         await shot('10-summary');
       }
