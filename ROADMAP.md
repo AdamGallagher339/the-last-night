@@ -35,6 +35,6 @@ Phase 2 verified together on 2026-11-29: typecheck, all unit suites and 39/39 e2
 | P3.2 | Play again + evening scoreboard | done (#28) |
 | P3.3 | 1920s character portraits for players | done |
 | P3.4 | Death-scene variety (several murder cinematics, saved/quiet variants) | in progress |
-| P3.5 | How-to-play: TV attract loop in the lobby + phone rules sheet | in progress |
+| P3.5 | How-to-play: TV attract loop in the lobby + phone rules sheet | done |
 
 File ownership: P3.3 owns the join flow, lobby player lists and `PlayerChip`; P3.4 owns `client/src/host/DeathCinematic.tsx`, `client/src/host/scenes/Murder.tsx` and new art under `client/src/host/art/`; P3.5 owns new `client/src/host/howto/*` and `client/src/player/howto/*`, adding only a button to the lobbies.

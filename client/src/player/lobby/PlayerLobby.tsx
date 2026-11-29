@@ -3,6 +3,7 @@ import type { LobbyPublicView, PlayerSelfView, PortraitId } from '@tln/shared';
 import { facesOf } from '../../portraits/faces';
 import { Portrait } from '../../portraits/Portrait';
 import { PortraitPicker } from '../../portraits/PortraitPicker';
+import { HowToLink } from '../howto/HowToLink';
 import { PhoneScoreboard } from './PhoneScoreboard';
 
 interface Props {
@@ -42,6 +43,8 @@ export function PlayerLobby({ self, view, connected, onPortrait }: Props) {
       <p className="text-ph-md italic text-cream/80" data-testid="waiting">
         {view?.locked ? 'The doors are closed. The night begins…' : 'The host will begin when everyone has arrived.'}
       </p>
+
+      {view && <HowToLink settings={view.settings} difficulty={view.difficulty} />}
 
       {view && <PhoneScoreboard board={view.scoreboard} selfId={self.playerId} faces={facesOf(view.players)} />}
 

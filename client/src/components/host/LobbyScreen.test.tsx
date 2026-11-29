@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SETTINGS, type LobbyPublicView } from '@tln/shared';
 import { JoinPanel, splitJoinUrl } from './JoinPanel';
@@ -51,5 +51,24 @@ describe('LobbyScreen', () => {
     expect(screen.getByTestId('player-count')).toHaveTextContent('1 / 20');
     expect(screen.getByTestId('difficulty')).toHaveTextContent(/detective/i);
     expect(screen.getByTestId('start')).toBeEnabled();
+  });
+});
+
+describe('LobbyScreen how to play', () => {
+  const props = { connection, error: null, canStart: true, needed: 0, onDifficulty: vi.fn(), onSettings: vi.fn(), onStart: vi.fn(), onRemove: vi.fn() };
+
+  it('opens the rules full-screen from the button and closes on Esc', () => {
+    render(<LobbyScreen {...props} view={view()} />);
+    expect(screen.queryByTestId('howto-overlay')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('howto-open'));
+    expect(screen.getByTestId('howto-overlay')).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByTestId('howto-overlay')).not.toBeInTheDocument();
+  });
+
+  it('offers no rules button once the doors are closed (the game has started)', () => {
+    render(<LobbyScreen {...props} view={view({ locked: true })} />);
+    expect(screen.queryByTestId('howto-open')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('howto-loop')).not.toBeInTheDocument();
   });
 });

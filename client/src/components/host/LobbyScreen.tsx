@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { AttractLoop } from '../../host/howto/AttractLoop';
+import { HowToButton } from '../../host/howto/HowToButton';
 import { LobbyBackdrop } from '../../host/art/LobbyBackdrop';
 import type { GameSettings, LobbyPublicView } from '@tln/shared';
 import type { SocketState } from '../../hooks/useSocket';
@@ -42,6 +45,8 @@ export function LobbyLoading() {
 
 /** The TV lobby: fills the 16:9 frame (vw/vh units) with the join panel on the left and the guest list on the right. */
 export function LobbyScreen({ view, connection, error, canStart, needed, onDifficulty, onSettings, onStart, onRemove, onNewEvening }: LobbyScreenProps) {
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
   return (
     <main className="relative z-10 flex h-screen w-screen flex-col overflow-hidden px-[4vw] py-[1.6vw]">
       <LobbyBackdrop />
@@ -51,7 +56,10 @@ export function LobbyScreen({ view, connection, error, canStart, needed, onDiffi
           <p className="mt-[0.5vw] text-[1.8vw] italic tracking-widest text-gold">Blackwood, 1927</p>
         </div>
         {/* The host tray (sound + admin icons) is pinned top-right; keep the status clear of it. */}
-        <ConnectionStatus state={connection} className="mr-[18vw] text-[1.5vw]" />
+        <div className="mr-[18vw] flex items-center gap-[2vw]">
+          {view && !view.locked && <HowToButton view={view} open={rulesOpen} onOpenChange={setRulesOpen} />}
+          <ConnectionStatus state={connection} className="text-[1.5vw]" />
+        </div>
       </header>
 
       {!view ? (
@@ -77,13 +85,14 @@ export function LobbyScreen({ view, connection, error, canStart, needed, onDiffi
                 )}
               </div>
             )}
-            <div className="mt-auto flex flex-col gap-[1vw]">
+            <AttractLoop view={view} paused={settingsOpen || rulesOpen} />
+            <div className="flex flex-col gap-[1vw]">
               {error && (
                 <p role="alert" className="text-[2vw] text-blood" data-testid="host-error">
                   {error}
                 </p>
               )}
-              <SettingsSummary view={view} onChange={onSettings} />
+              <SettingsSummary view={view} onChange={onSettings} onOpenChange={setSettingsOpen} />
               <div className="flex items-end justify-between gap-[1.5vw]">
                 <DifficultyToggle value={view.difficulty} onChange={onDifficulty} disabled={view.locked} />
                 <button
