@@ -1,0 +1,62 @@
+import type { GameState } from '@tln/shared';
+import type { RoomStatus } from '../room/Room';
+
+/**
+ * Everything needed to bring a room back after a restart. Secrets stay server-side: session and host tokens are
+ * stored only as SHA-256 hashes, and nothing here is ever sent to a client.
+ */
+export interface RoomSnapshot {
+  v: 1;
+  code: string;
+  status: RoomStatus;
+  locked: boolean;
+  /** Copied generically, so settings added later are saved without touching this file. */
+  settings: Record<string, unknown>;
+  hostTokenHash: string;
+  players: { id: string; name: string; tokenHash: string }[];
+  /** The full engine state of the running (or finished) game; null in the lobby. */
+  game: GameState | null;
+}
+
+export const SNAPSHOT_VERSION = 1;
+
+/** Where room snapshots live. Implementations may throw or reject; `Persistence` handles that. */
+export interface RoomStore {
+  /** Saves (replaces) one room; the entry expires `ttlMs` after this call. */
+  save(code: string, snapshot: RoomSnapshot, ttlMs: number): Promise<void>;
+  /** Every unexpired snapshot of a version this build understands. */
+  loadAll(): Promise<RoomSnapshot[]>;
+  delete(code: string): Promise<void>;
+  close?(): Promise<void>;
+}
+
+const isText = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
+
+/** Shape check, so a damaged or hand-edited entry is skipped rather than crashing the boot. */
+function isSnapshot(v: unknown): v is RoomSnapshot {
+  if (typeof v !== 'object' || v === null) return false;
+  const s = v as Partial<RoomSnapshot>;
+  return (
+    s.v === SNAPSHOT_VERSION &&
+    isText(s.code) &&
+    (s.status === 'lobby' || s.status === 'starting') &&
+    typeof s.locked === 'boolean' &&
+    typeof s.settings === 'object' &&
+    s.settings !== null &&
+    isText(s.hostTokenHash) &&
+    Array.isArray(s.players) &&
+    s.players.every((p) => isText(p?.id) && isText(p?.name) && isText(p?.tokenHash)) &&
+    (s.game === null || (typeof s.game === 'object' && Array.isArray((s.game as GameState).players)))
+  );
+}
+
+/** Parses stored JSON; undefined when it is not a snapshot this build understands. */
+export function parseSnapshot(raw: string | null): RoomSnapshot | undefined {
+  if (!raw) return undefined;
+  try {
+    const value = JSON.parse(raw) as Partial<RoomSnapshot> | null;
+    return isSnapshot(value) ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}

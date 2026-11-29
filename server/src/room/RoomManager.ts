@@ -1,4 +1,5 @@
 import { generateRoomCode } from './code';
+import type { RoomSnapshot } from '../persist/types';
 import { Room, type RoomHooks } from './Room';
 
 export interface RoomManagerOptions {
@@ -67,6 +68,14 @@ export class RoomManager {
     while (this.rooms.has(code)) code = generateRoomCode();
     const room = new Room(code, this.options);
     this.rooms.set(code, room);
+    return room;
+  }
+
+  /** Boot: puts a saved room back under its own code. Players start disconnected; the host and phones re-attach. */
+  restore(snapshot: RoomSnapshot): Room {
+    if (this.rooms.has(snapshot.code)) throw new Error('duplicate room code');
+    const room = new Room(snapshot.code, this.options, snapshot);
+    this.rooms.set(room.code, room);
     return room;
   }
 

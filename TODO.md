@@ -19,6 +19,11 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - [ ] A player removed by the host mid-game is sent to the join screen (their session is forgotten, as before), so a removed phone is not kept as a ghost; only the view is (tested).
 - [ ] Try it with real phones: does the ghost screen scroll comfortably with the keyboard open?
 
+## Restart persistence (P2.5)
+- [x] `RoomStore` (memory + Redis), snapshots every second when changed, restore on boot with timers from `endsAt`, "The story resumes…" notice, store-down fallback, tests incl. a two-server restart.
+- [ ] **Owner:** create the free Key Value on Render and add `REDIS_URL` (README, "Games survive restarts"). Not verified against a real Render Key Value from here.
+- [ ] Phones that were mid-action when the server restarted must tap again (nothing is replayed); a phase whose timer ran out while the server was down advances immediately, without a grace period.
+
 ## Optional ideas (owner's call)
 - Lobby settings (timers, Mafia count); end-of-game newspaper recap; new roles from the spec; games that survive restarts online (free Render Key Value); uniform phone vibration on phase changes; an s&box version (deferred).
 
