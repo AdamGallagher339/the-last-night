@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { viewClock, type GamePublicView } from '@tln/shared';
 import { onSceneEnter } from '../host/sceneEvents';
 import { narrationFor } from '../host/narration/narrationFor';
+import { HttpKokoroClient } from '../host/narration/kokoroClient';
 import { Narrator } from '../host/narration/Narrator';
 import { useNow } from '../host/useNow';
 import { AudioControls } from './AudioControls';
@@ -28,7 +29,7 @@ function CountdownTicks({ engine, view }: { engine: AudioEngine; view: GamePubli
  */
 export function AudioHost({ view }: { view: GamePublicView | null }) {
   const [engine] = useState(() => new AudioEngine());
-  const [narrator] = useState(() => new Narrator(engine));
+  const [narrator] = useState(() => new Narrator(engine, undefined, undefined, new HttpKokoroClient()));
   const viewRef = useRef(view);
   viewRef.current = view;
 

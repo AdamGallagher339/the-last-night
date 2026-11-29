@@ -4,7 +4,7 @@ export interface AudioSettings {
   music: number;
   sfx: number;
   muted: boolean;
-  /** Host narrator (browser speech): on/off, its own volume, and the chosen voice name (null = automatic female pick). */
+  /** Host narrator: on/off, its own volume, and the chosen voice: `kokoro:<id>` or a browser voice name (null = automatic). */
   narrator: boolean;
   narratorVolume: number;
   voice: string | null;
@@ -64,11 +64,12 @@ export function saveSettings(settings: AudioSettings, storage?: WriteStore | nul
 /** Per-bus trims keep music underneath effects. Slider value is squared so the low end is usable. */
 const TRIM = { master: 1, music: 0.5, sfx: 0.9 } as const;
 
-export function busLevels(s: AudioSettings): { master: number; music: number; sfx: number } {
+export function busLevels(s: AudioSettings): { master: number; music: number; sfx: number; narrator: number } {
   return {
     master: s.muted ? 0 : s.master * s.master * TRIM.master,
     music: s.music * s.music * TRIM.music,
     sfx: s.sfx * s.sfx * TRIM.sfx,
+    narrator: s.narratorVolume,
   };
 }
 

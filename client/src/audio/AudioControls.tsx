@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { KOKORO_VOICES } from '@tln/shared';
 import type { Narrator } from '../host/narration/Narrator';
 import type { AudioEngine } from './engine';
 import type { AudioSettings } from './settings';
@@ -31,10 +32,15 @@ export function AudioControls({ engine, narrator }: { engine: AudioEngine; narra
   const { settings, state } = useEngine(engine);
   const [open, setOpen] = useState(false);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(() => narrator?.voices() ?? []);
+  const [kokoro, setKokoro] = useState(() => narrator?.kokoroStatus() ?? 'unavailable');
   useEffect(() => {
     if (!narrator) return;
-    setVoices(narrator.voices());
-    return narrator.subscribe(() => setVoices(narrator.voices())); // Chrome loads voices late
+    const refresh = () => {
+      setVoices(narrator.voices());
+      setKokoro(narrator.kokoroStatus());
+    };
+    refresh();
+    return narrator.subscribe(refresh); // Chrome loads voices late; the Kokoro voice loads in the background
   }, [narrator]);
 
   useEffect(() => {
@@ -80,7 +86,7 @@ export function AudioControls({ engine, narrator }: { engine: AudioEngine; narra
               />
             </label>
           ))}
-          {narrator && voices.length > 0 && (
+          {narrator && (voices.length > 0 || kokoro !== 'unavailable') && (
             <>
               <label className="flex items-center justify-between gap-[1vw]">
                 <span>Narrator</span>
@@ -100,12 +106,30 @@ export function AudioControls({ engine, narrator }: { engine: AudioEngine; narra
                     className="w-full border border-gold/40 bg-noir px-[0.4vw] py-[0.2vw] text-cream"
                   >
                     <option value="">Automatic (female)</option>
-                    {voices.map((v) => (
-                      <option key={v.name} value={v.name}>
-                        {v.name}
-                      </option>
-                    ))}
+                    {kokoro !== 'unavailable' && (
+                      <optgroup label="Kokoro (natural)">
+                        {KOKORO_VOICES.map((v) => (
+                          <option key={v.id} value={`kokoro:${v.id}`}>
+                            {v.label}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {voices.length > 0 && (
+                      <optgroup label="Browser voices">
+                        {voices.map((v) => (
+                          <option key={v.name} value={v.name}>
+                            {v.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
                   </select>
+                  {kokoro === 'loading' && (
+                    <p data-testid="narrator-loading" className="text-[max(12px,0.95vw)] italic text-cream/60">
+                      Narrator voice loading... the browser voice is used until it is ready.
+                    </p>
+                  )}
                 </>
               )}
             </>
