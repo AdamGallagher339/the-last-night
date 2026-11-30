@@ -3,7 +3,9 @@ import {
   DEFAULT_SETTINGS,
   EMPTY_SCOREBOARD,
   LOBBY,
+  isPortraitId,
   nameKey,
+  nextFreePortrait,
   normalizeName,
   parseScoreboard,
   parseSettingsPatch,
@@ -14,6 +16,7 @@ import {
   type ErrorCode,
   type GameSettings,
   type LobbyPublicView,
+  type PortraitId,
   type Scoreboard,
 } from '@tln/shared';
 import type { GameState, GameSummary, Winner } from '@tln/shared';
@@ -22,6 +25,8 @@ import type { RoomSnapshot } from '../persist/types';
 export interface Player {
   id: string;
   name: string;
+  /** Chosen look: public, cosmetic, never related to the role. */
+  portrait: PortraitId;
   /** Secret session token, kept in memory only for the moment it is issued (empty for a player restored after a restart). Never put this in a view. */
   token: string;
   /** SHA-256 of the token: what is compared on resume and what is saved to the room store. */
@@ -89,7 +94,9 @@ export class Room {
       this.locked = restored.locked;
       this.status = restored.status;
       for (const p of restored.players) {
-        this.players.set(p.id, { id: p.id, name: p.name, token: '', tokenHash: p.tokenHash, connected: false });
+        // Snapshots from before portraits (or damaged ones) get a free portrait instead of a broken one.
+        const portrait = isPortraitId(p.portrait) ? p.portrait : this.freePortrait();
+        this.players.set(p.id, { id: p.id, name: p.name, portrait, token: '', tokenHash: p.tokenHash, connected: false });
       }
     } else {
       this.hostToken = randomBytes(32).toString('hex');
@@ -113,18 +120,19 @@ export class Room {
       settings: { ...this.settings },
       gameSettings: { ...this.gameSettings },
       hostTokenHash: this.hostTokenHash,
-      players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, tokenHash: p.tokenHash })),
+      players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, portrait: p.portrait, tokenHash: p.tokenHash })),
       scoreboard: this.scoreboard,
       scored: this.gameScored,
       game,
     };
   }
 
-  join(rawName: unknown, socketId: string): Result<{ player: Player }> {
+  join(rawName: unknown, socketId: string, rawPortrait?: unknown): Result<{ player: Player }> {
     if (this.locked) return fail('locked', 'The game has already begun. Only returning players may rejoin.');
     if (this.players.size >= LOBBY.MAX_PLAYERS) return fail('full', `The room is full (${LOBBY.MAX_PLAYERS} players).`);
     const parsed = normalizeName(rawName);
     if (!parsed.ok) return fail('bad-name', parsed.message);
+    if (rawPortrait !== undefined && !isPortraitId(rawPortrait)) return fail('bad-request', 'Pick one of the portraits on offer.');
     const key = nameKey(parsed.name);
     for (const p of this.players.values()) {
       if (nameKey(p.name) === key) return fail('name-taken', 'That name is already taken. Choose another.');
@@ -133,6 +141,7 @@ export class Room {
     const player: Player = {
       id: randomUUID(),
       name: parsed.name,
+      portrait: rawPortrait ?? this.freePortrait(),
       token,
       tokenHash: hashToken(token),
       connected: true,
@@ -140,6 +149,21 @@ export class Room {
     };
     this.players.set(player.id, player);
     return { ok: true, player };
+  }
+
+  /** A portrait nobody in the room has, from a random starting point (any one once all are taken). */
+  private freePortrait(): PortraitId {
+    return nextFreePortrait([...this.players.values()].map((p) => p.portrait), Math.floor(Math.random() * 64));
+  }
+
+  /** Lobby only: a player swaps their own portrait. Duplicates are fine. */
+  setPortrait(playerId: string, raw: unknown): Result {
+    const player = this.players.get(playerId);
+    if (!player) return fail('no-such-player', 'You are not in this room.');
+    if (this.status !== 'lobby') return fail('wrong-phase', 'Portraits can only change in the lobby.');
+    if (!isPortraitId(raw)) return fail('bad-request', 'Pick one of the portraits on offer.');
+    player.portrait = raw;
+    return { ok: true };
   }
 
   /** Rebinds a known player to a new socket. `previousSocketId` is set when the old socket was still live. */
@@ -238,7 +262,7 @@ export class Room {
     return {
       code: this.code,
       joinUrl: `${this.options.joinBaseUrl}/join/${this.code}`,
-      players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, connected: p.connected })),
+      players: [...this.players.values()].map((p) => ({ id: p.id, name: p.name, connected: p.connected, portrait: p.portrait })),
       count: this.players.size,
       min: LOBBY.MIN_PLAYERS,
       max: LOBBY.MAX_PLAYERS,

@@ -72,3 +72,43 @@ for (const size of SIZES) {
     }
   });
 }
+
+/** Twenty guests is the worst case for portraits: lobby, discussion chips and the open ballot must still fit, at the smallest and largest TV. */
+test('TV: twenty portraits fit in the lobby, the discussion and the vote', async ({ browser }) => {
+  const qa = await setupGame(browser, 3720, 20, 'normal', false, '0');
+  const tv = await (await browser.newContext({ viewport: { width: 1280, height: 720 }, baseURL: qa.base })).newPage();
+  const fits = async (label: string) => {
+    await tv.waitForTimeout(3500);
+    const overflow = await tv.evaluate(() => ({ x: document.documentElement.scrollWidth > innerWidth, y: document.documentElement.scrollHeight > innerHeight }));
+    expect(overflow, `${label} must not scroll`).toEqual({ x: false, y: false });
+  };
+  try {
+    await tv.goto('/host');
+    await expect(tv.getByTestId('player')).toHaveCount(20);
+    await expect(tv.locator('[data-testid="player"] [data-portrait]')).toHaveCount(20);
+    for (const size of [{ width: 1280, height: 720 }, { width: 3840, height: 2160 }]) {
+      await tv.setViewportSize(size);
+      await fits(`lobby ${size.width}`);
+    }
+    await tv.setViewportSize({ width: 1280, height: 720 });
+    qa.host.emit('host:startGame');
+    await expect.poll(qa.phase).toBe('intro');
+    await goTo(qa, 'discussion');
+    await tv.locator('[data-scene="discussion"]').waitFor();
+    await expect(tv.locator('[data-testid^="player-"] [data-portrait]')).toHaveCount(20);
+    for (const size of [{ width: 1280, height: 720 }, { width: 3840, height: 2160 }]) {
+      await tv.setViewportSize(size);
+      await fits(`discussion ${size.width}`);
+    }
+    await goTo(qa, 'voting');
+    await tv.locator('[data-scene="voting"]').waitFor();
+    await expect(tv.locator('[data-testid^="voter-"] [data-portrait]')).toHaveCount(20);
+    for (const size of [{ width: 1280, height: 720 }, { width: 3840, height: 2160 }]) {
+      await tv.setViewportSize(size);
+      await fits(`voting ${size.width}`);
+    }
+  } finally {
+    await tv.context().close();
+    await qa.stop();
+  }
+});

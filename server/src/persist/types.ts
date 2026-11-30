@@ -1,4 +1,4 @@
-import type { GameState, Scoreboard } from '@tln/shared';
+import { isPortraitId, nextFreePortrait, type GameState, type Scoreboard } from '@tln/shared';
 import type { RoomStatus } from '../room/Room';
 
 /**
@@ -18,7 +18,7 @@ export interface RoomSnapshot {
   /** The evening scoreboard and whether the current game is already on it. Absent in snapshots saved before P3. */
   scoreboard?: Scoreboard;
   scored?: boolean;
-  players: { id: string; name: string; tokenHash: string }[];
+  players: { id: string; name: string; portrait?: string; tokenHash: string }[];
   /** The full engine state of the running (or finished) game; null in the lobby. */
   game: GameState | null;
 }
@@ -63,6 +63,13 @@ export function parseSnapshot(raw: string | null): RoomSnapshot | undefined {
     if (!isSnapshot(value)) return undefined;
     // A game saved before the Gazette existed has no history; start it empty so the engine can append.
     if (value.game && !Array.isArray(value.game.history)) value.game.history = [];
+    // Games saved before portraits (or with an off-list id) get a free allow-listed one.
+    if (value.game) {
+      const players = value.game.players;
+      players.forEach((p, i) => {
+        if (!isPortraitId(p.portrait)) p.portrait = nextFreePortrait(players.slice(0, i).map((q) => q.portrait), i);
+      });
+    }
     return value;
   } catch {
     return undefined;

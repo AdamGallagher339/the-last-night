@@ -1,12 +1,12 @@
 /** Test fixtures for the phone UI: builders for the public/private views the server sends. */
-import { DEFAULT_SETTINGS, getRole, type GamePrivateView, type GamePublicView, type PublicPlayer, type RoleId } from '@tln/shared';
+import { PORTRAIT_IDS, DEFAULT_SETTINGS, getRole, type GamePrivateView, type GamePublicView, type PublicPlayer, type RoleId } from '@tln/shared';
 import { vi } from 'vitest';
 import type { PlayerActions } from '../hooks/usePlayerGame';
 
 export const NAMES = ['Ann', 'Bob', 'Cy', 'Dee', 'Eve'];
 
 export const players = (dead: string[] = []): PublicPlayer[] =>
-  NAMES.map((name) => ({ id: name.toLowerCase(), name, alive: !dead.includes(name.toLowerCase()), connected: true }));
+  NAMES.map((name, i) => ({ id: name.toLowerCase(), name, portrait: PORTRAIT_IDS[i]!, alive: !dead.includes(name.toLowerCase()), connected: true }));
 
 export const pub = (over: Partial<GamePublicView> = {}): GamePublicView => ({
   phase: 'intro',

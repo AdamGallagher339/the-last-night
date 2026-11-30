@@ -1,3 +1,4 @@
+import { PortraitThumb } from '../../portraits/PortraitThumb';
 import { Countdown } from '../Countdown';
 import { narrationFor } from '../narration/narrationFor';
 import { Narration } from '../Narration';
@@ -40,9 +41,10 @@ export function Voting({ view, step, now }: SceneProps) {
                 key={p.id}
                 data-testid={`voter-${p.id}`}
                 data-voted={voted.has(p.id)}
-                className={`tv-body border px-[1.4vw] py-[0.6vw] ${voted.has(p.id) ? 'border-gold bg-burgundy/70 text-cream' : 'border-cream/20 bg-charcoal/60 text-cream/50'}`}
+                className={`tv-body flex items-center gap-[0.8vw] border px-[1.4vw] py-[0.6vw] ${voted.has(p.id) ? 'border-gold bg-burgundy/70 text-cream' : 'border-cream/20 bg-charcoal/60 text-cream/50'}`}
               >
-                {p.name} {voted.has(p.id) ? '✓' : '…'}
+                <PortraitThumb id={p.portrait} className="h-[3.4vw] w-[2.8vw]" />
+                <span>{p.name} {voted.has(p.id) ? '✓' : '…'}</span>
               </li>
             ))}
           </ul>

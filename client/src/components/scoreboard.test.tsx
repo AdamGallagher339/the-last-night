@@ -23,7 +23,7 @@ const empty: Scoreboard = { games: 0, rows: [], highlights: [] };
 
 const lobby = (scoreboard: Scoreboard, over: Partial<LobbyPublicView> = {}): LobbyPublicView => ({
   code: 'ABCDEF', joinUrl: 'http://x/join/ABCDEF', min: 5, max: 20, difficulty: 'normal', settings: DEFAULT_SETTINGS, locked: false, scoreboard,
-  players: [{ id: 'a', name: 'Ann', connected: true }, { id: 'b', name: 'Bob', connected: true }], count: 2, ...over,
+  players: [{ id: 'a', name: 'Ann', connected: true, portrait: 'flapper' }, { id: 'b', name: 'Bob', connected: true, portrait: 'newsboy' }], count: 2, ...over,
 });
 
 describe('ScoreboardPanel (TV)', () => {
@@ -81,7 +81,7 @@ describe('TV summary', () => {
 describe('phone lobby', () => {
   const self = { playerId: 'b', name: 'Bob' };
   it('shows a compact scoreboard with your own line marked', () => {
-    render(<PlayerLobby self={self} view={lobby(board)} connected />);
+    render(<PlayerLobby self={self} view={lobby(board)} connected onPortrait={() => {}} />);
     const rows = screen.getAllByTestId('phone-score-row');
     expect(rows).toHaveLength(3);
     expect(screen.getByTestId('phone-scoreboard')).toHaveTextContent('2 games');
@@ -89,7 +89,7 @@ describe('phone lobby', () => {
     expect(rows[1]).toHaveTextContent('you');
   });
   it('hides it until a game has been played', () => {
-    render(<PlayerLobby self={self} view={lobby(empty)} connected />);
+    render(<PlayerLobby self={self} view={lobby(empty)} connected onPortrait={() => {}} />);
     expect(screen.queryByTestId('phone-scoreboard')).toBeNull();
   });
 });

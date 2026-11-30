@@ -84,7 +84,7 @@ describe('scoreboard in snapshots', () => {
     const { recordGame, EMPTY_SCOREBOARD } = await import('@tln/shared');
     const room = new Room('ABC234', { joinBaseUrl: 'http://x' });
     const summary = { players: [{ id: 'p1', name: 'Sal', role: 'mafia' as const, team: 'mafia' as const, alive: true }], history: [] };
-    room.players.set('p1', { id: 'p1', name: 'Sal', token: '', tokenHash: 'h', connected: false });
+    room.players.set('p1', { id: 'p1', name: 'Sal', portrait: 'flapper', token: '', tokenHash: 'h', connected: false });
     expect(room.scoreGame(summary, 'mafia')).toBe(true);
     const back = new Room('ABC234', { joinBaseUrl: 'http://x' }, JSON.parse(JSON.stringify(room.snapshot(null))));
     expect(back.scoreboard).toEqual(recordGame(EMPTY_SCOREBOARD, summary, 'mafia', new Set(['p1'])));

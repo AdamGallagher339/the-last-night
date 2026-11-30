@@ -10,7 +10,7 @@ import {
 import type { Room } from '../room/Room';
 import type { RoomManager } from '../room/RoomManager';
 import { hostChannel, playerChannel } from '../room/channels';
-import { parseDifficulty, parseJoin, parsePlayerId, parseToken } from './validate';
+import { parseDifficulty, parseJoin, parsePlayerId, parsePortraitChoice, parseToken } from './validate';
 
 type PlayerSocket = Socket<ClientToServer, ServerToClient>;
 type NS = Namespace<ClientToServer, ServerToClient>;
@@ -32,6 +32,8 @@ export function broadcastLobby(host: NS, player: NS, room: Room) {
 export interface LobbyHooks {
   onPlayerAttached?(room: Room, playerId: string, socket: PlayerSocket): void;
   onPlayerDetached?(room: Room, playerId: string): void;
+  /** A player changed their portrait in the lobby (nothing to do unless a game object caches it). */
+
   /** Mid-game removal of a (disconnected) player; the game layer decides and returns the verdict. */
   removeDuringGame?(room: Room, playerId: string): { ok: true } | { ok: false; code: ErrorCode; message: string };
 }
@@ -106,10 +108,18 @@ export function attachLobby(host: NS, player: NS, manager: RoomManager, hooks: L
       const code = normalizeCode(input.code);
       const target = code ? manager.get(code) : undefined;
       if (!target) return sendError(socket, 'bad-code', 'No room with that code. Check the TV and try again.');
-      const result = target.join(input.name, socket.id);
+      const result = target.join(input.name, socket.id, input.portrait);
       if (!result.ok) return sendError(socket, result.code, result.message);
       const { player: p } = result;
       attach(target, { playerId: p.id, name: p.name, token: p.token });
+    });
+
+    socket.on(EVENTS.lobbySetPortrait, (payload) => {
+      const me = room?.playerBySocket(socket.id);
+      if (!room || !me) return sendError(socket, 'forbidden', 'Join the room first.');
+      const result = room.setPortrait(me.id, parsePortraitChoice(payload));
+      if (!result.ok) return sendError(socket, result.code, result.message);
+      broadcast(room);
     });
 
     socket.on(EVENTS.lobbyResume, (payload) => {

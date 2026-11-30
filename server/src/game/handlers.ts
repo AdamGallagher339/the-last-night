@@ -69,7 +69,7 @@ export function createGameWiring(host: NS, player: NS, manager: RoomManager, opt
     games.set(
       room.code,
       new GameService({
-        players: [...room.players.values()].map((p) => ({ id: p.id, name: p.name })),
+        players: [...room.players.values()].map((p) => ({ id: p.id, name: p.name, portrait: p.portrait })),
         difficulty: room.settings.difficulty,
         settings: room.gameSettings,
         clock,

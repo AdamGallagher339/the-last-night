@@ -2,6 +2,7 @@ import type { RoleId } from '../roles/registry';
 import { getRole } from '../roles/registry';
 import type { Team, Winner } from '../roles/types';
 import type { Difficulty } from '../views';
+import { nextFreePortrait, type PortraitId } from '../portraits';
 import { DEFAULT_SETTINGS, phaseSeconds, resolveMafiaCount, type GameSettings } from '../settings';
 import { distribute, type Rng } from './distribute';
 import type { HistoryEvent } from './history';
@@ -30,6 +31,7 @@ export type Phase =
 export interface GamePlayer {
   id: string;
   name: string;
+  portrait: PortraitId;
   role: RoleId;
   alive: boolean;
   connected: boolean;
@@ -145,7 +147,7 @@ export function enterPhase(s: GameState, phase: Phase, now: number): void {
 }
 
 export interface CreateGameInput {
-  players: { id: string; name: string }[];
+  players: { id: string; name: string; portrait?: PortraitId }[];
   difficulty: Difficulty;
   /** Omit for the defaults. */
   settings?: GameSettings;
@@ -166,7 +168,7 @@ export function createGame({ players, difficulty, now, rng, roles, settings = DE
     endsAt: null,
     paused: false,
     pausedAt: null,
-    players: players.map((p) => ({ id: p.id, name: p.name, role: assigned[p.id]!, alive: true, connected: true })),
+    players: players.map((p, i) => ({ id: p.id, name: p.name, portrait: p.portrait ?? nextFreePortrait(players.slice(0, i).map((q) => q.portrait), i), role: assigned[p.id]!, alive: true, connected: true })),
     casebook: [],
     night: emptyNight(),
     morning: null,
@@ -185,9 +187,9 @@ export function createGame({ players, difficulty, now, rng, roles, settings = DE
 
 export const findPlayer = (s: GameState, id: string): GamePlayer | undefined => s.players.find((p) => p.id === id);
 export const livingPlayers = (s: GameState): GamePlayer[] => s.players.filter((p) => p.alive);
-export const teamOf = (p: GamePlayer): Team => getRole(p.role).team;
-export const isMafia = (p: GamePlayer): boolean => teamOf(p) === 'mafia';
-export const isNeutral = (p: GamePlayer): boolean => teamOf(p) === 'neutral';
+export const teamOf = (p: Pick<GamePlayer, 'role'>): Team => getRole(p.role).team;
+export const isMafia = (p: Pick<GamePlayer, 'role'>): boolean => teamOf(p) === 'mafia';
+export const isNeutral = (p: Pick<GamePlayer, 'role'>): boolean => teamOf(p) === 'neutral';
 
 /** Updates a player's connection flag (for the public view only; the engine never reads it). */
 export function setConnected(state: GameState, playerId: string, connected: boolean): GameState {

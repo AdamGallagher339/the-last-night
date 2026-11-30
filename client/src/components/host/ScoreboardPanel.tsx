@@ -1,7 +1,9 @@
 import { rankedRows, type Scoreboard } from '@tln/shared';
+import type { Faces } from '../../portraits/faces';
+import { PortraitThumb } from '../../portraits/PortraitThumb';
 
 /** The evening's standings for the TV: ranked players and the latest game's superlative. Nothing before the first game ends. */
-export function ScoreboardPanel({ board, dark = true }: { board: Scoreboard; dark?: boolean }) {
+export function ScoreboardPanel({ board, dark = true, faces = {} }: { board: Scoreboard; dark?: boolean; faces?: Faces }) {
   if (board.games === 0) return null;
   const rows = rankedRows(board).slice(0, 8);
   const latest = board.highlights.at(-1);
@@ -19,6 +21,7 @@ export function ScoreboardPanel({ board, dark = true }: { board: Scoreboard; dar
         {rows.map((r, i) => (
           <li key={r.id} data-testid="score-row" data-name={r.name} className={`flex items-baseline gap-[0.8vw] border-b py-[0.2vw] text-[1.7vw] ${rule}`}>
             <span className="w-[2vw] opacity-60">{i + 1}</span>
+            <PortraitThumb id={faces[r.id]} className="h-[2.4vw] w-[2vw] self-center" />
             <span className="min-w-0 flex-1 truncate">{r.name}</span>
             <span className="opacity-70">
               {r.wins}/{r.games} won

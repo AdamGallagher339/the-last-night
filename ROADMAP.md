@@ -33,7 +33,7 @@ Phase 2 verified together on 2026-11-29: typecheck, all unit suites and 39/39 e2
 |---|---------|--------|
 | P3.1 | Optional roles: Bodyguard, Mayor, Jester | done (#29) |
 | P3.2 | Play again + evening scoreboard | done (#28) |
-| P3.3 | 1920s character portraits for players | in progress |
+| P3.3 | 1920s character portraits for players | done |
 | P3.4 | Death-scene variety (several murder cinematics, saved/quiet variants) | in progress |
 | P3.5 | How-to-play: TV attract loop in the lobby + phone rules sheet | done |
 

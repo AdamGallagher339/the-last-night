@@ -76,3 +76,10 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - [x] Four murder cinematics (alley, pier, speakeasy, motorcar), two saved and two quiet morning scenes, seeded by room code + night (no repeat on consecutive nights), reduced-motion stills, `e2e/qa-tv-scenes.spec.ts` (all 8 scenes at 1280x720, 1920x1080, 3840x2160 via the dev-only `client/art-preview.html`), screenshots in `docs/testing/tv/scenes/`.
 - [ ] Watch each cinematic on the real TV with Lily's murder sting: the beat of every scene is at 2.7 s, the sting at 3.0 s.
 - [ ] The headline cards (murder, elimination) could use the same variety; the morning headline still sits on the misty street.
+
+## P3.3 character portraits
+- [x] 14 original SVG portraits, join-flow picker (swipeable), lobby change, server allow-list, persistence, TV chips/votes/WANTED elimination/Gazette/scoreboard, phone lists, privacy tests, `e2e/portraits.spec.ts`, 20-guest TV fit test.
+- [ ] Look at the portraits on a real TV and real phones (art was checked in screenshots at 1280x720 only by eye).
+- [ ] More portraits (only 14, so a table of 15+ must share some); a custom-drawn or photo avatar is out of scope.
+- [ ] The final Gazette column shows portraits only in the roster, not inside the story text.
+- [ ] The join form cannot tell which portraits are free before joining; the server deals a free one if the player skips the picker.

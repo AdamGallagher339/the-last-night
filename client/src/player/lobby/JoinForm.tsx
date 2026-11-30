@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { LOBBY, normalizeCode, normalizeName } from '@tln/shared';
+import { LOBBY, normalizeCode, normalizeName, type PortraitId } from '@tln/shared';
+import { PortraitPicker } from '../../portraits/PortraitPicker';
 
 interface Props {
   initialCode: string;
   serverError: string | null;
   disabled: boolean;
-  onJoin: (code: string, name: string) => void;
+  onJoin: (code: string, name: string, portrait: PortraitId | undefined) => void;
 }
 
 const inputClass =
@@ -14,6 +15,8 @@ const inputClass =
 export function JoinForm({ initialCode, serverError, disabled, onJoin }: Props) {
   const [code, setCode] = useState(initialCode.toUpperCase());
   const [name, setName] = useState('');
+  // Untouched = the server deals the next free portrait.
+  const [portrait, setPortrait] = useState<PortraitId | undefined>(undefined);
   const [localError, setLocalError] = useState<string | null>(null);
 
   const submit = (e: FormEvent) => {
@@ -23,7 +26,7 @@ export function JoinForm({ initialCode, serverError, disabled, onJoin }: Props) 
     if (!c) return setLocalError(`Room codes are ${LOBBY.CODE_LENGTH} characters, shown on the TV.`);
     if (!n.ok) return setLocalError(n.message);
     setLocalError(null);
-    onJoin(c, n.name);
+    onJoin(c, n.name, portrait);
   };
   const error = localError ?? serverError;
 
@@ -56,6 +59,11 @@ export function JoinForm({ initialCode, serverError, disabled, onJoin }: Props) 
           onChange={(e) => setName(e.target.value)}
         />
       </label>
+      <div className="flex flex-col gap-2 text-ph-md text-cream/70">
+        <span>Choose your look</span>
+        <PortraitPicker value={portrait} onChange={setPortrait} />
+        {!portrait && <span className="text-ph-sm italic text-cream/50">Or leave it, and we will deal you one.</span>}
+      </div>
       {error && (
         <p role="alert" className="text-ph-md italic text-blood" data-testid="join-error">
           {error}

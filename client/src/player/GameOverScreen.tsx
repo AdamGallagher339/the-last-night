@@ -1,4 +1,5 @@
 import { getRole, type GamePublicView, type RoleId } from '@tln/shared';
+import { PortraitThumb } from '../portraits/PortraitThumb';
 import { GazetteRecap } from './GazetteRecap';
 
 /** Winner, every role, and a wait for the host (the phone returns to the lobby on `game:closed`). */
@@ -15,9 +16,12 @@ export function GameOverScreen({ pub, selfId }: { pub: GamePublicView; selfId: s
       <ul data-testid="summary" className="flex w-full flex-col gap-1 text-left">
         {pub.summary?.players.map((p) => (
           <li key={p.id} className={`flex justify-between gap-3 border-b border-gold/20 py-2 text-ph-md ${p.alive ? '' : 'opacity-60'}`}>
-            <span className="truncate">
-              {p.name}
-              {p.id === selfId && <span className="ml-2 text-ph-sm text-gold">(you)</span>}
+            <span className="flex min-w-0 items-center gap-2">
+              <PortraitThumb id={pub.players.find((q) => q.id === p.id)?.portrait} dead={!p.alive} className="h-8 w-[1.65rem]" />
+              <span className="truncate">
+                {p.name}
+                {p.id === selfId && <span className="ml-2 text-ph-sm text-gold">(you)</span>}
+              </span>
             </span>
             <span className={p.team === 'mafia' ? 'text-[#e0584f]' : p.team === 'neutral' ? 'text-gold' : 'text-cream'}>{getRole(p.role as RoleId).name}</span>
           </li>

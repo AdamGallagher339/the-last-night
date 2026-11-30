@@ -1,5 +1,6 @@
 /** Views are built per recipient. PublicView-style objects go to the TV and everyone; private ones to one socket. */
 
+import type { PortraitId } from './portraits';
 import type { Scoreboard } from './scoreboard';
 import type { GameSettings } from './settings';
 
@@ -9,6 +10,8 @@ export interface LobbyPlayerView {
   id: string;
   name: string;
   connected: boolean;
+  /** The portrait the player chose (public, cosmetic, unrelated to roles). */
+  portrait: PortraitId;
 }
 
 /** Goes to the host and all joined players. Never contains tokens or anything secret. */

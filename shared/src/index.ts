@@ -7,4 +7,5 @@ export * from './narration';
 export * from './spoken';
 export * from './settings';
 export * from './scoreboard';
+export * from './portraits';
 export * from './howto';

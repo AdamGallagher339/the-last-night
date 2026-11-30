@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import type { GamePublicView, VoteRound } from '@tln/shared';
+import { PortraitThumb } from '../portraits/PortraitThumb';
 
 type Names = (id: string | null) => string;
 
@@ -12,6 +13,7 @@ export function VoteResults({ view, round }: { view: GamePublicView; round: Vote
   const stagger = Math.min(0.3, 3 / Math.max(1, round.votes.length));
   const top = Math.max(1, ...round.tally.map((t) => t.count));
   const dense = isDense(round);
+  const face = (id: string) => <PortraitThumb id={view.players.find((p) => p.id === id)?.portrait} className={`mx-[0.4vw] inline-block align-middle ${dense ? 'h-[2.2vw] w-[1.8vw]' : 'h-[3.2vw] w-[2.7vw]'}`} />;
   const text = dense ? 'text-[1.9vw] leading-tight' : 'tv-body';
   return (
     <div className={`grid w-[90vw] gap-[3vw] text-left ${dense ? 'grid-cols-[1.7fr_1fr]' : 'grid-cols-[1.2fr_1fr]'}`} data-dense={dense}>
@@ -26,10 +28,10 @@ export function VoteResults({ view, round }: { view: GamePublicView; round: Vote
             transition={{ delay: i * stagger, duration: 0.5 }}
           >
             {v.votedFor === null ? (
-              <span className="text-cream/50">{name(v.voterId)} abstained</span>
+              <span className="text-cream/50">{face(v.voterId)}{name(v.voterId)} abstained</span>
             ) : (
               <>
-                {name(v.voterId)} <span className="text-gold">→</span> <strong className="font-semibold">{name(v.votedFor)}</strong>
+                {face(v.voterId)}{name(v.voterId)} <span className="text-gold">→</span> {face(v.votedFor)}<strong className="font-semibold">{name(v.votedFor)}</strong>
                 {v.weight && v.weight > 1 && <span data-testid="vote-weight" className="ml-[0.6vw] text-gold">×{v.weight}</span>}
               </>
             )}
@@ -41,7 +43,7 @@ export function VoteResults({ view, round }: { view: GamePublicView; round: Vote
           {round.tally.map((t, i) => (
             <div key={t.playerId} data-testid={`tally-${t.playerId}`} className={text}>
               <div className="flex justify-between gap-[1vw]">
-                <span className="truncate">{name(t.playerId)}</span>
+                <span className="truncate">{face(t.playerId)}{name(t.playerId)}</span>
                 <span className="font-display text-gold">{t.count}</span>
               </div>
               <motion.div
