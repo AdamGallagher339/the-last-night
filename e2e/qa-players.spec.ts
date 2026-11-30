@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { NAMES, setupGame, type Qa } from './support/qa';
+import { port } from './support/ports';
 
 test.setTimeout(300_000);
-const PORT = () => (test.info().project.name === 'phone-webkit' ? 3600 : 3650);
+const PORT = () => port(test.info().project.name === 'phone-webkit' ? 3600 : 3650);
 
 const tally = (qa: Qa) => {
   const out: Record<string, number> = {};

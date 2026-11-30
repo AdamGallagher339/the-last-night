@@ -50,7 +50,7 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - Phone countdowns trust the phone clock.
 - Esc/A are not announced to screen readers; ambient audio keeps playing while paused (only cue timing freezes); scene changes pass through black.
 - The server runs through `tsx` (no compiled server) so start-up takes a couple of seconds.
-- Playwright uses ports 3100/3101 (plus 32xx-37xx for the QA specs): concurrent `npm run e2e` runs in two worktrees collide. A QA spec now fails at once with "Port N is already in use" if a stray server holds its port (this was the cause of the old WebKit vote-tie failure: a manual online-mode smoke server left on port 3300).
+- [x] e2e ports: every spec's server port goes through `e2e/support/ports.ts` (`port(base)`, shifted by `E2E_PORT - 3100`) and all spawned servers use `startServer`, which fails at once if the port is busy. Base ports span 3100 to 3851 (3100/3101 webServers, 3102 admin, 3103 host-game, 3104 online-narrator, 32xx-38xx QA), so run two suites at once with `E2E_PORT` values at least 1000 apart (e.g. 3100 and 4100). A stray server on a spec's port gives "Port N is already in use".
 - Narrator: Lily (Kokoro `bf_lily`) is the only voice, pre-recorded for every fixed line (decisions #92-93). **Still to hear on real TV speakers**, online and on the laptop. Possible later: start reading the current scene when sound is enabled mid-scene.
 
 ## P3 Play again and evening scoreboard
@@ -71,6 +71,11 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - [ ] Read the cards on the real TV from the sofa: is 1.5vw body text legible at 3 m, and is 7 s per card enough?
 - [ ] With a full 20-guest list the loop hides itself (no spare room); the "How to play" button still works.
 - [ ] The rules are text only (not narrated by Lily) and English only.
+
+## P3.4 death-scene variety
+- [x] Four murder cinematics (alley, pier, speakeasy, motorcar), two saved and two quiet morning scenes, seeded by room code + night (no repeat on consecutive nights), reduced-motion stills, `e2e/qa-tv-scenes.spec.ts` (all 8 scenes at 1280x720, 1920x1080, 3840x2160 via the dev-only `client/art-preview.html`), screenshots in `docs/testing/tv/scenes/`.
+- [ ] Watch each cinematic on the real TV with Lily's murder sting: the beat of every scene is at 2.7 s, the sting at 3.0 s.
+- [ ] The headline cards (murder, elimination) could use the same variety; the morning headline still sits on the misty street.
 
 ## P3.3 character portraits
 - [x] 14 original SVG portraits, join-flow picker (swipeable), lobby change, server allow-list, persistence, TV chips/votes/WANTED elimination/Gazette/scoreboard, phone lists, privacy tests, `e2e/portraits.spec.ts`, 20-guest TV fit test.

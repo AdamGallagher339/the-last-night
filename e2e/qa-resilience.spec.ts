@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { goTo, join, mafiaKill, ofRole, protect, setupGame, type Qa } from './support/qa';
+import { port } from './support/ports';
 
 test.setTimeout(240_000);
-const PORT = () => (test.info().project.name === 'phone-webkit' ? 3500 : 3550);
+const PORT = () => port(test.info().project.name === 'phone-webkit' ? 3500 : 3550);
 
 test('disconnect mid-night restores role and lets the player act; a duplicate tab replaces the old one; joining after start is refused', async ({ browser }) => {
   const qa: Qa = await setupGame(browser, PORT(), 5, 'normal', true, '0');

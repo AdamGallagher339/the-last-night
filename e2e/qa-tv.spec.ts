@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { castVotes, goTo, mafiaKill, ofRole, setupGame } from './support/qa';
+import { port } from './support/ports';
 
 test.setTimeout(300_000);
 const SIZES = [
@@ -14,7 +15,7 @@ const OUT = 'docs/testing/tv';
 for (const size of SIZES) {
   test(`TV ${size.name}: every scene fits the screen`, async ({ browser }) => {
     mkdirSync(OUT, { recursive: true });
-    const qa = await setupGame(browser, 3700 + SIZES.indexOf(size), 5, 'normal', false, '0');
+    const qa = await setupGame(browser, port(3700) + SIZES.indexOf(size), 5, 'normal', false, '0');
     const tv = await (await browser.newContext({ viewport: { width: size.width, height: size.height }, baseURL: qa.base })).newPage();
     const shot = async (label: string, scene?: string) => {
       if (scene) await tv.locator(`[data-scene="${scene}"]`).waitFor(); // the right scene, not the outgoing one

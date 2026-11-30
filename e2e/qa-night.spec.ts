@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { goTo, mafiaKill, nextNight, ofRole, pick, protect, setupGame, type Qa } from './support/qa';
+import { port } from './support/ports';
 
 test.setTimeout(240_000);
 // Each browser project gets its own ports so a straggling server never collides.
-const PORT = () => (test.info().project.name === 'phone-webkit' ? 3200 : 3250);
+const PORT = () => port(test.info().project.name === 'phone-webkit' ? 3200 : 3250);
 
 test('8 players, Normal: mafia chat, disagreement → no kill, unanimity → kill, saved, failed protection, verdict, casebook', async ({ browser }) => {
   const qa: Qa = await setupGame(browser, PORT(), 8);

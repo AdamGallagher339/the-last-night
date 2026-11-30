@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { castVotes, goTo, living, mafiaKill, ofRole, setupGame, type Qa } from './support/qa';
+import { port } from './support/ports';
 
 test.setTimeout(240_000);
-const PORT = () => (test.info().project.name === 'phone-webkit' ? 3700 : 3750);
+const PORT = () => port(test.info().project.name === 'phone-webkit' ? 3700 : 3750);
 
 /** Everyone alive except `target` votes for `target`; `target` votes for `fallback`. */
 const everyoneVotes = (qa: Qa, targetName: string, fallbackName: string) => {

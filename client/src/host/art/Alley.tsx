@@ -3,7 +3,7 @@ export const BULB = { x: 104, wireY: 11, y: 27 } as const;
 
 const BRICKS = ['#3b261c', '#33211a', '#43291d', '#2d1c16', '#3a2a22'];
 
-function BrickPattern({ id }: { id: string }) {
+export function BrickPattern({ id }: { id: string }) {
   return (
     <pattern id={id} width="12" height="6" patternUnits="userSpaceOnUse">
       <rect width="12" height="6" fill="#0d0907" />

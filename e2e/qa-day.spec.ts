@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { byName, castVotes, goTo, setupGame, type Qa } from './support/qa';
+import { port } from './support/ports';
 
 test.setTimeout(240_000);
-const PORT = () => (test.info().project.name === 'phone-webkit' ? 3300 : 3350);
+const PORT = () => port(test.info().project.name === 'phone-webkit' ? 3300 : 3350);
 // The TV page runs in the same browser as the project; a WebKit TV on a busy CI box can miss the 5-second elimination beat,
 // so the TV scene text is asserted in the Chromium project only (role-word absence is asserted everywhere).
 const tvBeat = () => test.info().project.name !== 'phone-webkit';

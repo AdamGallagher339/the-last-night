@@ -43,5 +43,8 @@ They are written for this game in three-quarter time (E minor, G minor, A minor,
 
 **Room store (optional, server only):** npm package `ioredis` 5.x, **MIT** (its `package.json`/`LICENSE`, checked 2026-11-29), is the Redis client; `ioredis-mock` 8.x, **MIT**, is a dev-only fake used in tests. No data or media assets.
 
+## Death, saved and quiet morning scenes (P3.4)
+The pier, speakeasy, motorcar, doorway, doctor's bag, milk cart and cat-on-a-fence scenes are original hand-written inline SVG and CSS in `client/src/host/art/death/` and `client/src/host/art/death.css`, drawn for this project (the neon sign is a cocktail-glass pictogram built from strokes, no font or stock icon). No image files, stock art or third-party code. Nothing to licence.
+
 ## Character portraits (P3.3)
 All fourteen 1920s portraits (`client/src/portraits/art*.tsx`) are original to this project: hand-written inline SVG on a shared head-and-shoulders construction, drawn for this game. No image files, stock art, photographs, AI image services or fonts; nothing to licence.
