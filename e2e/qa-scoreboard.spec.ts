@@ -1,8 +1,9 @@
 import { expect, test, type Browser } from '@playwright/test';
 import { castVotes, goTo, mafiaKill, ofRole, setupGame, type Qa } from './support/qa';
+import { port } from './support/ports';
 
 test.setTimeout(240_000);
-const PORT = () => (test.info().project.name === 'phone-webkit' ? 3801 : 3851);
+const PORT = () => port(test.info().project.name === 'phone-webkit' ? 3801 : 3851);
 
 /** Town wins in one night and one vote; leaves the room at gameOver with the TV on the summary. */
 async function townWinsOnTv(browser: Browser) {

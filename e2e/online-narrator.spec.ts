@@ -1,9 +1,10 @@
 import type { ChildProcess } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
+import { port } from './support/ports';
 import { startServer } from './support/qa';
 
 const phone = { viewport: { width: 390, height: 844 } };
-const PORT = 3102;
+const PORT = port(3104);
 const BASE = `http://localhost:${PORT}`;
 const NAMES = ['Alice', 'Bertie', 'Clara', 'Dmitri', 'Elsie'];
 

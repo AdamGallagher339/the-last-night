@@ -1,8 +1,10 @@
-import { spawn, type ChildProcess } from 'node:child_process';
+import type { ChildProcess } from 'node:child_process';
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { port } from './support/ports';
+import { startServer } from './support/qa';
 
 const phone = { viewport: { width: 390, height: 844 } };
-const PORT = Number(process.env.E2E_PORT ?? 3100) + 1;
+const PORT = port(3103);
 const BASE = `http://localhost:${PORT}`;
 
 /**
@@ -11,14 +13,7 @@ const BASE = `http://localhost:${PORT}`;
  * port, serving the client build that the main webServer already produced.
  */
 let server: ChildProcess;
-test.beforeAll(async () => {
-  server = spawn(process.execPath, ['--import', 'tsx', 'src/index.ts'], { cwd: 'server', env: { ...process.env, PORT: String(PORT) }, stdio: 'ignore' });
-  for (let i = 0; i < 60; i++) {
-    if (await fetch(`${BASE}/api/info`).then((r) => r.ok, () => false)) return;
-    await new Promise((r) => setTimeout(r, 500));
-  }
-  throw new Error('e2e server did not start');
-});
+test.beforeAll(async () => void (server = await startServer(PORT, { TLN_FAST: '0' })));
 test.afterAll(() => void server?.kill());
 
 async function joinAs(browser: Browser, code: string, name: string): Promise<Page> {

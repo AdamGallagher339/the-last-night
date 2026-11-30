@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { goTo, setupGame } from './support/qa';
+import { port } from './support/ports';
 
 test.setTimeout(120_000);
 
@@ -8,7 +9,7 @@ test.setTimeout(120_000);
  * countdown, the role distribution and the phones' role cards all reflect them. Own server on its own port, real-time clock.
  */
 test('lobby settings: discussion 1:30 and two Mafia reach the game, the TV countdown and the phones', async ({ browser }) => {
-  const qa = await setupGame(browser, 3800, 5, 'normal', false, '0');
+  const qa = await setupGame(browser, port(3800), 5, 'normal', false, '0');
   const tv = await (await browser.newContext({ viewport: { width: 1920, height: 1080 }, baseURL: qa.base })).newPage();
   try {
     await tv.goto('/host');
@@ -59,7 +60,7 @@ test('lobby settings: discussion 1:30 and two Mafia reach the game, the TV count
 });
 
 test('the settings can no longer be changed once the game has started', async ({ browser }) => {
-  const qa = await setupGame(browser, 3801, 5, 'normal', false, '0');
+  const qa = await setupGame(browser, port(3801), 5, 'normal', false, '0');
   try {
     qa.host.emit('host:startGame');
     await expect.poll(qa.phase, { timeout: 10_000 }).toBe('intro');

@@ -145,7 +145,7 @@ Workspaces `shared/` (the pure game engine, role registry and the socket contrac
 - [`docs/TESTING_REPORT.md`](docs/TESTING_REPORT.md): what was tested, how, and what could not be tested here
 - [`docs/SPEC.md`](docs/SPEC.md): the requirements
 
-For contributors, `npm ci`, `npm run dev`, `npm test` and `npm run e2e` cover development and testing. Rules for contributors and AI agents are in `CLAUDE.md`.
+For contributors, `npm ci`, `npm run dev`, `npm test` and `npm run e2e` cover development and testing. Rules for contributors and AI agents are in `CLAUDE.md`. To run two e2e suites at once (two checkouts, or two Claude sessions), give each its own `E2E_PORT`, at least 1000 apart (for example `E2E_PORT=3100 npm run e2e` and `E2E_PORT=4100 npm run e2e`): every spec's server port is its base number shifted by `E2E_PORT - 3100`, and the bases span 3100 to 3851, so a smaller gap makes the ranges overlap. A busy port fails at once with a clear "already in use" error.
 
 ### Automatic deploys (GitHub Actions)
 `.github/workflows/ci-deploy.yml` runs typecheck and the unit tests on every pull request and every push to `main`; after a push to `main` passes, it calls a Render **Deploy Hook**. One-time setup: in Render open the service, **Settings**, copy the **Deploy Hook** URL, and turn **Auto-Deploy** to **Off** (so only passing builds deploy); in GitHub open **Settings, Secrets and variables, Actions** and add a repository secret named `RENDER_DEPLOY_HOOK` with that URL. The Playwright e2e suite is not part of CI (about 15 minutes, needs browsers); run `npm run e2e` locally for UI changes.

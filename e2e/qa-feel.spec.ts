@@ -1,8 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { goTo, ofRole, setupGame, type Qa } from './support/qa';
+import { port } from './support/ports';
 
 test.setTimeout(180_000);
-const PORT = () => (test.info().project.name === 'phone-webkit' ? 3800 : 3850);
+const PORT = () => port(test.info().project.name === 'phone-webkit' ? 3800 : 3850);
 
 const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 

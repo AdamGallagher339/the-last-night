@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { castVotes, goTo, mafiaKill, ofRole, setupGame, type Qa } from './support/qa';
+import { port } from './support/ports';
 
 test.setTimeout(240_000);
-const PORT = () => (test.info().project.name === 'phone-webkit' ? 3800 : 3850);
+const PORT = () => port(test.info().project.name === 'phone-webkit' ? 3800 : 3850);
 
 test('the Blackwood Gazette recaps the night and the vote on the TV and on every phone', async ({ browser }) => {
   const qa: Qa = await setupGame(browser, PORT(), 5);
