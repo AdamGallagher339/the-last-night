@@ -32,7 +32,7 @@ export function PlayerList({ players, onRemove, canRemove }: Props) {
               className={`inline-block h-[0.9vw] w-[0.9vw] shrink-0 rounded-full ${p.connected ? 'bg-gold' : 'bg-blood'}`}
               title={p.connected ? 'Here' : 'Disconnected'}
             />
-            <PortraitThumb id={p.portrait} className="h-[3.4vw] w-[2.8vw]" />
+            <PortraitThumb id={p.portrait} className="h-[2.6vw] w-[2.15vw]" />
             <span className="truncate">{p.name}</span>
             {!p.connected && (
               <>
