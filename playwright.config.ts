@@ -21,7 +21,7 @@ export default defineConfig({
     { name: 'phone-webkit', testMatch: /qa-(?!tv).*\.spec\.ts/, use: { ...devices['iPhone 13'] } },
     { name: 'phone-chromium', testMatch: /qa-(?!tv).*\.spec\.ts/, use: { ...devices['Pixel 7'] } },
     { name: 'online', testMatch: /online\.spec\.ts/, use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${ONLINE_PORT}` } },
-    { name: 'tv', testMatch: /qa-tv\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'tv', testMatch: /qa-tv(-scenes)?\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
   ],
   webServer: [
     {

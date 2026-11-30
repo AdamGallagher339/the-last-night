@@ -6,6 +6,8 @@ export interface SceneProps {
   /** Beat inside the scene, see `sceneFor`. */
   step: number;
   now: number;
+  /** The room code: seeds which death, saved or quiet morning scene plays (public, role-blind). */
+  seed?: string;
   onReturnToLobby: () => void;
   /** Play again, scoreboard and New evening on the final screen (omitted where not needed). */
   ending?: EndingControls;

@@ -2,6 +2,9 @@ import { motion } from 'framer-motion';
 import { DeathCinematic } from '../DeathCinematic';
 import { narrationFor } from '../narration/narrationFor';
 import { Narration } from '../Narration';
+import { pickScene } from '../art/death/pick';
+import { CatFenceScene, MilkCartScene } from '../art/death/Quiet';
+import { DoctorBagScene, DoorwayScene } from '../art/death/Saved';
 import { SKY } from '../art/palette';
 import { ART_FOR_SCENE } from '../art/sceneArt';
 import { StreetSet } from '../art/StreetSet';
@@ -25,13 +28,19 @@ function Paper({ kicker, headline }: { kicker: string; headline: string }) {
 }
 
 /** The morning after: the death cinematic, then the headline; or the saved/quiet variants. */
-export function Murder({ view, step }: SceneProps) {
+const SAVED_ART = { doorway: <DoorwayScene />, doctorBag: <DoctorBagScene /> } as const;
+const QUIET_ART = { milkCart: <MilkCartScene />, catFence: <CatFenceScene /> } as const;
+
+export function Murder({ view, step, seed = '' }: SceneProps) {
   const morning = view.morning;
-  if (morning?.kind === 'killed' && step === 0) return <DeathCinematic />;
+  if (morning?.kind === 'killed' && step === 0) return <DeathCinematic variant={pickScene('killed', seed, view.nightNumber)} />;
 
   const lines = narrationFor({ id: 'murder', step }, view);
+  // A saved or quiet morning has its own picture; the murder headline keeps the misty street.
+  const variant = morning?.kind === 'saved' ? pickScene('saved', seed, view.nightNumber) : morning?.kind === 'quiet' ? pickScene('quiet', seed, view.nightNumber) : null;
+  const art = variant === 'doorway' || variant === 'doctorBag' ? SAVED_ART[variant] : variant === 'milkCart' || variant === 'catFence' ? QUIET_ART[variant] : <StreetSet tone="mist" moon={false} props={false} />;
   return (
-    <Frame sky={SKY.mist} set={ART_FOR_SCENE.murder} scrim={0.6} art={<StreetSet tone="mist" moon={false} props={false} />}>
+    <Frame sky={variant ? SKY.night : SKY.mist} set={variant ?? ART_FOR_SCENE.murder} scrim={0.6} drift={variant ? 'pull' : 'push'} art={art}>
       {morning?.kind === 'killed' && <Paper kicker={lines[0] ?? ''} headline={lines[1] ?? ''} />}
       {morning?.kind === 'saved' && (
         <div className="flex flex-col gap-[2vw]">

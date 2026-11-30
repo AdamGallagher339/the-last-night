@@ -141,6 +141,7 @@ function HostLobby({ auth, onUnauthorized, tray, online = false }: { auth: Recor
       {game ? (
         <SceneDirector
           view={game}
+          seed={auth?.code}
           onReturnToLobby={returnToLobby}
           ending={view ? { scoreboard: view.scoreboard, onPlayAgain: playAgain, onNewEvening: newEvening, error } : undefined}
           summaryDelayMs={endingSkipped ? 0 : undefined}
