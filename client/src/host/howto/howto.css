@@ -1,0 +1,4 @@
+/* How-to-play attract loop (P3.5): a card fades in; reduced motion gets no animation at all. */
+@keyframes tln-howto-in { from { opacity: 0; } to { opacity: 1; } }
+.tln-howto-in { animation: tln-howto-in 0.8s ease-out; }
+@media (prefers-reduced-motion: reduce) { .tln-howto-in { animation: none; } }

@@ -65,3 +65,9 @@ All eight stages are built (see `ROADMAP.md`). What is left is the list of real,
 - [ ] The Jester ending art reuses the story-ends skyline; give it its own art if wanted.
 - [ ] Phones' lobby does not list the enabled extra roles (only the TV does).
 - [ ] No role-specific Detective clues for the new roles (the Jester reads as NOT MAFIA / quiet night).
+
+## P3.5 how to play
+- [x] Shared rules content (`shared/src/howto.ts`), TV attract loop + full-screen "How to play", phone rules sheet with role glossary, tests + `e2e/p3-howto.spec.ts` (1280x720, 1920x1080, 3840x2160; phone 360 px).
+- [ ] Read the cards on the real TV from the sofa: is 1.5vw body text legible at 3 m, and is 7 s per card enough?
+- [ ] With a full 20-guest list the loop hides itself (no spare room); the "How to play" button still works.
+- [ ] The rules are text only (not narrated by Lily) and English only.
